@@ -4,7 +4,7 @@ import { Box, Flex, Grid, Typography } from '@strapi/design-system';
 import { Formik, Form, FormikErrors, FormikHelpers } from 'formik';
 import { useIntl } from 'react-intl';
 import { useLocation, useNavigate, useMatch } from 'react-router-dom';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Layouts } from '../../../../components/Layouts/Layout';
 import { Page } from '../../../../components/PageHelpers';
@@ -20,7 +20,8 @@ import {
 } from '../../../../services/transferTokens';
 import { isBaseQueryError } from '../../../../utils/baseQuery';
 import { translatedErrors } from '../../../../utils/translatedErrors';
-import { TRANSFER_TOKEN_TYPE } from '../../components/Tokens/constants';
+import { requiredString, toFormikValidate } from '../../../../utils/validation';
+import { TOKEN_FIELDS, TRANSFER_TOKEN_TYPE } from '../../components/Tokens/constants';
 import { FormHead } from '../../components/Tokens/FormHead';
 import { LifeSpanInput } from '../../components/Tokens/LifeSpanInput';
 import { TokenBox } from '../../components/Tokens/TokenBox';
@@ -36,11 +37,9 @@ import type {
 const EMPTY_ERRORS: NonNullable<FormTransferTokenContainerProps['errors']> = {};
 const EMPTY_TRANSFER_TOKEN: NonNullable<FormTransferTokenContainerProps['transferToken']> = {};
 
-const schema = yup.object().shape({
-  name: yup.string().max(100).required(translatedErrors.required.id),
-  description: yup.string().nullable(),
-  lifespan: yup.number().integer().min(0).nullable().defined(translatedErrors.required.id),
-  permissions: yup.string().required(translatedErrors.required.id),
+const schema = z.looseObject({
+  ...TOKEN_FIELDS,
+  permissions: requiredString(translatedErrors.required.id),
 });
 
 /* -------------------------------------------------------------------------------------------------
@@ -236,7 +235,7 @@ const EditView = () => {
         )}
       </Page.Title>
       <Formik
-        validationSchema={schema}
+        validate={toFormikValidate(schema)}
         validateOnChange={false}
         initialValues={
           {

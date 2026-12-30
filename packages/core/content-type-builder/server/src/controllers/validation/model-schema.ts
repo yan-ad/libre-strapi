@@ -1,9 +1,9 @@
-import { yup } from '@strapi/utils';
+import { schemas, z } from '@strapi/utils';
 import _, { snakeCase } from 'lodash';
 
 import { modelTypes, typeKinds } from '../../services/constants';
 import { getService } from '../../utils';
-import { isValidKey, isValidCollectionName } from './common';
+import { isValidKey, isValidCollectionName, oneOf } from './common';
 import { getTypeValidator } from './types';
 import { getRelationValidator } from './relations';
 
@@ -20,56 +20,52 @@ export const createSchema = (
   relations: CreateAttributesInput['relations'],
   { modelType }: { modelType?: ModelTypeInput } = {}
 ) => {
-  const shape = {
-    description: yup.string(),
-    options: yup.object({ draftAndPublish: yup.boolean() }),
-    pluginOptions: yup.object(),
-    collectionName: yup.string().nullable().test(isValidCollectionName),
+  return z.strictObject({
+    description: z.string().optional(),
+    options: z.looseObject({ draftAndPublish: z.boolean().optional() }).optional(),
+    pluginOptions: schemas.anyObject().optional(),
+    collectionName: z.string().check(isValidCollectionName).nullish(),
     attributes: createAttributesValidator({ types, relations, modelType }),
-    draftAndPublish: yup.boolean(),
-  } as any;
-
-  if (modelType === modelTypes.CONTENT_TYPE) {
-    shape.kind = yup.string().oneOf([typeKinds.SINGLE_TYPE, typeKinds.COLLECTION_TYPE]).nullable();
-  }
-
-  return yup.object(shape).noUnknown();
+    draftAndPublish: z.boolean().optional(),
+    ...(modelType === modelTypes.CONTENT_TYPE && {
+      kind: oneOf(
+        [typeKinds.SINGLE_TYPE, typeKinds.COLLECTION_TYPE],
+        z.string().nullable()
+      ).optional(),
+    }),
+  });
 };
 
 const createAttributesValidator = ({ types, modelType, relations }: CreateAttributesInput) => {
-  return yup.lazy((attributes) => {
-    return yup
-      .object()
-      .shape(
-        _.mapValues(attributes, (attribute, key) => {
-          if (isForbiddenKey(key)) {
-            return forbiddenValidator();
-          }
+  return schemas.dynamic((attributes) => {
+    return z.looseObject(
+      _.mapValues(attributes, (attribute, key) => {
+        if (isForbiddenKey(key)) {
+          return forbiddenValidator();
+        }
 
-          if (isConflictingKey(key, attributes)) {
-            return conflictingKeysValidator(key);
-          }
+        if (isConflictingKey(key, attributes)) {
+          return conflictingKeysValidator(key);
+        }
 
-          // Reading `type` on a value that is not an object would throw inside this lazy
-          // callback, where yup does not await it, and the validation would never settle
-          if (_.isPlainObject(attribute) === false) {
-            return notAnObjectValidator(key);
-          }
+        if (_.isPlainObject(attribute) === false) {
+          return notAnObjectValidator(key);
+        }
 
-          if (attribute.type === 'relation') {
-            return getRelationValidator(attribute, relations).test(isValidKey(key));
-          }
+        if (attribute.type === 'relation') {
+          return getRelationValidator(attribute, relations).check(isValidKey(key));
+        }
 
-          if (_.has(attribute, 'type')) {
-            return getTypeValidator(attribute, { types, modelType, attributes }).test(
-              isValidKey(key)
-            );
-          }
+        if (_.has(attribute, 'type')) {
+          return getTypeValidator(attribute, { types, modelType, attributes }).check(
+            isValidKey(key)
+          );
+        }
 
-          return typeOrRelationValidator;
-        })
-      )
-      .required('attributes.required');
+        return typeOrRelationValidator;
+      }),
+      { error: ({ input }) => (input === undefined ? 'attributes.required' : undefined) }
+    );
   });
 };
 
@@ -86,34 +82,17 @@ const isForbiddenKey = (key: string) => {
   return getService('builder').isReservedAttributeName(key);
 };
 
+const rejectWith = (message: string) => z.any().refine(() => false, { error: message });
+
 const forbiddenValidator = () => {
   const reservedNames = [...getService('builder').getReservedNames().attributes];
 
-  return yup.mixed().test({
-    name: 'forbiddenKeys',
-    message: `Attribute keys cannot be one of ${reservedNames.join(', ')}`,
-    test: () => false,
-  });
+  return rejectWith(`Attribute keys cannot be one of ${reservedNames.join(', ')}`);
 };
 
-const conflictingKeysValidator = (key: string) => {
-  return yup.mixed().test({
-    name: 'conflictingKeys',
-    message: `Attribute ${key} conflicts with an existing key`,
-    test: () => false,
-  });
-};
+const conflictingKeysValidator = (key: string) =>
+  rejectWith(`Attribute ${key} conflicts with an existing key`);
 
-const notAnObjectValidator = (key: string) => {
-  return yup.mixed().test({
-    name: 'isObject',
-    message: `Attribute ${key} must be an object`,
-    test: () => false,
-  });
-};
+const notAnObjectValidator = (key: string) => rejectWith(`Attribute ${key} must be an object`);
 
-const typeOrRelationValidator = yup.object().test({
-  name: 'mustHaveTypeOrTarget',
-  message: 'Attribute must have either a type or a target',
-  test: () => false,
-});
+const typeOrRelationValidator = rejectWith('Attribute must have either a type or a target');

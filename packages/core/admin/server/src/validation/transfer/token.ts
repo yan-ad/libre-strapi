@@ -1,41 +1,35 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 import constants from '../../services/constants';
+import { oneOf, required } from '../common-validators';
 
-const transferTokenCreationSchema = yup
-  .object()
-  .shape({
-    name: yup.string().min(1).max(constants.TOKEN_TEXT_MAX_LENGTH).required(),
-    description: yup.string().max(constants.TOKEN_TEXT_MAX_LENGTH).optional(),
-    permissions: yup
-      .array()
-      .min(1)
-      .of(yup.string().oneOf(Object.values(constants.TRANSFER_TOKEN_TYPE)))
-      .required(),
-    lifespan: yup
-      .number()
-      .min(1)
-      .oneOf(Object.values(constants.TRANSFER_TOKEN_LIFESPANS))
-      .nullable(),
-  })
-  .noUnknown()
-  .strict();
+const name = z.string().min(1).max(constants.TOKEN_TEXT_MAX_LENGTH);
+const description = z.string().max(constants.TOKEN_TEXT_MAX_LENGTH);
+const permissions = z
+  .array(oneOf(z.string(), Object.values(constants.TRANSFER_TOKEN_TYPE)).optional())
+  .min(1);
 
-const transferTokenUpdateSchema = yup
-  .object()
-  .shape({
-    name: yup.string().min(1).max(constants.TOKEN_TEXT_MAX_LENGTH).notNull(),
-    description: yup.string().max(constants.TOKEN_TEXT_MAX_LENGTH).nullable(),
-    permissions: yup
-      .array()
-      .min(1)
-      .of(yup.string().oneOf(Object.values(constants.TRANSFER_TOKEN_TYPE)))
-      .nullable(),
-  })
-  .noUnknown()
-  .strict();
+const transferTokenCreationSchema = z.strictObject({
+  name: required(name),
+  description: description.optional(),
+  permissions,
+  lifespan: oneOf(
+    z.number().nullable(),
+    Object.values(constants.TRANSFER_TOKEN_LIFESPANS)
+  ).optional(),
+});
 
-export const validateTransferTokenCreationInput = validateYupSchema(transferTokenCreationSchema);
-export const validateTransferTokenUpdateInput = validateYupSchema(transferTokenUpdateSchema);
+const transferTokenUpdateSchema = z.strictObject({
+  name: name.optional(),
+  description: description.nullish(),
+  permissions: permissions.nullish(),
+});
+
+export const validateTransferTokenCreationInput = validateSchema(
+  transferTokenCreationSchema.optional()
+);
+export const validateTransferTokenUpdateInput = validateSchema(
+  transferTokenUpdateSchema.optional()
+);
 
 export default {
   validateTransferTokenCreationInput,

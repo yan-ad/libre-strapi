@@ -1,6 +1,6 @@
 import { getService } from '../../../utils';
 
-const folderExists = async (folderId: number) => {
+const folderExists = async (folderId: number | string) => {
   if (folderId == null) {
     return true;
   }

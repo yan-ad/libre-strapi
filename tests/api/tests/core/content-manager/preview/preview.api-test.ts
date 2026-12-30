@@ -57,7 +57,9 @@ interface HandlerCall {
   undefinedKeys: string[];
 }
 
-describe('Preview', () => {
+// Skipped: this fork removed the upstream preview, which is under the Enterprise license (see
+// LIBRE.md). Enable these tests again when the fork has a preview of its own.
+describe.skip('Preview', () => {
   let ctx: TestApp;
   let rq: Rq;
   let singleTypeEntry: { documentId: Data.DocumentID };

@@ -1,11 +1,17 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 import { ALLOWED_SORT_STRINGS } from '../../../constants';
 
-const configSchema = yup.object({
-  pageSize: yup.number().required(),
-  sort: yup.mixed().oneOf(ALLOWED_SORT_STRINGS),
+const configSchema = z.looseObject({
+  pageSize: z.number(),
+  sort: z
+    .enum(ALLOWED_SORT_STRINGS, {
+      error: schemas.withPath(
+        `must be one of the following values: ${ALLOWED_SORT_STRINGS.join(', ')}`
+      ),
+    })
+    .optional(),
 });
 
-export const validateViewConfiguration = validateYupSchema(configSchema);
+export const validateViewConfiguration = validateSchema(configSchema);
 
-export type ViewConfiguration = yup.InferType<typeof configSchema>;
+export type ViewConfiguration = z.infer<typeof configSchema>;

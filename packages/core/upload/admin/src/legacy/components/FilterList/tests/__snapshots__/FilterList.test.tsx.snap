@@ -2,40 +2,22 @@
 
 exports[`<FilterList /> renders and matches the snapshot 1`] = `
 .c0 {
-  background: #f0f0ff;
-  border-color: #d9d8ff;
-  border-radius: 4px;
-  border-style: solid;
-  border-width: 1px;
-  color: #4945ff;
-  height: 3.2rem;
+  background: #e6f3fe;
+  color: #0059b0;
   padding-block-start: 4px;
   padding-inline-end: 4px;
   padding-block-end: 4px;
-  padding-inline-start: 12px;
-}
-
-.c4 {
-  padding-block-start: 8px;
-  padding-inline-end: 8px;
-  padding-block-end: 8px;
-  padding-inline-start: 8px;
+  padding-inline-start: 4px;
 }
 
 .c1 {
+  gap: 4px;
   align-items: center;
   flex-direction: row;
   display: inline-flex;
 }
 
 .c2 {
-  font-size: 1.2rem;
-  line-height: 1.33;
-  color: currentcolor;
-  font-weight: 600;
-}
-
-.c6 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -46,42 +28,19 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
   width: 1px;
 }
 
-.c5 {
-  display: inline-flex;
-  border: none;
-}
-
-.c5>svg {
-  height: 1.2rem;
-  width: 1.2rem;
-}
-
-.c5>svg path {
-  fill: #4945ff;
-}
-
-.c5:hover {
-  cursor: pointer;
-}
-
-.c3 {
-  color: inherit;
-  border-right: 1px solid #d9d8ff;
-  padding-right: 8px;
-}
-
 <div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       type is image
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -97,16 +56,17 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       type is not image
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -122,16 +82,17 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       createdAt is Thursday, October 7, 2021
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -147,16 +108,17 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       type is video
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -172,16 +134,17 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       type is file
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -197,16 +160,17 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <div
-    class="c0 c1"
+    class="c0 c1 chip chip--lg"
   >
     <span
-      class="c2 c3"
+      class="chip__label"
     >
       type is not file
     </span>
     <button
       aria-disabled="false"
-      class="c4 c5"
+      class="chip__action"
+      type="button"
     >
       <svg
         fill="currentColor"
@@ -222,7 +186,7 @@ exports[`<FilterList /> renders and matches the snapshot 1`] = `
     </button>
   </div>
   <span
-    class="c6"
+    class="c2"
   >
     <p
       aria-live="polite"

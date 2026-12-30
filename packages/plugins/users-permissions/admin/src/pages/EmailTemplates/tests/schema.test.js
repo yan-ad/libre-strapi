@@ -10,7 +10,7 @@ jest.mock('cropperjs/dist/cropper.css?raw', () => '', {
 describe('schema', () => {
   it('should fail to validate', () => {
     expect(() =>
-      schema.validateSync({
+      schema.parse({
         options: {
           from: {
             name: 'example-name',
@@ -24,7 +24,7 @@ describe('schema', () => {
     ).toThrow();
 
     expect(() =>
-      schema.validateSync({
+      schema.parse({
         options: {
           from: {
             name: '',
@@ -40,7 +40,7 @@ describe('schema', () => {
 
   it('should successfully  validate', () => {
     expect(() =>
-      schema.validateSync({
+      schema.parse({
         options: {
           from: {
             name: 'example-name',
@@ -54,7 +54,7 @@ describe('schema', () => {
     ).not.toThrow();
 
     expect(() =>
-      schema.validateSync({
+      schema.parse({
         options: {
           from: {
             name: 'example-name',

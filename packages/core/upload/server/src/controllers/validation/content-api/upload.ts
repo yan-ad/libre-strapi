@@ -1,28 +1,19 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 
-const focalPointSchema = yup
-  .object({
-    x: yup.number().min(0).max(100).required(),
-    y: yup.number().min(0).max(100).required(),
-  })
-  .nullable()
-  .default(null);
+import { cast, toArray, toNumber } from '../cast';
+import { castFileInfoShape, toFileInfo } from '../file-info';
 
-const fileInfoSchema = yup
-  .object({
-    name: yup.string().nullable(),
-    alternativeText: yup.string().nullable(),
-    caption: yup.string().nullable(),
-    focalPoint: focalPointSchema,
-  })
-  .noUnknown();
+// Drops the keys it does not know
+const fileInfoSchema = cast(toFileInfo, 'object', (error) =>
+  z.object(castFileInfoShape, { error })
+);
 
-const uploadSchema = yup.object({
+const uploadSchema = z.looseObject({
   fileInfo: fileInfoSchema,
 });
 
-const multiUploadSchema = yup.object({
-  fileInfo: yup.array().of(fileInfoSchema),
+const multiUploadSchema = z.looseObject({
+  fileInfo: cast(toArray, 'array', (error) => z.array(fileInfoSchema, { error }).optional()),
 });
 
 /**
@@ -32,38 +23,33 @@ const multiUploadSchema = yup.object({
  */
 
 const folderErrorMessage = 'folder must be a folder id or null';
-const uploadFolderSchema = yup
-  .number()
-  .transform((value, originalValue) => {
-    if (originalValue === 'null') {
+const uploadFolderSchema = cast(
+  (value) => {
+    if (value === null || value === 'null') {
       return null;
     }
 
-    // yup would cast a one-element array to its element
-    return Array.isArray(originalValue) ? NaN : value;
-  })
-  .typeError(folderErrorMessage)
-  .integer(folderErrorMessage)
-  .positive(folderErrorMessage)
-  .nullable();
+    // A one-element array would be cast to its element
+    return Array.isArray(value) ? NaN : toNumber(value);
+  },
+  'number',
+  () =>
+    z
+      .number({ error: folderErrorMessage })
+      .refine((value) => Number.isInteger(value) && value > 0, { error: folderErrorMessage })
+      .nullish()
+);
 
-const uploadFilesSchema = uploadSchema.shape({ folder: uploadFolderSchema });
+const uploadFilesSchema = uploadSchema.extend({ folder: uploadFolderSchema });
 
-const multiUploadFilesSchema = multiUploadSchema.shape({ folder: uploadFolderSchema });
+const multiUploadFilesSchema = multiUploadSchema.extend({ folder: uploadFolderSchema });
 
-const validateUploadBody = (data = {}, isMulti = false) => {
-  const schema = isMulti ? multiUploadSchema : uploadSchema;
+const validateUploadBody = (data: unknown = {}, isMulti = false) =>
+  isMulti ? validateSchema(multiUploadSchema)(data) : validateSchema(uploadSchema)(data);
 
-  return validateYupSchema(schema, { strict: false })(data);
-};
-
-const validateUploadFilesBody = (data = {}, isMulti = false) => {
-  const schema = isMulti ? multiUploadFilesSchema : uploadFilesSchema;
-
-  return validateYupSchema(schema, { strict: false })(data);
-};
+const validateUploadFilesBody = (data: unknown = {}, isMulti = false) =>
+  isMulti ? validateSchema(multiUploadFilesSchema)(data) : validateSchema(uploadFilesSchema)(data);
 
 export { validateUploadBody, validateUploadFilesBody };
 
-export type UploadBody =
-  yup.InferType<typeof uploadSchema> | yup.InferType<typeof multiUploadSchema>;
+export type UploadBody = z.infer<typeof uploadSchema> | z.infer<typeof multiUploadSchema>;

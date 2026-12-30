@@ -1,9 +1,8 @@
-import { yup } from '@strapi/utils';
+import { validateSchemaSync, z } from '@strapi/utils';
 import { isValidCategoryName, isValidName } from '../common';
-import type { CommonTestConfig } from '../common';
 
-function runTest(test: CommonTestConfig, value: string) {
-  return () => yup.string().test(test).validateSync(value);
+function runTest(check: typeof isValidName, value: string) {
+  return () => validateSchemaSync(z.string().check(check))(value);
 }
 
 describe('isValidName', () => {
@@ -35,7 +34,7 @@ describe('isValidCategoryName', () => {
   });
 
   test('returns a human-readable error message', () => {
-    expect(() => yup.string().test(isValidCategoryName).validateSync('123test')).toThrow(
+    expect(() => validateSchemaSync(z.string().check(isValidCategoryName))('123test')).toThrow(
       'must start with a letter and only contain letters, numbers, dashes and underscores'
     );
   });

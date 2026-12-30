@@ -1,3 +1,4 @@
+import { validateSchemaSync } from '@strapi/utils';
 import type { Schema, Struct } from '@strapi/types';
 import { getTypeValidator } from '../types';
 
@@ -19,7 +20,7 @@ describe('Type validators', () => {
       attributes,
     });
 
-    expect(validator.isValidSync(attributes.title)).toBe(true);
+    expect(validator.safeParse(attributes.title).success).toBe(true);
   });
 
   test('can use custom keys', () => {
@@ -36,7 +37,7 @@ describe('Type validators', () => {
       attributes,
     });
 
-    expect(validator.isValidSync(attributes.title)).toBe(true);
+    expect(validator.safeParse(attributes.title).success).toBe(true);
   });
 
   describe('String field maxLength validation', () => {
@@ -53,7 +54,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.title)).toBe(false);
+      expect(validator.safeParse(attributes.title).success).toBe(false);
     });
 
     test('maxLength of 255 is allowed', () => {
@@ -69,7 +70,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.title)).toBe(true);
+      expect(validator.safeParse(attributes.title).success).toBe(true);
     });
 
     test('maxLength less than 255 is allowed', () => {
@@ -85,7 +86,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.title)).toBe(true);
+      expect(validator.safeParse(attributes.title).success).toBe(true);
     });
   });
 
@@ -103,7 +104,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.dz)).toBeFalsy();
+      expect(validator.safeParse(attributes.dz).success).toBeFalsy();
     });
 
     test('Components must have at least one item', () => {
@@ -119,7 +120,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.dz)).toBeTruthy();
+      expect(validator.safeParse(attributes.dz).success).toBeTruthy();
     });
   });
 
@@ -136,7 +137,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(true);
+      expect(validator.safeParse(attributes.slug).success).toBe(true);
     });
 
     test('Target field must point to an existing field', () => {
@@ -152,7 +153,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(false);
+      expect(validator.safeParse(attributes.slug).success).toBe(false);
     });
 
     test('Target field can be a string', () => {
@@ -171,7 +172,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(true);
+      expect(validator.safeParse(attributes.slug).success).toBe(true);
     });
 
     test('Target field can be a text', () => {
@@ -190,7 +191,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(true);
+      expect(validator.safeParse(attributes.slug).success).toBe(true);
     });
 
     test('Target field must have a type', () => {
@@ -211,7 +212,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(false);
+      expect(validator.safeParse(attributes.slug).success).toBe(false);
     });
 
     test.each([
@@ -246,7 +247,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(false);
+      expect(validator.safeParse(attributes.slug).success).toBe(false);
     });
 
     test.each([
@@ -274,7 +275,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(isValid);
+      expect(validator.safeParse(attributes.slug).success).toBe(isValid);
     });
 
     test('Default value must match regex if a custom regex is defined', () => {
@@ -291,7 +292,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(true);
+      expect(validator.safeParse(attributes.slug).success).toBe(true);
     });
 
     test('Default should not be defined if targetField is defined', () => {
@@ -311,7 +312,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(() => validator.validateSync(attributes.slug)).toThrow(
+      expect(() => validateSchemaSync(validator)(attributes.slug)).toThrow(
         'cannot define a default UID if the targetField is set'
       );
     });
@@ -330,7 +331,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(() => validator.validateSync(attributes.slug)).toThrow(
+      expect(() => validateSchemaSync(validator)(attributes.slug)).toThrow(
         'maxLength must be greater or equal to minLength'
       );
     });
@@ -349,7 +350,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(true);
+      expect(validator.safeParse(attributes.slug).success).toBe(true);
     });
 
     test('maxLength cannot be over 256', () => {
@@ -365,7 +366,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.slug)).toBe(false);
+      expect(validator.safeParse(attributes.slug).success).toBe(false);
     });
   });
 
@@ -385,7 +386,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.img)).toBe(false);
+      expect(validator.safeParse(attributes.img).success).toBe(false);
     });
 
     test('Cannot set all with other allowedTypes', () => {
@@ -402,7 +403,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.img)).toBe(false);
+      expect(validator.safeParse(attributes.img).success).toBe(false);
     });
 
     test('Can set multiple allowedTypes', () => {
@@ -418,7 +419,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.img)).toBe(true);
+      expect(validator.safeParse(attributes.img).success).toBe(true);
     });
 
     test.each(['audios', 'images', 'files', 'videos'] as const)(
@@ -436,7 +437,7 @@ describe('Type validators', () => {
           attributes,
         });
 
-        expect(validator.isValidSync(attributes.img)).toBe(true);
+        expect(validator.safeParse(attributes.img).success).toBe(true);
       }
     );
   });
@@ -457,7 +458,7 @@ describe('Type validators', () => {
         attributes,
       });
 
-      expect(validator.isValidSync(attributes.author)).toBe(true);
+      expect(validator.safeParse(attributes.author).success).toBe(true);
     });
   });
 });

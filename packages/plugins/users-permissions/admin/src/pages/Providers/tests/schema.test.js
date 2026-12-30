@@ -20,7 +20,7 @@ describe('schema without subdomain', () => {
 
     invalidCallbacks.forEach((callback) => {
       expect(() =>
-        providers.schema.validateSync({
+        providers.schema.parse({
           enabled: true,
           key: 'example-key',
           secret: 'example-secret',
@@ -30,7 +30,7 @@ describe('schema without subdomain', () => {
     });
 
     expect(() =>
-      providers.schema.validateSync({
+      providers.schema.parse({
         enabled: true,
         key: '',
         secret: '',
@@ -55,7 +55,7 @@ describe('schema without subdomain', () => {
 
     validCallbacks.forEach((callback) => {
       expect(() =>
-        providers.schema.validateSync({
+        providers.schema.parse({
           enabled: true,
           key: 'example-key',
           secret: 'example-secret',
@@ -65,7 +65,7 @@ describe('schema without subdomain', () => {
     });
 
     expect(() =>
-      providers.schema.validateSync({
+      providers.schema.parse({
         enabled: false,
         key: '',
         secret: '',
@@ -88,7 +88,7 @@ describe('schema with subdomain', () => {
 
     invalidSubdomains.forEach((subdomain) => {
       expect(() =>
-        providersWithSubdomain.schema.validateSync({
+        providersWithSubdomain.schema.parse({
           enabled: true,
           key: 'example-key',
           secret: 'example-secret',
@@ -99,7 +99,7 @@ describe('schema with subdomain', () => {
     });
 
     expect(() =>
-      providersWithSubdomain.schema.validateSync({
+      providersWithSubdomain.schema.parse({
         enabled: true,
         key: '',
         secret: '',
@@ -122,7 +122,7 @@ describe('schema with subdomain', () => {
 
     validSubdomains.forEach((subdomain) => {
       expect(() =>
-        providersWithSubdomain.schema.validateSync({
+        providersWithSubdomain.schema.parse({
           enabled: true,
           key: 'example-key',
           secret: 'example-secret',
@@ -133,7 +133,7 @@ describe('schema with subdomain', () => {
     });
 
     expect(() =>
-      providersWithSubdomain.schema.validateSync({
+      providersWithSubdomain.schema.parse({
         enabled: false,
         key: '',
         secret: '',
@@ -141,5 +141,28 @@ describe('schema with subdomain', () => {
         callback: '',
       })
     ).not.toThrow();
+  });
+});
+
+describe('errors', () => {
+  const getErrors = (schema, values) =>
+    schema
+      .safeParse(values)
+      .error.issues.map(({ path, message }) => [path.join('.'), message.split('.').pop()]);
+
+  it('requires every field of an enabled provider, also when one is missing', () => {
+    expect(getErrors(providersWithSubdomain.schema, { enabled: true, key: '' })).toEqual([
+      ['key', 'required'],
+      ['secret', 'required'],
+      ['subdomain', 'required'],
+      ['callback', 'required'],
+    ]);
+    expect(getErrors(providers.schema, {})).toEqual([['enabled', 'required']]);
+  });
+
+  it('reports a callback that is not a URL', () => {
+    const values = { enabled: true, key: 'a', secret: 'b', callback: 'example' };
+
+    expect(getErrors(providers.schema, values)).toEqual([['callback', 'regex']]);
   });
 });

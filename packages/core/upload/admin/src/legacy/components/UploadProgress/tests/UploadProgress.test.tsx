@@ -52,7 +52,7 @@ describe('<UploadProgress />', () => {
     expect(progress).toBeInTheDocument();
     expect(progress).toHaveAttribute('aria-valuemin', '0');
     expect(progress).toHaveAttribute('aria-valuemax', '100');
-    expect(progress).toHaveAttribute('data-state', 'indeterminate');
+    expect(progress).toHaveAttribute('aria-valuenow', '0');
 
     // Check for the progress label
     expect(screen.getByText('0/100%')).toBeInTheDocument();

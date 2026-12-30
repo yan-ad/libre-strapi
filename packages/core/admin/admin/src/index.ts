@@ -1,6 +1,3 @@
-// Must stay first: it patches yup's `.email()` before any module builds a schema.
-import './utils/yupEmail';
-
 /**
  * DO NOT REMOVE. This export is what's used to render the admin panel at all.
  * Without it === no admin panel.
@@ -156,6 +153,13 @@ export type {
  * Utils
  */
 export { translatedErrors } from './utils/translatedErrors';
+export {
+  getValidationErrors,
+  intlError,
+  isEmail,
+  toFormikValidate,
+  validateValues,
+} from './utils/validation';
 export * from './utils/getFetchClient';
 export * from './utils/baseQuery';
 export * from './utils/rulesEngine';

@@ -5,7 +5,7 @@ import { z, errors } from '@strapi/utils';
  * A permission action registration, one member per section. `validateRegisterProviderAction`
  * checks registrations with it, and a registration type can be derived from it.
  *
- * It accepts what the previous yup schema accepted: `options` and alias items accept unknown keys,
+ * `options` and alias items accept unknown keys,
  * `options.applyToProperties` is not nullable, an alias may leave `actionId` out, a key that a
  * section forbids may still be present with an `undefined` value, and arrays may hold `undefined`
  * items.
@@ -80,8 +80,8 @@ export const actionRegistrationSchema = z.discriminatedUnion('section', [
 
 const registerProviderActionSchema = z.array(actionRegistrationSchema.optional());
 
-// `[0].options.applyToProperties`, as yup names a path.
-const formatPath = (path: PropertyKey[]) =>
+// `[0].options.applyToProperties`, as error messages name a path.
+export const formatPath = (path: readonly PropertyKey[]) =>
   path.reduce<string>((acc, key) => {
     if (typeof key === 'number') {
       return `${acc}[${key}]`;
@@ -90,9 +90,9 @@ const formatPath = (path: PropertyKey[]) =>
     return acc === '' ? String(key) : `${acc}.${String(key)}`;
   }, '');
 
-// Only own keys are checked, as yup did: strict objects would also reject enumerable keys an
+// Only own keys are checked: strict objects would also reject enumerable keys an
 // action inherits from its prototype, and the action domain drops those anyway. A function with
-// the action keys was accepted by yup too, so it is checked as a plain object.
+// the action keys is accepted too, so it is checked as a plain object.
 const toOwnKeys = (actions: unknown) => {
   if (Array.isArray(actions) === false) {
     return actions;

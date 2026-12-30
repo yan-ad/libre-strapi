@@ -156,3 +156,33 @@ describe('Documentation plugin | Documentation controller', () => {
     });
   });
 });
+
+describe('updateSettings', () => {
+  const update = async (body: Record<string, unknown>) => {
+    const set = vi.fn();
+    vi.stubGlobal('strapi', { store: () => ({ set }) });
+
+    await documentation.updateSettings({ request: { body }, send: vi.fn() } as never);
+
+    return set.mock.calls[0][0].value;
+  };
+
+  test('requires a password only when the access is restricted', async () => {
+    await expect(update({})).resolves.toEqual({ restrictedAccess: false });
+    await expect(update({ restrictedAccess: false })).resolves.toEqual({ restrictedAccess: false });
+    await expect(update({ restrictedAccess: true })).rejects.toThrow('password is required');
+    await expect(update({ restrictedAccess: true, password: 'Abcdefg1' })).resolves.toMatchObject({
+      restrictedAccess: true,
+      password: expect.any(String),
+    });
+  });
+
+  test('always checks the strength of a password', async () => {
+    await expect(update({ password: 'abcdefg1' })).rejects.toThrow(
+      'password must contain at least one uppercase character'
+    );
+    await expect(update({ password: 'Abc1' })).rejects.toThrow(
+      'password must be at least 8 characters'
+    );
+  });
+});

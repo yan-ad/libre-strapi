@@ -21,14 +21,14 @@ from that catalog removed. That keeps translator work for live message ids.
 
 ## What it checks
 
-| Check                                                                            | Severity |
-| -------------------------------------------------------------------------------- | -------- |
-| Static / finite-enum keys used in code exist in the correct `en.json`            | error    |
-| Cross-package `core/admin` keys referenced from plugins                          | error    |
-| Locale keys exist in `en.json` and follow its relative order                     | error    |
-| `defaultMessage` matches `en.json` (whitespace-normalized)                       | warning  |
-| Yup/schema `error.*` / `validation.*` string literals exist in package `en.json` | error    |
-| `notification.*` validation strings exist in `core/admin` `en.json`              | error    |
+| Check                                                                        | Severity |
+| ---------------------------------------------------------------------------- | -------- |
+| Static / finite-enum keys used in code exist in the correct `en.json`        | error    |
+| Cross-package `core/admin` keys referenced from plugins                      | error    |
+| Locale keys exist in `en.json` and follow its relative order                 | error    |
+| `defaultMessage` matches `en.json` (whitespace-normalized)                   | warning  |
+| Schema `error.*` / `validation.*` string literals exist in package `en.json` | error    |
+| `notification.*` validation strings exist in `core/admin` `en.json`          | error    |
 
 ## Dynamic keys
 
@@ -36,7 +36,7 @@ Extractions are classified automatically:
 
 - **finite-enum** — template literals like ``getTrad(`attribute.${type}`)``; expanded by matching the template pattern against `en.json` keys
 - **schema-driven** — `content-manager.content-types.${uid}.${field}` etc.; require `defaultMessage`, not `en.json`
-- **error-passthrough** — `formatMessage({ id: error })` from Yup; keys collected from schema literals
+- **error-passthrough** — `formatMessage({ id: error })` from form validation; keys collected from schema literals
 
 Admin message namespaces (`global.`, `Settings.`, …) are derived from `core/admin` `en.json` — not a hand-maintained prefix list. Plugin message prefixes are derived from the package path (`plugins/i18n` → `i18n`; `core/admin` has none).
 

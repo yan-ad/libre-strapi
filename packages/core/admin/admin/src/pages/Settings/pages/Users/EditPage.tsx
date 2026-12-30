@@ -5,7 +5,7 @@ import { Check } from '@strapi/icons';
 import pick from 'lodash/pick';
 import { useIntl } from 'react-intl';
 import { useMatch, useNavigate } from 'react-router-dom';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Update } from '../../../../../../shared/contracts/user';
 import { Form, FormHelpers } from '../../../../components/Form';
@@ -22,30 +22,22 @@ import { useRBAC } from '../../../../hooks/useRBAC';
 import { selectAdminPermissions } from '../../../../selectors';
 import { useAdminUsers, useUpdateUserMutation } from '../../../../services/users';
 import { isBaseQueryError } from '../../../../utils/baseQuery';
-import { translatedErrors } from '../../../../utils/translatedErrors';
 import { getDisplayName } from '../../../../utils/users';
 
 import { MagicLinkCE } from './components/MagicLinkCE';
 import { SelectRoles } from './components/SelectRoles';
-import { COMMON_USER_SCHEMA } from './utils/validation';
+import { always, checkUserPasswords, COMMON_USER_SCHEMA, ROLES_SCHEMA } from './utils/validation';
 
-const EDIT_VALIDATION_SCHEMA = yup.object().shape({
-  ...COMMON_USER_SCHEMA,
-  isActive: yup.bool(),
-  roles: yup
-    .array()
-    .min(1, {
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    })
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    }),
-});
+const EDIT_FIELDS = { ...COMMON_USER_SCHEMA, isActive: z.boolean().optional() };
+
+const EDIT_VALIDATION_SCHEMA = z
+  .looseObject({ ...EDIT_FIELDS, roles: ROLES_SCHEMA })
+  .superRefine(checkUserPasswords, always);
 
 // A plugin that replaces the roles field may send none: the server checks the roles it saves
-const REPLACED_ROLES_SCHEMA = EDIT_VALIDATION_SCHEMA.shape({ roles: yup.array() });
+const REPLACED_ROLES_SCHEMA = z
+  .looseObject({ ...EDIT_FIELDS, roles: z.array(z.any()).optional() })
+  .superRefine(checkUserPasswords, always);
 
 const fieldsToPick = ['email', 'firstname', 'lastname', 'username', 'isActive', 'roles'] as const;
 

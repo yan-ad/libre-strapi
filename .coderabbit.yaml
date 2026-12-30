@@ -50,14 +50,12 @@ reviews:
   path_instructions:
     - path: 'packages/**/*.{ts,tsx,js,jsx}'
       instructions: >-
-        Follow the repo ESLint (@strapi/eslint-config / airbnb-typescript) and
-        Prettier rules: single quotes, semicolons, 2-space indent, trailing
+        Follow the repo `bun lint` and `bun fmt` rules (bunfig.toml): single quotes, semicolons, 2-space indent, trailing
         commas (es5), 100-char print width, always wrap arrow params. Flag use of
         `any`, unhandled promises, and missing input validation. Server-side code
         receives `strapi` via dependency injection (factory pattern, e.g.
-        `createService(strapi)`); flag uses of `global.strapi`. New validation
-        should prefer Zod (validateZod/validateZodAsync); existing yup is being
-        migrated — don't flag it.
+        `createService(strapi)`); flag uses of `global.strapi`. Validation uses
+        Zod only.
     - path: 'packages/**/*.test.{ts,tsx,js,jsx}'
       instructions: >-
         Unit testing is migrating from Jest to Vitest — prefer Vitest for new

@@ -1,27 +1,21 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 
 import { isoLocales } from '../constants';
 
 const allowedLocaleCodes = isoLocales.map((locale) => locale.code);
 
-const createLocaleSchema = yup
-  .object()
-  .shape({
-    name: yup.string().max(50).nullable(),
-    code: yup.string().oneOf(allowedLocaleCodes).required(),
-    isDefault: yup.boolean().required(),
-  })
-  .noUnknown();
+const createLocaleSchema = z.strictObject({
+  name: z.string().max(50).nullish(),
+  code: z.enum(allowedLocaleCodes),
+  isDefault: z.boolean(),
+});
 
-const updateLocaleSchema = yup
-  .object()
-  .shape({
-    name: yup.string().min(1).max(50).nullable(),
-    isDefault: yup.boolean(),
-  })
-  .noUnknown();
+const updateLocaleSchema = z.strictObject({
+  name: z.string().min(1).max(50).nullish(),
+  isDefault: z.boolean().optional(),
+});
 
-const validateCreateLocaleInput = validateYupSchema(createLocaleSchema);
-const validateUpdateLocaleInput = validateYupSchema(updateLocaleSchema);
+const validateCreateLocaleInput = validateSchema(createLocaleSchema);
+const validateUpdateLocaleInput = validateSchema(updateLocaleSchema);
 
 export { validateCreateLocaleInput, validateUpdateLocaleInput };

@@ -1,5 +1,5 @@
 import get from 'lodash/get';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { CheckboxConfirmation } from './components/CheckboxConfirmation';
 import {
@@ -43,7 +43,7 @@ type ContentTypeBuilderFormsAPI = {
     add: (component: { id: string; component: typeof CheckboxConfirmation }) => void;
   };
   extendContentType: (extension: {
-    validator: () => Record<string, unknown>;
+    validator: () => Record<string, z.ZodType>;
     form: {
       advanced: () => Array<Record<string, unknown>>;
     };
@@ -149,9 +149,7 @@ export default {
 
       ctbFormsAPI.extendContentType({
         validator: () => ({
-          i18n: yup.object().shape({
-            localized: yup.bool(),
-          }),
+          i18n: z.looseObject({ localized: z.boolean().optional() }).optional(),
         }),
         form: {
           advanced() {

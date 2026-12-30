@@ -47,7 +47,7 @@ describe('Time validator', () => {
       test('it ignores the unique validation ', async () => {
         fakeFindOne.mockResolvedValueOnce({ attrTimestampUnique: '1638140400' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },
@@ -72,7 +72,7 @@ describe('Time validator', () => {
       test('it does not validates the unique constraint if the attribute is not set as unique', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp' },
@@ -95,7 +95,7 @@ describe('Time validator', () => {
       test('it does not validates the unique constraint if the attribute value is `null`', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },
@@ -117,7 +117,7 @@ describe('Time validator', () => {
       test('it validates the unique constraint if there is no other record in the database', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },
@@ -139,7 +139,7 @@ describe('Time validator', () => {
         expect.assertions(1);
         fakeFindOne.mockResolvedValueOnce({ attrTimestampUnique: '1638140400' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },
@@ -157,7 +157,7 @@ describe('Time validator', () => {
         try {
           await validator('1638140400');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
@@ -165,7 +165,7 @@ describe('Time validator', () => {
       test('it checks the database for records with the same value for the checked attribute', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },
@@ -195,7 +195,7 @@ describe('Time validator', () => {
       test('it checks the database for records with the same value but not the same id for the checked attribute if an entity is passed', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.timestamp(
             {
               attr: { type: 'timestamp', unique: true },

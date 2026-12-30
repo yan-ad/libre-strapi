@@ -1,83 +1,66 @@
 'use strict';
 
-const { yup, validateYupSchema } = require('@strapi/utils');
+const { z, schemas, validateSchema } = require('@strapi/utils');
 
-const deleteRoleSchema = yup.object().shape({
-  role: yup.strapiID().required(),
+const deleteRoleSchema = z.looseObject({
+  role: schemas.strapiID(),
 });
 
 // A role relation entry may be referenced by numeric `id` (legacy) or by
 // `documentId` (the v5 default), but must carry at least one of them.
-const roleRelationEntrySchema = yup
-  .object()
-  .shape({ id: yup.strapiID(), documentId: yup.strapiID() })
-  .test(
-    'id-or-documentId',
-    'Relation entry must include an id or documentId',
-    (entry) => !!entry && (entry.id != null || entry.documentId != null)
-  );
+const roleRelationEntrySchema = z
+  .looseObject({ id: schemas.strapiID().optional(), documentId: schemas.strapiID().optional() })
+  .refine((entry) => entry.id != null || entry.documentId != null, {
+    error: 'Relation entry must include an id or documentId',
+  });
 
-const createUserBodySchema = yup.object().shape({
-  email: yup.string().email().required(),
-  username: yup.string().min(1).required(),
-  password: yup.string().min(1).required(),
-  role: yup.lazy((value) =>
+const createUserBodySchema = z.looseObject({
+  email: schemas
+    .requiredString()
+    .refine(schemas.isEmail, { error: schemas.withPath('must be a valid email') }),
+  username: schemas.requiredString().min(1),
+  password: schemas.requiredString().min(1),
+  role: schemas.dynamic((value) =>
     typeof value === 'object'
-      ? yup
-          .object()
-          .shape({
-            connect: yup
-              .array()
-              .of(roleRelationEntrySchema)
-              .min(1, 'Users must have a role')
-              .required(),
-          })
-          .required()
-      : yup.strapiID().required()
+      ? z.looseObject({
+          connect: z.array(roleRelationEntrySchema).min(1, { error: 'Users must have a role' }),
+        })
+      : schemas.strapiID()
   ),
 });
 
-const updateUserBodySchema = yup.object().shape({
-  email: yup.string().email().min(1),
-  username: yup.string().min(1),
-  password: yup
-    .mixed()
-    .test(
-      'password-validation',
-      'Password must be at least 1 character',
-      function validatePassword(value) {
-        if (value == null || value === '') {
-          return true;
-        }
-        return typeof value === 'string' && value.length >= 1;
-      }
-    ),
-  role: yup.lazy((value) =>
-    typeof value === 'object'
-      ? yup.object().shape({
-          // connect/disconnect are each optional (matching core relation inputs),
-          // but a role must remain: reject disconnecting every role without
-          // connecting a replacement.
-          connect: yup.array().of(roleRelationEntrySchema),
-          disconnect: yup
-            .array()
-            .of(roleRelationEntrySchema)
-            .test('CheckDisconnect', 'Cannot remove role', function test(disconnect) {
-              const connectValue = value.connect || [];
-              const disconnectValue = disconnect || [];
-              if (connectValue.length === 0 && disconnectValue.length > 0) {
-                return false;
-              }
-
-              return true;
-            }),
-        })
-      : yup.strapiID()
-  ),
+const updateUserBodySchema = z.looseObject({
+  email: schemas.email().min(1).optional(),
+  username: z.string().min(1).optional(),
+  password: z
+    .any()
+    .refine((value) => value == null || typeof value === 'string', {
+      error: 'Password must be at least 1 character',
+    })
+    .optional(),
+  role: schemas
+    .dynamic((value) =>
+      typeof value === 'object'
+        ? z.looseObject({
+            // connect/disconnect are each optional (matching core relation inputs),
+            // but a role must remain: reject disconnecting every role without
+            // connecting a replacement.
+            connect: z.array(roleRelationEntrySchema).optional(),
+            disconnect: z
+              .array(roleRelationEntrySchema)
+              .refine((disconnect) => disconnect.length === 0 || value.connect?.length > 0, {
+                error: 'Cannot remove role',
+                when: ({ value: disconnect }) => Array.isArray(disconnect),
+              })
+              .optional(),
+          })
+        : schemas.strapiID()
+    )
+    .optional(),
 });
 
 module.exports = {
-  validateCreateUserBody: validateYupSchema(createUserBodySchema),
-  validateUpdateUserBody: validateYupSchema(updateUserBodySchema),
-  validateDeleteRoleBody: validateYupSchema(deleteRoleSchema),
+  validateCreateUserBody: validateSchema(createUserBodySchema),
+  validateUpdateUserBody: validateSchema(updateUserBodySchema),
+  validateDeleteRoleBody: validateSchema(deleteRoleSchema),
 };

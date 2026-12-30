@@ -1,7 +1,10 @@
 import { translatedErrors } from '@strapi/strapi/admin';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
-export const createRoleSchema = yup.object().shape({
-  name: yup.string().required(translatedErrors.required.id),
-  description: yup.string().required(translatedErrors.required.id),
+const requiredString = () =>
+  z.string({ error: translatedErrors.required.id }).min(1, { error: translatedErrors.required.id });
+
+export const createRoleSchema = z.looseObject({
+  name: requiredString(),
+  description: requiredString(),
 });

@@ -2,28 +2,21 @@
 
 exports[`EditFolderDialog renders and matches the snapshot 1`] = `
 .c3 {
-  background: #f6f6f9;
-  padding-block-start: 16px;
-  padding-inline-end: 20px;
   padding-block-end: 16px;
-  padding-inline-start: 20px;
+  padding-inline-start: 24px;
+  padding-inline-end: 20px;
+  padding-block-start: 20px;
 }
 
-.c7 {
-  border-radius: 4px;
-  cursor: pointer;
-  display: inline-flex;
-}
-
-.c23 {
+.c21 {
   padding-inline-end: 12px;
 }
 
-.c27 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
+.c24 {
+  padding-block-start: 16px;
+  padding-inline-end: 24px;
+  padding-block-end: 16px;
+  padding-inline-start: 24px;
 }
 
 .c4 {
@@ -33,33 +26,33 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   display: flex;
 }
 
-.c8 {
+.c7 {
   align-items: center;
   justify-content: center;
   flex-direction: row;
-  display: flex;
+  display: inline-flex;
 }
 
-.c14 {
+.c12 {
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c16 {
+.c14 {
   gap: 4px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c17 {
+.c15 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c20 {
+.c18 {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
@@ -67,7 +60,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   display: flex;
 }
 
-.c28 {
+.c26 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -75,7 +68,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   display: inline-flex;
 }
 
-.c31 {
+.c28 {
   gap: 8px;
   align-items: center;
   flex-direction: row;
@@ -89,22 +82,22 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   font-weight: 600;
 }
 
-.c18 {
+.c16 {
   font-size: 1.2rem;
   line-height: 1.33;
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
-.c30 {
+.c27 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .c0 {
@@ -118,88 +111,14 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   width: 1px;
 }
 
-.c29 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-}
-
-.c29:hover {
-  background-color: #f6f6f9;
-}
-
-.c29:active {
-  background-color: #eaeaef;
-}
-
-.c29[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c32 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #4945ff;
-  background: #4945ff;
-  color: #ffffff;
-}
-
-.c32:hover {
-  border: 1px solid #7b79ff;
-  background: #7b79ff;
-}
-
-.c32:active {
-  border: 1px solid #4945ff;
-  background: #4945ff;
-}
-
-.c32[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c9 {
-  text-decoration: none;
-  padding-block: 1.1rem;
-  padding-inline: 1.1rem;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-  color: #8e8ea9;
-}
-
-.c9:hover {
-  background-color: #f6f6f9;
-  color: #666687;
-}
-
-.c9:active {
-  background-color: #eaeaef;
-}
-
-.c9[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c19 {
+.c17 {
   display: block;
 }
 
-.c22 {
+.c20 {
   border: none;
-  border-radius: 4px;
-  color: #32324d;
+  border-radius: 12px;
+  color: #18181b;
   font-weight: 400;
   font-size: 1.6rem;
   line-height: 2.4rem;
@@ -211,23 +130,23 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   padding-block: 12px;
 }
 
-.c22::placeholder {
-  color: #666687;
+.c20::placeholder {
+  color: #65656e;
   opacity: 1;
 }
 
-.c22[aria-disabled='true'] {
+.c20[aria-disabled='true'] {
   color: inherit;
 }
 
-.c22:focus {
+.c20:focus {
   outline: none;
   box-shadow: none;
 }
 
-.c21 {
-  border: 1px solid #dcdce4;
-  border-radius: 4px;
+.c19 {
+  border: 1px solid #dedee0;
+  border-radius: 12px;
   background: #ffffff;
   padding-inline-start: 0;
   position: relative;
@@ -237,39 +156,50 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   transition-duration: 0.2s;
 }
 
-.c21:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
+.c19:focus-within {
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
-.c10 {
+.c8 {
   width: 100%;
   height: 100%;
   overflow: hidden;
   display: flex;
 }
 
-.c12 {
+.c10 {
   min-width: 100%;
 }
 
-.c13 {
+.c11 {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 16px;
 }
 
-.c15 {
+.c13 {
   grid-column: span 12;
   max-width: 100%;
 }
 
+.c9 {
+  padding-inline: 32px;
+}
+
+.c9>div {
+  padding-block: 40px;
+  margin: 0 -2px 0 -2px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.c9>div>div {
+  display: block!important;
+}
+
 .c1 {
-  background: #32324d33;
-  position: fixed;
-  inset: 0;
   z-index: 300;
-  will-change: opacity;
 }
 
 .c2 {
@@ -277,17 +207,6 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
   max-height: 90vh;
   height: auto;
   width: calc(100% - 40px);
-  overflow: hidden;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 4px;
-  background-color: #ffffff;
-  box-shadow: 0px 2px 15px rgba(33, 33, 52, 0.1);
   z-index: 310;
 }
 
@@ -298,52 +217,37 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
 }
 
 .c5 {
-  border-bottom: solid 1px #eaeaef;
+  border-bottom: solid 1px #ebebec;
 }
 
-.c11 {
-  padding-inline: 32px;
-}
-
-.c11>div {
-  padding-block: 40px;
-  margin: 0 -2px 0 -2px;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-
-.c11>div>div {
-  display: block!important;
-}
-
-.c26 {
-  border-top: solid 1px #eaeaef;
+.c25 {
+  border-top: solid 1px #ebebec;
   flex: 1;
 }
 
-.c24 {
+.c22 {
   background: transparent;
   border: none;
   position: relative;
   z-index: 1;
 }
 
-.c24 svg {
+.c22 svg {
   height: 1.1rem;
   width: 1.1rem;
 }
 
-.c24 svg path {
-  fill: #666687;
+.c22 svg path {
+  fill: #65656e;
 }
 
-.c25 {
+.c23 {
   display: flex;
   background: none;
   border: none;
 }
 
-.c25 svg {
+.c23 svg {
   width: 0.9rem;
 }
 
@@ -360,96 +264,39 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
 }
 
 @media (min-width: 768px) {
-  .c29 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c29 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c32 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c32 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c9 {
-    padding-block: 0.7rem;
-    padding-inline: 0.7rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c9 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c22 {
+  .c20 {
     font-size: 1.4rem;
     line-height: 2.2rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c22 {
+  .c20 {
     padding-block: 8px;
   }
 }
 
 @media (min-width: 520px) {
-  .c15 {
+  .c13 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 768px) {
-  .c15 {
+  .c13 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 1080px) {
-  .c15 {
+  .c13 {
     grid-column: span 6;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c1 {
-    animation: ececrQ 200ms cubic-bezier(.4,0,.2,1);
   }
 }
 
 @media (min-width: 768px) {
   .c2 {
     width: calc(100% - 48px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c2[data-state='open'] {
-    animation-duration: 200ms;
-    animation-timing-function: cubic-bezier(.4,0,.2,1);
-    animation-name: iWCnzW;
-  }
-
-  .c2[data-state='closed'] {
-    animation-duration: 120ms;
-    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    animation-name: jgufbq;
   }
 }
 
@@ -496,16 +343,16 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
     </span>
   </div>
   <div
-    class="c1"
+    class="c1 modal-backdrop"
     data-state="open"
     style="pointer-events: auto;"
   >
     <div
-      aria-describedby="radix-:r2:"
-      aria-labelledby="radix-:r1:"
-      class="c2"
+      aria-describedby="radix-_r_2_"
+      aria-labelledby="radix-_r_1_"
+      class="c2 modal-panel"
       data-state="open"
-      id="radix-:r0:"
+      id="radix-_r_0_"
       role="dialog"
       style="pointer-events: auto;"
       tabindex="-1"
@@ -519,13 +366,14 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
         >
           <h2
             class="c6"
-            id="radix-:r1:"
+            id="radix-_r_1_"
           >
             Add new folder
           </h2>
           <button
             aria-disabled="false"
-            class="c7 c8 c9"
+            class="c7 button button--ghost button--sm button--icon-only"
+            data-slot="button"
             type="button"
           >
             <svg
@@ -549,7 +397,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
           </button>
         </header>
         <div
-          class="c10 c11"
+          class="c8 c9"
           dir="ltr"
           style="position: relative; --radix-scroll-area-corner-width: 0px; --radix-scroll-area-corner-height: 0px;"
         >
@@ -557,7 +405,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
             [data-radix-scroll-area-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-scroll-area-viewport]::-webkit-scrollbar{display:none}
           </style>
           <div
-            class="c12"
+            class="c10"
             data-radix-scroll-area-viewport=""
             style="overflow-x: scroll; overflow-y: scroll;"
           >
@@ -565,32 +413,32 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
               style="min-width: 100%; display: table;"
             >
               <div
-                class="c13"
+                class="c11"
               >
                 <div
-                  class="c14 c15"
+                  class="c12 c13"
                 >
                   <div
-                    class="c16"
+                    class="c14"
                   >
                     <div
-                      class="c17"
+                      class="c15"
                     >
                       <label
-                        class="c18 c19"
-                        for=":r7:"
-                        id=":r7:-label"
+                        class="c16 c17"
+                        for="_r_7_"
+                        id="_r_7_-label"
                       >
                         Name
                       </label>
                     </div>
                     <div
-                      class="c20 c21"
+                      class="c18 c19"
                     >
                       <input
                         aria-disabled="false"
-                        class="c22"
-                        id=":r7:"
+                        class="c20"
+                        id="_r_7_"
                         name="name"
                         value=""
                       />
@@ -598,16 +446,16 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                   </div>
                 </div>
                 <div
-                  class="c14 c15"
+                  class="c12 c13"
                 >
                   <div
-                    class="c16"
+                    class="c14"
                   >
                     <div
-                      class="c17"
+                      class="c15"
                     >
                       <label
-                        class="c18 c19"
+                        class="c16 c17"
                         for="folder-parent"
                         id="folder-parent-label"
                       >
@@ -615,7 +463,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                       </label>
                     </div>
                     <div
-                      class=" css-1iyvlxg-container"
+                      class="css-1iyvlxg-container"
                     >
                       <span
                         class="css-1f43avz-a11yText-A11yText"
@@ -629,13 +477,13 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                         role="log"
                       />
                       <div
-                        class=" css-oe0cnm-control"
+                        class="css-1d8vcpj-control"
                       >
                         <div
-                          class=" css-onz4xi-ValueContainer"
+                          class="css-1cn2vbd"
                         >
                           <div
-                            class=" css-1ryi7up-singleValue"
+                            class="css-f1d0z3-singleValue"
                           >
                             Media Library
                           </div>
@@ -646,7 +494,7 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                             aria-haspopup="true"
                             aria-invalid="false"
                             aria-readonly="true"
-                            class="css-mohuvp-dummyInput-DummyInput"
+                            class="css-1s80ejz-dummyInput-DummyInput"
                             id="folder-parent"
                             inputmode="none"
                             role="combobox"
@@ -655,11 +503,11 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                           />
                         </div>
                         <div
-                          class=" css-1hm8yhz-IndicatorsContainer"
+                          class="css-oihegu"
                         >
                           <div
                             aria-hidden="true"
-                            class="c23 c24 c25"
+                            class="c21 c22 c23"
                           >
                             <svg
                               fill="currentColor"
@@ -678,7 +526,6 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
                       <input
                         name="parent"
                         type="hidden"
-                        value=""
                       />
                     </div>
                   </div>
@@ -688,31 +535,33 @@ exports[`EditFolderDialog renders and matches the snapshot 1`] = `
           </div>
         </div>
         <footer
-          class="c3 c4 c26"
+          class="c24 c4 c25"
         >
           <button
             aria-disabled="false"
-            class="c27 c28 c29"
+            class="c26 button button--tertiary button--sm"
+            data-slot="button"
             name="cancel"
             type="button"
           >
             <span
-              class="c30"
+              class="c27"
             >
               Cancel
             </span>
           </button>
           <div
-            class="c31"
+            class="c28"
           >
             <button
               aria-disabled="false"
-              class="c27 c28 c32"
+              class="c26 button button--primary button--sm"
+              data-slot="button"
               name="submit"
               type="submit"
             >
               <span
-                class="c30"
+                class="c27"
               >
                 Create
               </span>

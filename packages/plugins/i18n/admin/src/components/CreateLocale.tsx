@@ -4,6 +4,7 @@ import {
   Form,
   type InputProps,
   InputRenderer,
+  intlError,
   useField,
   type FormHelpers,
   useForm,
@@ -29,7 +30,7 @@ import {
 } from '@strapi/design-system';
 import { Check, Plus } from '@strapi/icons';
 import { useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { CreateLocale } from '../../../shared/contracts/locales';
 import { useCreateLocaleMutation, useGetDefaultLocalesQuery } from '../services/locales';
@@ -72,23 +73,28 @@ const CreateLocale = ({ disabled, variant = 'default' }: CreateLocaleProps) => {
  * CreateModal
  * -----------------------------------------------------------------------------------------------*/
 
-const LOCALE_SCHEMA = yup.object().shape({
-  code: yup.string().nullable().required({
-    id: 'Settings.locales.modal.create.code.error',
-    defaultMessage: 'Please select a locale',
-  }),
-  name: yup
-    .string()
-    .nullable()
+const CODE_REQUIRED = intlError({
+  id: 'Settings.locales.modal.create.code.error',
+  defaultMessage: 'Please select a locale',
+});
+
+const NAME_REQUIRED = intlError({
+  id: 'Settings.locales.modal.create.name.error.required',
+  defaultMessage: 'Please give the locale a display name',
+});
+
+const LOCALE_SCHEMA = z.looseObject({
+  code: z.string({ error: CODE_REQUIRED }).min(1, { error: CODE_REQUIRED }),
+  name: z
+    .string({ error: NAME_REQUIRED })
+    .min(1, { error: NAME_REQUIRED })
     .max(50, {
-      id: 'Settings.locales.modal.create.name.error.min',
-      defaultMessage: 'The locale display name can only be less than 50 characters.',
-    })
-    .required({
-      id: 'Settings.locales.modal.create.name.error.required',
-      defaultMessage: 'Please give the locale a display name',
+      error: intlError({
+        id: 'Settings.locales.modal.create.name.error.min',
+        defaultMessage: 'The locale display name can only be less than 50 characters.',
+      }),
     }),
-  isDefault: yup.boolean(),
+  isDefault: z.boolean().optional(),
 });
 
 type FormValues = CreateLocale.Request['body'];

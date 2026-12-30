@@ -7,8 +7,7 @@ import entityValidator from '..';
  * other items of the same entry, then against the database. The in-entry check reads the
  * submitted data, which can hold `null` items, items that are not objects or blocks without the
  * nested list. Such data must end in a validation result. An error inside the async unique test
- * or an item builder is not caught by yup and would leave the validation pending forever: it must
- * be rethrown as is, so the request fails with a 500.
+ * or an item builder must be rethrown as is, so the request fails with a 500.
  */
 
 type Outcome =
@@ -97,24 +96,14 @@ describe('Entity validator - unique field in a repeatable component or a dynamic
   const findOne = vi.fn();
   const findMany = vi.fn();
 
-  // Builds the validator of a dynamic zone item when yup casts the data, then fails while yup
-  // validates it, after the async tests of the entry ran.
-  let brokenModelCalls = 0;
-
   beforeEach(() => {
-    brokenModelCalls = 0;
     findOne.mockReset().mockResolvedValue(null);
     findMany.mockReset().mockResolvedValue([]);
 
     global.strapi = {
       getModel(uid: string) {
         if (uid === 'cis.broken') {
-          brokenModelCalls += 1;
-          if (brokenModelCalls > 1) {
-            throw new Error('Broken model');
-          }
-
-          return item;
+          throw new Error('Broken model');
         }
 
         return models[uid];

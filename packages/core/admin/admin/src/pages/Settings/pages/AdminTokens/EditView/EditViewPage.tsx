@@ -19,6 +19,7 @@ import {
   useUpdateAdminTokenMutation,
 } from '../../../../../services/apiTokens';
 import { isBaseQueryError } from '../../../../../utils/baseQuery';
+import { toFormikValidate } from '../../../../../utils/validation';
 import { API_TOKEN_TYPE, apiTokenInformationSchema } from '../../../components/Tokens/constants';
 import { FormApiTokenContainer } from '../../../components/Tokens/FormApiTokenContainer';
 import { FormHead } from '../../../components/Tokens/FormHead';
@@ -272,7 +273,7 @@ export const EditView = () => {
         )}
       </Page.Title>
       <Formik
-        validationSchema={apiTokenInformationSchema}
+        validate={toFormikValidate(apiTokenInformationSchema)}
         validateOnChange={false}
         initialValues={{
           name: apiToken?.name || '',

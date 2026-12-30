@@ -1,5 +1,5 @@
 import { translatedErrors } from '@strapi/strapi/admin';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { getTrad } from '../../../utils';
 
@@ -37,6 +37,43 @@ const secretLabel = {
 const CALLBACK_REGEX = /^$|^[a-z][a-z0-9+.-]*:\/\/[^\s/$.?#](?:[^\s]*[^\s/$.?#])?$/i;
 const SUBDOMAIN_REGEX = /^(([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+)(:\d+)?(\/\S*)?$/i;
 
+const REQUIRED = translatedErrors.required.id;
+
+const enabledSchema = z.boolean({ error: REQUIRED });
+
+/**
+ * The fields of a provider are only checked when it is enabled. A field that has a regex must also
+ * match it.
+ */
+const createProviderSchema = (fields) =>
+  z
+    .looseObject({
+      enabled: enabledSchema,
+      ...Object.fromEntries(
+        Object.keys(fields).map((name) => [name, z.string({ error: REQUIRED }).optional()])
+      ),
+    })
+    .superRefine((values, ctx) => {
+      if (!values.enabled) {
+        return;
+      }
+
+      Object.entries(fields).forEach(([name, regex]) => {
+        const value = values[name];
+
+        if (!value) {
+          ctx.addIssue({ code: 'custom', path: [name], message: REQUIRED, input: value });
+        } else if (regex && !regex.test(value)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [name],
+            message: translatedErrors.regex.id,
+            input: value,
+          });
+        }
+      });
+    });
+
 const forms = {
   email: {
     form: [
@@ -54,9 +91,7 @@ const forms = {
         },
       ],
     ],
-    schema: yup.object().shape({
-      enabled: yup.bool().required(translatedErrors.required.id),
-    }),
+    schema: z.looseObject({ enabled: enabledSchema }),
   },
   providers: {
     form: [
@@ -119,27 +154,7 @@ const forms = {
         },
       ],
     ],
-    schema: yup.object().shape({
-      enabled: yup.bool().required(translatedErrors.required.id),
-      key: yup.string().when('enabled', {
-        is: true,
-        then: yup.string().required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-      secret: yup.string().when('enabled', {
-        is: true,
-        then: yup.string().required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-      callback: yup.string().when('enabled', {
-        is: true,
-        then: yup
-          .string()
-          .matches(CALLBACK_REGEX, translatedErrors.regex.id)
-          .required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-    }),
+    schema: createProviderSchema({ key: null, secret: null, callback: CALLBACK_REGEX }),
   },
   providersWithSubdomain: {
     form: [
@@ -236,34 +251,11 @@ const forms = {
         },
       ],
     ],
-    schema: yup.object().shape({
-      enabled: yup.bool().required(translatedErrors.required.id),
-      key: yup.string().when('enabled', {
-        is: true,
-        then: yup.string().required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-      secret: yup.string().when('enabled', {
-        is: true,
-        then: yup.string().required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-      subdomain: yup.string().when('enabled', {
-        is: true,
-        then: yup
-          .string()
-          .matches(SUBDOMAIN_REGEX, translatedErrors.regex.id)
-          .required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
-      callback: yup.string().when('enabled', {
-        is: true,
-        then: yup
-          .string()
-          .matches(CALLBACK_REGEX, translatedErrors.regex.id)
-          .required(translatedErrors.required.id),
-        otherwise: yup.string(),
-      }),
+    schema: createProviderSchema({
+      key: null,
+      secret: null,
+      subdomain: SUBDOMAIN_REGEX,
+      callback: CALLBACK_REGEX,
     }),
   },
 };

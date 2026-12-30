@@ -12,29 +12,31 @@ import {
 } from '@strapi/design-system';
 // Strapi Icons
 import { Check, Eye as Show, EyeStriked as Hide } from '@strapi/icons';
-import { translatedErrors, useRBAC, Layouts } from '@strapi/strapi/admin';
+import { Layouts, toFormikValidate, translatedErrors, useRBAC } from '@strapi/strapi/admin';
 import { Form, Formik, FormikHelpers } from 'formik';
 import { useIntl } from 'react-intl';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { PERMISSIONS } from '../constants';
 import { DocumentInfos, SettingsInput } from '../types';
 import { getTrad } from '../utils';
 
-const schema = yup.object().shape({
-  restrictedAccess: yup.boolean(),
-  password: yup.string().when('restrictedAccess', (value, initSchema) => {
-    return value
-      ? initSchema
-          .required(translatedErrors.required.id)
-          .min(8)
-          .matches(/[a-z]/, 'components.Input.error.contain.lowercase')
-          .matches(/[A-Z]/, 'components.Input.error.contain.uppercase')
-          .matches(/\d/, 'components.Input.error.contain.number')
-      : initSchema;
+const PASSWORD_REQUIRED = translatedErrors.required.id;
+
+const schema = z.discriminatedUnion('restrictedAccess', [
+  z.looseObject({
+    restrictedAccess: z.literal(true),
+    password: z
+      .string({ error: PASSWORD_REQUIRED })
+      .min(1, { error: PASSWORD_REQUIRED })
+      .min(8, { error: 'password must be at least 8 characters' })
+      .regex(/[a-z]/, { error: 'components.Input.error.contain.lowercase' })
+      .regex(/[A-Z]/, { error: 'components.Input.error.contain.uppercase' })
+      .regex(/\d/, { error: 'components.Input.error.contain.number' }),
   }),
-});
+  z.looseObject({ restrictedAccess: z.literal(false), password: z.string().optional() }),
+]);
 
 const FieldActionWrapper = styled(Field.Action)`
   svg {
@@ -64,7 +66,7 @@ export const SettingsForm = ({ data, onSubmit }: SettingsFormProps) => {
         password: '',
       }}
       onSubmit={onSubmit}
-      validationSchema={schema}
+      validate={toFormikValidate(schema)}
     >
       {({
         handleSubmit,

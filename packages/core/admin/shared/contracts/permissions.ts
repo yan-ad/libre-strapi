@@ -91,6 +91,6 @@ export declare namespace Check {
 
   export interface Response {
     data: boolean[];
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }

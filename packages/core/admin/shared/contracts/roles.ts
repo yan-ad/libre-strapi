@@ -48,7 +48,7 @@ export declare namespace UpdatePermissions {
       | errors.ApplicationError
       | errors.NotFoundError // One of the permissions not found
       | errors.ForbiddenError // The requester does not hold one of the permissions
-      | errors.YupValidationError;
+      | errors.ValidationError;
   }
 }
 
@@ -101,7 +101,7 @@ export declare namespace Create {
 
   export interface Response {
     data: SanitizedAdminRole;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -154,6 +154,6 @@ export declare namespace BatchDelete {
 
   export interface Response {
     data: (Omit<AdminRole, 'users' | 'permissions'> | null)[];
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }

@@ -17,8 +17,7 @@ export type ApiError =
   | errors.PolicyError
   | errors.RateLimitError
   | errors.UnauthorizedError
-  | errors.ValidationError
-  | errors.YupValidationError;
+  | errors.ValidationError;
 
 const STORAGE_KEYS = {
   TOKEN: 'jwtToken',

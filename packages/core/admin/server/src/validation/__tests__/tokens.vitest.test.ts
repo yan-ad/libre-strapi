@@ -73,3 +73,42 @@ describe('Token name and description length', () => {
     });
   });
 });
+
+describe('Token values', () => {
+  test.each(creations)(
+    '%s creation accepts the listed lifespans only',
+    async (_, validate, base) => {
+      await expect(validate({ ...base, name: 'token', lifespan: null })).resolves.toBeDefined();
+      await expect(
+        validate({ ...base, name: 'token', lifespan: 604800000 })
+      ).resolves.toBeDefined();
+      await expect(validate({ ...base, name: 'token', lifespan: 1 })).rejects.toMatchObject({
+        message:
+          'lifespan must be one of the following values: , 604800000, 2592000000, 7776000000',
+      });
+    }
+  );
+
+  test('reports the type and the list for a value of a wrong type', async () => {
+    await expect(validateApiTokenCreationInput({ name: 'token', type: 5 })).rejects.toMatchObject({
+      details: {
+        errors: [
+          {
+            path: ['type'],
+            message: 'type must be a `string` type, but the final value was: `5`.',
+          },
+          {
+            path: ['type'],
+            message: 'type must be one of the following values: read-only, full-access, custom',
+          },
+        ],
+      },
+    });
+  });
+
+  test('accepts an admin token without an owner', async () => {
+    await expect(validateAdminTokenCreationInput({ name: 'token' })).resolves.toEqual({
+      name: 'token',
+    });
+  });
+});

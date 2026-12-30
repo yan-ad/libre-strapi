@@ -71,7 +71,7 @@ export declare namespace FindContentTypes {
   }
   export interface Response {
     data: ContentType[];
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -126,6 +126,6 @@ export declare namespace UpdateContentTypeConfiguration {
       contentType: Configuration;
       components: Record<string, ComponentConfiguration>;
     };
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }

@@ -1,19 +1,23 @@
-import { translatedErrors as errorsTrads } from '@strapi/admin/strapi-admin';
+import { isEmail, translatedErrors as errorsTrads } from '@strapi/admin/strapi-admin';
 import uniq from 'lodash/uniq';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { getRelationType } from '../../../utils/getRelationType';
 import { getTrad } from '../../../utils/getTrad';
 import { toGraphQLEnumName, toRegressedEnumValue } from '../../../utils/toRegressedEnumValue';
 
 import {
-  alreadyUsedAttributeNames,
+  castBoolean,
+  castString,
   createStringShape,
   createTextShape,
-  isMinSuperiorThanMax,
+  isBigInteger,
+  isMinNotAboveMax,
   isNameAllowed,
   NAME_REGEX,
+  requiredString,
   validators,
+  withPath,
 } from './validation/common';
 
 import type { Schema } from '@strapi/types';
@@ -25,7 +29,7 @@ export const attributeTypes = {
       type: validators.type(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   datetime(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -33,7 +37,7 @@ export const attributeTypes = {
       type: validators.type(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   time(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -41,7 +45,7 @@ export const attributeTypes = {
       type: validators.type(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   default(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -49,40 +53,30 @@ export const attributeTypes = {
       type: validators.type(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   biginteger(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
-      default: yup
-        .string()
-        .nullable()
-        .matches(/^-?\d*$/),
+      default: isBigInteger(),
       unique: validators.unique(),
       required: validators.required(),
-      max: yup
-        .string()
-        .nullable()
-        .matches(/^-?\d*$/, errorsTrads.regex.id),
-      min: yup
-        .string()
-        .nullable()
-        .test(isMinSuperiorThanMax<string | null>())
-        .matches(/^-?\d*$/, errorsTrads.regex.id),
+      max: isBigInteger(errorsTrads.regex.id),
+      min: isBigInteger(errorsTrads.regex.id),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('min', 'max', { skipZeroMin: true }));
   },
   boolean(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
-      default: yup.boolean().nullable(),
+      default: castBoolean(z.boolean().nullish()),
       required: validators.required(),
       unique: validators.unique(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   component(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -91,22 +85,22 @@ export const attributeTypes = {
       required: validators.required(),
       max: validators.max(),
       min: validators.min(),
-      component: yup.string().required(errorsTrads.required.id),
+      component: requiredString(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax());
   },
   decimal(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
-      default: yup.number(),
+      default: validators.number(),
       required: validators.required(),
-      max: yup.number(),
-      min: yup.number().test(isMinSuperiorThanMax<number>()),
+      max: validators.number(),
+      min: validators.number(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('min', 'max', { skipZeroMin: true }));
   },
   dynamiczone(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -117,20 +111,25 @@ export const attributeTypes = {
       min: validators.min(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax());
   },
   email(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
-      default: yup.string().email().nullable(),
+      default: castString(
+        z
+          .string()
+          .refine(isEmail, { error: withPath('must be a valid email') })
+          .nullish()
+      ),
       unique: validators.unique(),
       required: validators.required(),
       maxLength: validators.maxLength(),
       minLength: validators.minLength(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   enumeration(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     /**
@@ -148,92 +147,64 @@ export const attributeTypes = {
     const GRAPHQL_ENUM_REGEX = /^[_A-Za-z][_0-9A-Za-z]*$/;
 
     const shape = {
-      name: yup
-        .string()
-        .test(alreadyUsedAttributeNames(usedAttributeNames))
-        .test(isNameAllowed(reservedNames))
-        .matches(GRAPHQL_ENUM_REGEX, errorsTrads.regex.id)
-        .required(errorsTrads.required.id),
+      name: validators.name(usedAttributeNames, reservedNames, GRAPHQL_ENUM_REGEX),
       type: validators.type(),
       default: validators.default(),
       unique: validators.unique(),
       required: validators.required(),
-      enum: yup
-        .array()
-        .of(yup.string())
+      enum: z
+        .array(castString(z.string().optional()), { error: getTrad('error.validation.enum-regex') })
         /**
          * CTB renders field errors as `formatMessage({ id: error })` with no values, so the
          * message must not interpolate anything — the generic `errorsTrads.min` id would leak
          * its `{min}` placeholder. See strapi/strapi#19030.
          */
-        .min(1, getTrad('error.validation.enum-empty'))
-        .test({
-          name: 'areEnumValuesUnique',
-          message: getTrad('error.validation.enum-duplicate'),
-          test(values) {
-            if (!values) {
-              return false;
-            }
-            const duplicates = uniq(
-              values
-                .map(toGraphQLEnumName)
-                .filter((value, index, values) => values.indexOf(value) !== index)
-            );
+        .min(1, { error: getTrad('error.validation.enum-empty') })
+        .refine(
+          (values) => {
+            const names = values.map(toGraphQLEnumName);
 
-            return !duplicates.length;
+            return uniq(names).length === names.length;
           },
+          { error: getTrad('error.validation.enum-duplicate') }
+        )
+        .refine((values) => !values.map(toRegressedEnumValue).includes(''), {
+          error: getTrad('error.validation.enum-empty-string'),
         })
-        .test({
-          name: 'doesNotHaveEmptyValues',
-          message: getTrad('error.validation.enum-empty-string'),
-          test: (values) => {
-            if (!values) {
-              return false;
-            }
-            return !values.map(toRegressedEnumValue).some((val) => val === '');
-          },
-        })
-        .test({
-          name: 'doesMatchRegex',
-          message: getTrad('error.validation.enum-regex'),
-          test: (values) => {
-            if (!values) {
-              return false;
-            }
-            return values
-              .map(toRegressedEnumValue)
-              .every((value) => GRAPHQL_ENUM_REGEX.test(value));
-          },
-        }),
-      enumName: yup.string().nullable(),
+        .refine(
+          (values) =>
+            values.map(toRegressedEnumValue).every((value) => GRAPHQL_ENUM_REGEX.test(value)),
+          { error: getTrad('error.validation.enum-regex') }
+        ),
+      enumName: validators.default(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   float(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
       required: validators.required(),
-      default: yup.number(),
-      max: yup.number(),
-      min: yup.number().test(isMinSuperiorThanMax<number>()),
+      default: validators.number(),
+      max: validators.number(),
+      min: validators.number(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('min', 'max', { skipZeroMin: true }));
   },
   integer(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
-      default: yup.number().integer(),
+      default: validators.integer(),
       unique: validators.unique(),
       required: validators.required(),
       max: validators.max(),
       min: validators.min(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax());
   },
   json(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -243,22 +214,21 @@ export const attributeTypes = {
       unique: validators.unique(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   media(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
       type: validators.type(),
-      multiple: yup.boolean(),
+      multiple: castBoolean(z.boolean().optional()),
       required: validators.required(),
-      allowedTypes: yup
-        .array()
-        .of(yup.string().oneOf(['images', 'videos', 'files', 'audios']))
-        .min(1)
-        .nullable(),
+      allowedTypes: z
+        .array(z.enum(['images', 'videos', 'files', 'audios']))
+        .min(1, { error: withPath('field must have at least 1 items') })
+        .nullish(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   password(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -271,7 +241,7 @@ export const attributeTypes = {
       minLength: validators.minLength(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   relation(
     usedAttributeNames: Array<string>,
@@ -289,47 +259,32 @@ export const attributeTypes = {
       };
     }
   ) {
+    const relationType = getRelationType(modifiedData.relation!, modifiedData.targetAttribute);
+    const hasTargetAttribute = relationType !== 'oneWay' && relationType !== 'manyWay';
+    const takenTargetAttributes = new Set(
+      [...alreadyTakenTargetAttributes.map(({ name }) => name), modifiedData.name].filter(
+        (name) => name !== initialData.targetAttribute
+      )
+    );
+
     const shape = {
       name: validators.name(usedAttributeNames, reservedNames),
-      target: yup.string().required(errorsTrads.required.id),
-      relation: yup.string().required(),
-      type: yup.string().required(),
+      target: requiredString(),
+      relation: requiredString(),
+      type: requiredString(),
       required: validators.required(),
-      targetAttribute: yup.lazy(() => {
-        const relationType = getRelationType(modifiedData.relation!, modifiedData.targetAttribute);
-
-        if (relationType === 'oneWay' || relationType === 'manyWay') {
-          return yup.string().nullable();
-        }
-
-        const schema = yup.string().test(isNameAllowed(reservedNames));
-        const initialForbiddenName = [
-          ...alreadyTakenTargetAttributes.map(({ name }) => name),
-          modifiedData.name,
-        ];
-
-        const forbiddenTargetAttributeName = new Set(
-          initialForbiddenName.filter((val) => val !== initialData.targetAttribute)
-        );
-
-        return schema
-          .matches(NAME_REGEX, errorsTrads.regex.id)
-          .test({
-            name: 'forbiddenTargetAttributeName',
-            message: getTrad('error.validation.relation.targetAttribute-taken'),
-            test(value) {
-              if (!value) {
-                return false;
-              }
-
-              return !forbiddenTargetAttributeName.has(value);
-            },
-          })
-          .required(errorsTrads.required.id);
-      }),
+      targetAttribute: hasTargetAttribute
+        ? requiredString(
+            isNameAllowed(reservedNames),
+            z.regex(NAME_REGEX, { error: errorsTrads.regex.id }),
+            z.refine<string>((value) => !takenTargetAttributes.has(value), {
+              error: getTrad('error.validation.relation.targetAttribute-taken'),
+            })
+          )
+        : validators.default(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape);
   },
   richtext(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -342,7 +297,7 @@ export const attributeTypes = {
       minLength: validators.minLength(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   blocks(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = {
@@ -355,21 +310,21 @@ export const attributeTypes = {
       minLength: validators.minLength(),
     };
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   string(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = createStringShape(usedAttributeNames, reservedNames);
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   text(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = createTextShape(usedAttributeNames, reservedNames);
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
   uid(usedAttributeNames: Array<string>, reservedNames: Array<string>) {
     const shape = createTextShape(usedAttributeNames, reservedNames);
 
-    return yup.object(shape);
+    return z.looseObject(shape).check(isMinNotAboveMax('minLength', 'maxLength'));
   },
 };

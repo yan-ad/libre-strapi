@@ -1,30 +1,70 @@
 import { translatedErrors as errorsTrads } from '@strapi/admin/strapi-admin';
 import snakeCase from 'lodash/snakeCase';
 import toNumber from 'lodash/toNumber';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { getTrad } from '../../../../utils/getTrad';
 
 const NAME_REGEX = /^[A-Za-z][_0-9A-Za-z]*$/;
 
-const alreadyUsedAttributeNames = (
-  usedNames: Array<string>
-): yup.TestConfig<string | undefined, Record<string, unknown>> => {
-  return {
-    name: 'attributeNameAlreadyUsed',
-    message: errorsTrads.unique.id,
-    test(value: string | undefined) {
-      if (!value) {
-        return false;
-      }
-      const snakeCaseKey = snakeCase(value);
+type MessageInput = { path?: PropertyKey[] };
 
-      return !usedNames.some((existingKey) => {
-        return snakeCase(existingKey) === snakeCaseKey;
-      });
-    },
-  };
+/** An error function for a message that starts with the name of the field. */
+const withPath =
+  (message: string) =>
+  ({ path = [] }: MessageInput) =>
+    `${path.join('.')} ${message}`;
+
+/**
+ * Inputs and saved schemas may hold a value of another type, such as a number in a text input.
+ * These helpers convert it before the check.
+ */
+const castString = <TSchema extends z.ZodType>(schema: TSchema) =>
+  z.preprocess(
+    (value) => (typeof value === 'number' || typeof value === 'boolean' ? String(value) : value),
+    schema
+  );
+
+const parseNumber = (value: string) => {
+  const digits = value.replace(/\s/g, '');
+
+  return digits === '' ? NaN : Number(digits);
 };
+
+const castNumber = <TSchema extends z.ZodType>(schema: TSchema) =>
+  z.preprocess((value) => (typeof value === 'string' ? parseNumber(value) : value), schema);
+
+const castBoolean = <TSchema extends z.ZodType>(schema: TSchema) =>
+  z.preprocess((value) => {
+    if (/^(true|1)$/i.test(String(value))) {
+      return true;
+    }
+
+    return /^(false|0)$/i.test(String(value)) ? false : value;
+  }, schema);
+
+const number = () => z.number({ error: withPath('must be a `number` type') });
+
+const integer = () => number().refine(Number.isInteger, { error: withPath('must be an integer') });
+
+/** A string that must have a value. Chain the rules after it: they skip an empty string. */
+const requiredString = (...rules: z.core.$ZodCheck<string>[]) =>
+  castString(
+    z
+      .string({ error: errorsTrads.required.id })
+      .check(...rules)
+      .min(1, { error: errorsTrads.required.id })
+  );
+
+/** A rule that rejects a name when the list has it. Names are compared in snake case. */
+const isNotIn = (names: Array<string>, message: string) =>
+  z.refine<string>(
+    (value) => value === '' || !names.some((name) => snakeCase(name) === snakeCase(value)),
+    { error: message }
+  );
+
+const alreadyUsedAttributeNames = (usedNames: Array<string>) =>
+  isNotIn(usedNames, errorsTrads.unique.id);
 
 const getUsedContentTypeAttributeNames = (
   ctShema: { attributes?: Record<string, unknown> },
@@ -42,168 +82,124 @@ const getUsedContentTypeAttributeNames = (
   });
 };
 
-const isNameAllowed = (
-  reservedNames: Array<string>
-): yup.TestConfig<string | undefined, Record<string, unknown>> => {
-  return {
-    name: 'forbiddenAttributeName',
-    message: getTrad('error.attributeName.reserved-name'),
-    test(value: string | undefined) {
-      if (!value) {
-        return false;
-      }
-      const snakeCaseKey = snakeCase(value);
+const isNameAllowed = (reservedNames: Array<string>) =>
+  isNotIn(reservedNames, getTrad('error.attributeName.reserved-name'));
 
-      return !reservedNames.some((existingKey) => {
-        return snakeCase(existingKey) === snakeCaseKey;
-      });
-    },
-  };
-};
+const isBigInteger = (error?: string) =>
+  castString(
+    z
+      .string()
+      .regex(/^-?\d*$/, { error: error ?? withPath('must match the following: "/^-?\\d*$/"') })
+      .nullish()
+  );
+
+const positiveInteger = () =>
+  integer().refine((value) => value > 0, { error: getTrad('error.validation.positive') });
 
 const validators = {
-  default: () => yup.string().nullable(),
-  max: () => yup.number().integer().nullable(),
-  min: () =>
-    yup
-      .number()
-      .integer()
-      .when('max', (max, schema) => {
-        if (max) {
-          return schema.max(max, getTrad('error.validation.minSupMax'));
-        }
-
-        return schema;
-      })
-      .nullable(),
-  maxLength: () => yup.number().integer().positive(getTrad('error.validation.positive')).nullable(),
+  default: () => castString(z.string().nullish()),
+  max: () => castNumber(integer().nullish()),
+  min: () => castNumber(integer().nullish()),
+  number: () => castNumber(number().optional()),
+  integer: () => castNumber(integer().optional()),
+  maxLength: () => castNumber(positiveInteger().nullish()),
   maxLengthString: () =>
-    yup
-      .number()
-      .integer()
-      .positive(getTrad('error.validation.positive'))
-      .max(255, 'Maximum length for short text fields is 255 characters')
-      .nullable(),
+    castNumber(
+      positiveInteger()
+        .max(255, { error: 'Maximum length for short text fields is 255 characters' })
+        .nullish()
+    ),
   minLength: () =>
-    yup
-      .number()
-      .integer()
-      .min(1)
-      .when('maxLength', (maxLength, schema) => {
-        if (maxLength) {
-          return schema.max(maxLength, getTrad('error.validation.minSupMax'));
-        }
-
-        return schema;
-      })
-      .nullable(),
-  name(usedNames: Array<string>, reservedNames: Array<string>) {
-    return yup
-      .string()
-      .test(alreadyUsedAttributeNames(usedNames))
-      .test(isNameAllowed(reservedNames))
-      .matches(NAME_REGEX, errorsTrads.regex.id)
-      .required(errorsTrads.required.id);
+    castNumber(
+      integer()
+        .min(1, { error: withPath('must be greater than or equal to 1') })
+        .nullish()
+    ),
+  name(usedNames: Array<string>, reservedNames: Array<string>, regex = NAME_REGEX) {
+    return requiredString(
+      alreadyUsedAttributeNames(usedNames),
+      isNameAllowed(reservedNames),
+      z.regex(regex, { error: errorsTrads.regex.id })
+    );
   },
-  required: () => yup.boolean(),
-  type: () => yup.string().required(errorsTrads.required.id),
-  unique: () => yup.boolean().nullable(),
+  required: () => castBoolean(z.boolean().optional()),
+  type: () => requiredString(),
+  unique: () => castBoolean(z.boolean().nullish()),
+  regex: () =>
+    castString(
+      z
+        .string()
+        .refine(
+          (value) => {
+            try {
+              new RegExp(value);
+              return true;
+            } catch {
+              return false;
+            }
+          },
+          { error: getTrad('error.validation.regex') }
+        )
+        .nullish()
+    ),
 };
 
-const createTextShape = (usedAttributeNames: Array<string>, reservedNames: Array<string>) => {
-  const shape = {
-    name: validators.name(usedAttributeNames, reservedNames),
-    type: validators.type(),
-    default: validators.default(),
-    unique: validators.unique(),
-    required: validators.required(),
-    maxLength: validators.maxLength(),
-    minLength: validators.minLength(),
-    regex: yup
-      .string()
-      .test({
-        name: 'isValidRegExpPattern',
-        message: getTrad('error.validation.regex'),
-        test(value) {
-          try {
-            new RegExp(value || '');
-            return true;
-          } catch {
-            return false;
-          }
-        },
-      })
-      .nullable(),
-  };
+/**
+ * A rule for the whole form: `minKey` is not above `maxKey`. It runs even when another field is
+ * invalid, so that all errors show at once.
+ */
+const isMinNotAboveMax = (minKey = 'min', maxKey = 'max', { skipZeroMin = false } = {}) =>
+  z.superRefine<Record<string, unknown>>(
+    (values, ctx) => {
+      const { [minKey]: min, [maxKey]: max } = values;
 
-  return shape;
-};
+      const hasMin = skipZeroMin ? Boolean(min) : min !== undefined && min !== null;
 
-const createStringShape = (usedAttributeNames: Array<string>, reservedNames: Array<string>) => {
-  const shape = {
-    name: validators.name(usedAttributeNames, reservedNames),
-    type: validators.type(),
-    default: validators.default(),
-    unique: validators.unique(),
-    required: validators.required(),
-    maxLength: validators.maxLengthString(),
-    minLength: validators.minLength(),
-    regex: yup
-      .string()
-      .test({
-        name: 'isValidRegExpPattern',
-        message: getTrad('error.validation.regex'),
-        test(value) {
-          try {
-            new RegExp(value || '');
-            return true;
-          } catch {
-            return false;
-          }
-        },
-      })
-      .nullable(),
-  };
+      // An empty value or 0 as the maximum means no limit
+      if (!hasMin || !max || Number.isNaN(toNumber(min))) {
+        return;
+      }
 
-  return shape;
-};
+      if (!(toNumber(max) >= toNumber(min))) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [minKey],
+          message: getTrad('error.validation.minSupMax'),
+          input: min,
+        });
+      }
+    },
+    { when: () => true }
+  );
 
-type GenericIsMinSuperiorThanMax<T extends (string | null) | number> = yup.TestConfig<
-  T | undefined,
-  Record<string, unknown>
->;
+const createTextShape = (usedAttributeNames: Array<string>, reservedNames: Array<string>) => ({
+  name: validators.name(usedAttributeNames, reservedNames),
+  type: validators.type(),
+  default: validators.default(),
+  unique: validators.unique(),
+  required: validators.required(),
+  maxLength: validators.maxLength(),
+  minLength: validators.minLength(),
+  regex: validators.regex(),
+});
 
-const isMinSuperiorThanMax = <
-  T extends (string | null) | number,
->(): GenericIsMinSuperiorThanMax<T> => ({
-  name: 'isMinSuperiorThanMax',
-  message: getTrad('error.validation.minSupMax'),
-  test(min: T | undefined) {
-    if (!min) {
-      return true;
-    }
-
-    const { max } = this.parent as { max?: T };
-
-    if (!max) {
-      return true;
-    }
-
-    if (Number.isNaN(toNumber(min))) {
-      return true;
-    }
-
-    return toNumber(max) >= toNumber(min);
-  },
+const createStringShape = (usedAttributeNames: Array<string>, reservedNames: Array<string>) => ({
+  ...createTextShape(usedAttributeNames, reservedNames),
+  maxLength: validators.maxLengthString(),
 });
 
 export {
-  alreadyUsedAttributeNames,
+  castBoolean,
+  castString,
   createStringShape,
   createTextShape,
   getUsedContentTypeAttributeNames,
-  isMinSuperiorThanMax,
+  isBigInteger,
+  isMinNotAboveMax,
   isNameAllowed,
+  isNotIn,
   NAME_REGEX,
+  requiredString,
   validators,
+  withPath,
 };

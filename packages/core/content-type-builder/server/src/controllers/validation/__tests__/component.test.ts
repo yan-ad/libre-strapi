@@ -35,7 +35,7 @@ describe('Component validator', () => {
             },
           },
         },
-      } as any; // TODO TS: use yup.schemaOf
+      } as any;
 
       expect.assertions(1);
 
@@ -44,8 +44,7 @@ describe('Component validator', () => {
       });
     });
 
-    // A null attribute made the yup.lazy callback throw where nothing awaited it, so the
-    // validation never settled. The timeout fails the test instead of hanging.
+    // A null attribute once made the validation never settle. The timeout fails the test instead of hanging.
     test.each([
       ['a null attribute', { foo: null }],
       ['an array with a null attribute', [null]],
@@ -106,7 +105,7 @@ describe('Component validator', () => {
             },
           },
         },
-      } as any; // TODO TS: use yup.schemaOf
+      } as any;
 
       expect.assertions(1);
 
@@ -129,7 +128,7 @@ describe('Component validator', () => {
             },
           },
         },
-      } as any; // TODO TS: use yup.schemaOf
+      } as any;
 
       expect.assertions(1);
 

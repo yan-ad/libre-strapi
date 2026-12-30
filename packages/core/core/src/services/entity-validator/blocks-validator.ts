@@ -1,139 +1,157 @@
-import { isValidBlocksLink, yup } from '@strapi/utils';
-import { safeLazy } from './settle';
+import { isValidBlocksLink, schemas, z } from '@strapi/utils';
+import { field, invalid, lazy, type FieldOptions, type ValueType } from './field';
 
-const textNodeValidator = yup.object().shape({
-  type: yup.string().equals(['text']).required(),
-  text: yup
-    .string()
-    .test(
-      'is-valid-text',
-      'Text must be defined with at least an empty string',
-      (text: unknown) => {
-        return typeof text === 'string' || text === '';
-      }
-    ),
-  bold: yup.boolean(),
-  italic: yup.boolean(),
-  underline: yup.boolean(),
-  strikethrough: yup.boolean(),
-  code: yup.boolean(),
+const isRequired = schemas.withPath('is a required field');
+
+const optional = (type: ValueType) => field({ type });
+
+const nullable = (type: ValueType) => field({ type, nullable: true });
+
+const required = (type: ValueType, options: Omit<FieldOptions, 'type'> = {}) =>
+  field({ type, missing: isRequired, ...options });
+
+const requiredString = () => required('string', { schema: schemas.requiredString() });
+
+const oneOf = (...values: string[]) => required('string', { schema: z.enum(values) });
+
+const node = (shape: Record<string, z.ZodType>) =>
+  field({ type: 'object', schema: z.looseObject(shape) });
+
+const listOf = (item: z.ZodType, emptyMessage?: string) => {
+  const list = z.array(item);
+
+  return required('array', {
+    schema: emptyMessage ? list.min(1, { error: emptyMessage }) : list,
+  });
+};
+
+const textNodeValidator = node({
+  type: oneOf('text'),
+  text: field({
+    type: 'string',
+    missing: 'Text must be defined with at least an empty string',
+  }),
+  bold: optional('boolean'),
+  italic: optional('boolean'),
+  underline: optional('boolean'),
+  strikethrough: optional('boolean'),
+  code: optional('boolean'),
 });
 
-const linkNodeValidator = yup.object().shape({
-  type: yup.string().equals(['link']).required(),
-  url: yup
-    .string()
-    .test('invalid-url', 'Please specify a valid link.', (value) => isValidBlocksLink(value ?? '')),
-  children: yup.array().of(textNodeValidator).required(),
+const INVALID_LINK = 'Please specify a valid link.';
+
+const linkNodeValidator = node({
+  type: oneOf('link'),
+  url: field({
+    type: 'string',
+    missing: INVALID_LINK,
+    schema: z.string().refine(isValidBlocksLink, { error: INVALID_LINK }),
+  }),
+  children: listOf(textNodeValidator),
 });
 
-// TODO: remove any with a correct Type
-const inlineNodeValidator: any = safeLazy((value: { type: string } | null | undefined) => {
+const inlineNodeValidator = lazy((value: { type: string } | null | undefined) => {
   switch (value?.type) {
     case 'text':
       return textNodeValidator;
     case 'link':
       return linkNodeValidator;
     default:
-      return yup.mixed().test('invalid-type', 'Inline node must be Text or Link', () => {
-        return false;
-      });
+      return invalid('Inline node must be Text or Link');
   }
 });
 
-const paragraphNodeValidator = yup.object().shape({
-  type: yup.string().equals(['paragraph']).required(),
-  children: yup
-    .array()
-    .of(inlineNodeValidator)
-    .min(1, 'Paragraph node children must have at least one Text or Link node')
-    .required(),
+const paragraphNodeValidator = node({
+  type: oneOf('paragraph'),
+  children: listOf(
+    inlineNodeValidator,
+    'Paragraph node children must have at least one Text or Link node'
+  ),
 });
 
-const headingNodeValidator = yup.object().shape({
-  type: yup.string().equals(['heading']).required(),
-  level: yup.number().oneOf([1, 2, 3, 4, 5, 6]).required(),
-  children: yup
-    .array()
-    .of(inlineNodeValidator)
-    .min(1, 'Heading node children must have at least one Text or Link node')
-    .required(),
+const HEADING_LEVELS = [1, 2, 3, 4, 5, 6];
+
+const headingNodeValidator = node({
+  type: oneOf('heading'),
+  level: required('number', { schema: z.literal(HEADING_LEVELS) }),
+  children: listOf(
+    inlineNodeValidator,
+    'Heading node children must have at least one Text or Link node'
+  ),
 });
 
-const quoteNodeValidator = yup.object().shape({
-  type: yup.string().equals(['quote']).required(),
-  children: yup
-    .array()
-    .of(inlineNodeValidator)
-    .min(1, 'Quote node children must have at least one Text or Link node')
-    .required(),
+const quoteNodeValidator = node({
+  type: oneOf('quote'),
+  children: listOf(
+    inlineNodeValidator,
+    'Quote node children must have at least one Text or Link node'
+  ),
 });
 
-const codeBlockValidator = yup.object().shape({
-  type: yup.string().equals(['code']).required(),
-  language: yup.string().nullable(),
-  children: yup
-    .array()
-    .of(textNodeValidator)
-    .min(1, 'Quote node children must have at least one Text or Link node')
-    .required(),
+const codeBlockValidator = node({
+  type: oneOf('code'),
+  language: nullable('string'),
+  children: listOf(
+    textNodeValidator,
+    'Quote node children must have at least one Text or Link node'
+  ),
 });
 
-const listItemNode = yup.object().shape({
-  type: yup.string().equals(['list-item']).required(),
-  children: yup.array().of(inlineNodeValidator).required(),
+const listItemNode = node({
+  type: oneOf('list-item'),
+  children: listOf(inlineNodeValidator),
 });
 
 // Allow children to be either a listItemNode or a listNode itself
-// TODO: remove any with a correct Type
-const listChildrenValidator: any = safeLazy((value: { type: string } | null | undefined) => {
+const listChildrenValidator: z.ZodType = lazy((value: { type: string } | null | undefined) => {
   switch (value?.type) {
     case 'list':
       return listNodeValidator;
     case 'list-item':
       return listItemNode;
     default:
-      return yup.mixed().test('invalid-type', 'Inline node must be list-item or list', () => {
-        return false;
-      });
+      return invalid('Inline node must be list-item or list');
   }
 });
 
-const listNodeValidator = yup.object().shape({
-  type: yup.string().equals(['list']).required(),
-  format: yup.string().equals(['ordered', 'unordered']).required(),
-  children: yup
-    .array()
-    .of(listChildrenValidator)
-    .min(1, 'List node children must have at least one ListItem or ListNode')
-    .required(),
+const listNodeValidator = node({
+  type: oneOf('list'),
+  format: oneOf('ordered', 'unordered'),
+  children: listOf(
+    listChildrenValidator,
+    'List node children must have at least one ListItem or ListNode'
+  ),
 });
 
-const imageNodeValidator = yup.object().shape({
-  type: yup.string().equals(['image']).required(),
-  image: yup.object().shape({
-    name: yup.string().required(),
-    alternativeText: yup.string().nullable(),
-    url: yup.string().required(),
-    caption: yup.string().nullable(),
-    width: yup.number().required(),
-    height: yup.number().required(),
-    formats: yup.object().nullable(),
-    hash: yup.string().required(),
-    ext: yup.string().required(),
-    mime: yup.string().required(),
-    size: yup.number().required(),
-    previewUrl: yup.string().nullable(),
-    provider: yup.string().required(),
-    provider_metadata: yup.mixed().nullable(),
-    createdAt: yup.string().required(),
-    updatedAt: yup.string().required(),
+const imageNodeValidator = node({
+  type: oneOf('image'),
+  image: field({
+    type: 'object',
+    // Reports each required key of a missing image
+    getDefault: () => ({}),
+    schema: z.looseObject({
+      name: requiredString(),
+      alternativeText: nullable('string'),
+      url: requiredString(),
+      caption: nullable('string'),
+      width: required('number'),
+      height: required('number'),
+      formats: nullable('object'),
+      hash: requiredString(),
+      ext: requiredString(),
+      mime: requiredString(),
+      size: required('number'),
+      previewUrl: nullable('string'),
+      provider: requiredString(),
+      provider_metadata: z.any().optional(),
+      createdAt: requiredString(),
+      updatedAt: requiredString(),
+    }),
   }),
-  children: yup.array().of(inlineNodeValidator).required(),
+  children: listOf(inlineNodeValidator),
 });
 
-// TODO: remove the any and replace with a correct Type
-const blockNodeValidator: any = safeLazy((value: { type: string } | null | undefined) => {
+const blockNodeValidator = lazy((value: { type: string } | null | undefined) => {
   switch (value?.type) {
     case 'paragraph':
       return paragraphNodeValidator;
@@ -148,12 +166,10 @@ const blockNodeValidator: any = safeLazy((value: { type: string } | null | undef
     case 'code':
       return codeBlockValidator;
     default:
-      return yup.mixed().test('invalid-type', 'Block node is of invalid type', () => {
-        return false;
-      });
+      return invalid('Block node is of invalid type');
   }
 });
 
-const blocksValidatorSchema = yup.array().of(blockNodeValidator);
+const blocksValidatorSchema = z.array(blockNodeValidator);
 
 export const blocksValidator = () => blocksValidatorSchema;

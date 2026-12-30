@@ -180,7 +180,7 @@ const createAIMetadataService = ({ strapi }: { strapi: Core.Strapi }) => {
       fileIds: Array<number | string>,
       user: { id: string | number }
     ): Promise<AIMetadataFileResult[]> {
-      // `yup.strapiID()` accepts both numbers and numeric strings without
+      // `schemas.strapiID()` accepts both numbers and numeric strings without
       // coercing, so normalise here — otherwise a request sending `["1"]`
       // would never match the numeric ids coming back from the database.
       const normalisedIds = fileIds.map(Number);

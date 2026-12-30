@@ -9,10 +9,9 @@
  * E.g, unique fields must be unique within the same locale.
  */
 import _ from 'lodash';
-import { yup } from '@strapi/utils';
+import { schemas, z } from '@strapi/utils';
 import type { Schema, Struct, Modules } from '@strapi/types';
 import { blocksValidator } from './blocks-validator';
-import { safeAsyncTest } from './settle';
 
 import type { ComponentContext } from '.';
 
@@ -120,22 +119,19 @@ const collectValuesAtPath = (items: unknown, path: string[]): unknown[] =>
     Array.isArray(items) ? items : []
   );
 
-/**
- * Adds minLength validator
- */
+type StringAttribute =
+  | Schema.Attribute.String
+  | Schema.Attribute.Text
+  | Schema.Attribute.RichText
+  | Schema.Attribute.Password
+  | Schema.Attribute.Email
+  | Schema.Attribute.UID;
+
+const { withPath } = schemas;
+
 const addMinLengthValidator = (
-  validator: yup.StringSchema,
-  {
-    attr,
-  }: {
-    attr:
-      | Schema.Attribute.String
-      | Schema.Attribute.Text
-      | Schema.Attribute.RichText
-      | Schema.Attribute.Password
-      | Schema.Attribute.Email
-      | Schema.Attribute.UID;
-  },
+  validator: z.ZodString,
+  { attr }: { attr: StringAttribute },
   { isDraft }: ValidatorOptions
 ) => {
   return attr.minLength && _.isInteger(attr.minLength) && !isDraft
@@ -143,24 +139,7 @@ const addMinLengthValidator = (
     : validator;
 };
 
-/**
- * Adds maxLength validator
- * @returns {StringSchema}
- */
-const addMaxLengthValidator = (
-  validator: yup.StringSchema,
-  {
-    attr,
-  }: {
-    attr:
-      | Schema.Attribute.String
-      | Schema.Attribute.Text
-      | Schema.Attribute.RichText
-      | Schema.Attribute.Password
-      | Schema.Attribute.Email
-      | Schema.Attribute.UID;
-  }
-) => {
+const addMaxLengthValidator = (validator: z.ZodString, { attr }: { attr: StringAttribute }) => {
   // apply default max length for short text (string)
   if (attr.type === 'string') {
     const max: number = _.isInteger(attr.maxLength) ? attr.maxLength! : 255;
@@ -171,93 +150,43 @@ const addMaxLengthValidator = (
   return attr.maxLength && _.isInteger(attr.maxLength) ? validator.max(attr.maxLength) : validator;
 };
 
-/**
- * Adds min integer validator
- * @returns {NumberSchema}
- */
-const addMinIntegerValidator = (
-  validator: yup.NumberSchema,
-  {
-    attr,
-  }: {
-    attr: Schema.Attribute.Integer | Schema.Attribute.BigInteger;
-  },
-  { isDraft }: ValidatorOptions
-) => {
-  const min = toNumberSafe(attr.min);
-  return min !== undefined && !isDraft ? validator.min(_.toInteger(min)) : validator;
-};
-
-/**
- * Adds max integer validator
- */
-const addMaxIntegerValidator = (
-  validator: yup.NumberSchema,
-  {
-    attr,
-  }: {
-    attr: Schema.Attribute.Integer | Schema.Attribute.BigInteger;
-  }
-) => {
-  const max = toNumberSafe(attr.max);
-  return max !== undefined ? validator.max(_.toInteger(max)) : validator;
-};
-
-/**
- * Adds min float/decimal validator
- */
-const addMinFloatValidator = (
-  validator: yup.NumberSchema,
-  {
-    attr,
-  }: {
-    attr: Schema.Attribute.Decimal | Schema.Attribute.Float;
-  },
-  { isDraft }: ValidatorOptions
-) => {
-  const min = toNumberSafe(attr.min);
-  return min !== undefined && !isDraft ? validator.min(min) : validator;
-};
-
-/**
- * Adds max float/decimal validator
- */
-const addMaxFloatValidator = (
-  validator: yup.NumberSchema,
-  {
-    attr,
-  }: {
-    attr: Schema.Attribute.Decimal | Schema.Attribute.Float;
-  }
-) => {
-  const max = toNumberSafe(attr.max);
-  return max !== undefined ? validator.max(max) : validator;
-};
-
-/**
- * Adds regex validator
- */
 const addStringRegexValidator = (
-  validator: yup.StringSchema,
-  {
-    attr,
-  }: {
-    attr:
-      | Schema.Attribute.String
-      | Schema.Attribute.Text
-      | Schema.Attribute.RichText
-      | Schema.Attribute.Password
-      | Schema.Attribute.Email
-      | Schema.Attribute.UID;
-  },
+  validator: z.ZodString,
+  { attr }: { attr: StringAttribute },
   { isDraft }: ValidatorOptions
-) => {
-  return 'regex' in attr && !_.isUndefined(attr.regex) && !isDraft
-    ? validator.matches(new RegExp(attr.regex), { excludeEmptyString: !attr.required })
-    : validator;
+): z.ZodString => {
+  if (!('regex' in attr) || _.isUndefined(attr.regex) || isDraft) {
+    return validator;
+  }
+
+  const regex = new RegExp(attr.regex);
+
+  return validator.refine(
+    (value) => (value === '' && !attr.required) || value.search(regex) !== -1,
+    { error: withPath(`must match the following: "${regex}"`) }
+  );
 };
 
-const addUniqueValidator = <T extends yup.AnySchema>(
+const addMinValidator = (validator: z.ZodType<number>, min: number | undefined) =>
+  min === undefined
+    ? validator
+    : validator.refine((value) => value >= min, {
+        error: withPath(`must be greater than or equal to ${min}`),
+      });
+
+const addMaxValidator = (validator: z.ZodType<number>, max: number | undefined) =>
+  max === undefined
+    ? validator
+    : validator.refine((value) => value <= max, {
+        error: withPath(`must be less than or equal to ${max}`),
+      });
+
+const toIntegerSafe = (value: unknown): number | undefined => {
+  const num = toNumberSafe(value);
+  return num === undefined ? undefined : _.toInteger(num);
+};
+
+const addUniqueValidator = <T extends z.ZodType>(
   validator: T,
   {
     attr,
@@ -500,24 +429,13 @@ const addUniqueValidator = <T extends yup.AnySchema>(
       .findOne({ where: scalarAttributeWhere, select: ['id'] }));
   };
 
-  // A database error must not leave the validation pending: see `safeAsyncTest`.
-  return validator.test('unique', 'This attribute must be unique', safeAsyncTest(isUnique));
+  return validator.refine(isUnique, { error: 'This attribute must be unique' });
 };
 
 /* Type validators */
 
-const stringValidator = (
-  metas: ValidatorMetas<
-    | Schema.Attribute.String
-    | Schema.Attribute.Text
-    | Schema.Attribute.RichText
-    | Schema.Attribute.Password
-    | Schema.Attribute.Email
-    | Schema.Attribute.UID
-  >,
-  options: ValidatorOptions
-) => {
-  let schema = yup.string().transform((val, originalVal) => originalVal);
+const stringValidator = (metas: ValidatorMetas<StringAttribute>, options: ValidatorOptions) => {
+  let schema = z.string();
 
   schema = addMinLengthValidator(schema, metas, options);
   schema = addMaxLengthValidator(schema, metas);
@@ -531,50 +449,55 @@ export const emailValidator = (
   metas: ValidatorMetas<Schema.Attribute.Email>,
   options: ValidatorOptions
 ) => {
-  const schema = stringValidator(metas, options);
-
   if (options.isDraft) {
-    return schema;
+    return stringValidator(metas, options);
   }
 
-  return schema.email().min(
-    1,
-    // eslint-disable-next-line no-template-curly-in-string
-    '${path} cannot be empty'
-  );
+  // `minLength` has never applied to emails: an email is only checked for being empty
+  return stringValidator({ ...metas, attr: { ...metas.attr, minLength: undefined } }, options)
+    .refine(schemas.isEmail, { error: withPath('must be a valid email') })
+    .refine((value) => value !== '', { error: withPath('cannot be empty') });
 };
+
+const UID_REGEX = /^[A-Za-z0-9-_.~]*$/;
 
 export const uidValidator = (
   metas: ValidatorMetas<Schema.Attribute.UID>,
   options: ValidatorOptions
 ) => {
-  const schema = stringValidator(metas, options);
-
   if (options.isDraft) {
-    return schema;
+    return stringValidator(metas, options);
   }
 
-  if (metas.attr.regex) {
-    return schema.matches(new RegExp(metas.attr.regex));
-  }
+  // `required` makes the regex apply to an empty string too
+  const attr = { ...metas.attr, regex: metas.attr.regex ?? UID_REGEX, required: true };
 
-  return schema.matches(/^[A-Za-z0-9-_.~]*$/);
+  return stringValidator({ ...metas, attr } as ValidatorMetas<Schema.Attribute.UID>, options);
 };
 
 export const enumerationValidator = ({ attr }: { attr: Schema.Attribute.Enumeration }) => {
-  return yup
-    .string()
-    .oneOf((Array.isArray(attr.enum) ? attr.enum : [attr.enum]).concat(null as any));
+  // Not `z.enum()`, which lists values such as '1' first in its message
+  return z.literal(_.castArray(attr.enum));
 };
+
+const numberValidator = (): z.ZodType<number> =>
+  z.custom<number>((value) => typeof value === 'number' && !Number.isNaN(value), {
+    error: schemas.ofType('number'),
+    abort: true,
+  });
 
 export const integerValidator = (
   metas: ValidatorMetas<Schema.Attribute.Integer | Schema.Attribute.BigInteger>,
   options: ValidatorOptions
 ) => {
-  let schema = yup.number().integer();
+  const { attr } = metas;
 
-  schema = addMinIntegerValidator(schema, metas, options);
-  schema = addMaxIntegerValidator(schema, metas);
+  let schema = numberValidator().refine(Number.isInteger, {
+    error: withPath('must be an integer'),
+  });
+
+  schema = addMinValidator(schema, options.isDraft ? undefined : toIntegerSafe(attr.min));
+  schema = addMaxValidator(schema, toIntegerSafe(attr.max));
   schema = addUniqueValidator(schema, metas, options);
 
   return schema;
@@ -584,35 +507,28 @@ export const floatValidator = (
   metas: ValidatorMetas<Schema.Attribute.Decimal | Schema.Attribute.Float>,
   options: ValidatorOptions
 ) => {
-  let schema = yup.number().test(
-    'is-finite-number',
-    // eslint-disable-next-line no-template-curly-in-string -- Yup interpolates validation path placeholders.
-    '${path} must be a finite number',
-    (value) => value == null || isValidFiniteNumber(value)
-  );
+  const { attr } = metas;
 
-  schema = addMinFloatValidator(schema, metas, options);
-  schema = addMaxFloatValidator(schema, metas);
+  let schema = numberValidator().refine(isValidFiniteNumber, {
+    error: withPath('must be a finite number'),
+  });
+
+  schema = addMinValidator(schema, options.isDraft ? undefined : toNumberSafe(attr.min));
+  schema = addMaxValidator(schema, toNumberSafe(attr.max));
   schema = addUniqueValidator(schema, metas, options);
 
   return schema;
 };
 
+export const castBigInteger = (value: unknown) => toBigIntegerString(value) ?? value;
+
 export const bigintegerValidator = (
   metas: ValidatorMetas<Schema.Attribute.BigInteger>,
   options: ValidatorOptions
 ) => {
-  const schema = yup
-    .mixed()
-    .transform((value, originalValue) => toBigIntegerString(originalValue) ?? value)
-    // eslint-disable-next-line no-template-curly-in-string -- Yup interpolates validation path placeholders.
-    .test('is-biginteger', '${path} must be a valid integer', (value) => {
-      if (value == null) {
-        return true;
-      }
-
-      return isValidBigInteger(value);
-    });
+  const schema = z.any().refine((value) => value == null || isValidBigInteger(value), {
+    error: withPath('must be a valid integer'),
+  });
 
   return addUniqueValidator(schema, metas, options);
 };
@@ -626,10 +542,10 @@ export const datesValidator = (
   >,
   options: ValidatorOptions
 ) => {
-  const schema = yup.mixed();
-  return addUniqueValidator(schema, metas, options);
+  return addUniqueValidator(z.any(), metas, options);
 };
 
+/** Each one checks a value that is present and, when `FIELD_TYPES` has a type, was cast. */
 export const Validators = {
   string: stringValidator,
   text: stringValidator,
@@ -637,9 +553,9 @@ export const Validators = {
   password: stringValidator,
   email: emailValidator,
   enumeration: enumerationValidator,
-  boolean: () => yup.boolean().nullable(),
+  boolean: () => z.boolean(),
   uid: uidValidator,
-  json: () => yup.mixed(),
+  json: () => z.any(),
   integer: integerValidator,
   biginteger: bigintegerValidator,
   float: floatValidator,

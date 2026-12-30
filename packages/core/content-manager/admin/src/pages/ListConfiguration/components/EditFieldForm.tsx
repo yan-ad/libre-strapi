@@ -2,7 +2,7 @@ import { Form, useField, InputRenderer, useNotification } from '@strapi/admin/st
 import { Button, Flex, FlexComponent, Grid, Modal } from '@strapi/design-system';
 import { useIntl } from 'react-intl';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { FieldTypeIcon } from '../../../components/FieldTypeIcon';
 import { capitalise } from '../../../utils/strings';
@@ -16,9 +16,11 @@ interface EditFieldFormProps extends Pick<ListFieldLayout, 'attribute'> {
   onClose: () => void;
 }
 
-const FIELD_SCHEMA = yup.object().shape({
-  label: yup.string().required(),
-  sortable: yup.boolean(),
+const LABEL_REQUIRED = 'label is a required field';
+
+const FIELD_SCHEMA = z.looseObject({
+  label: z.string({ error: LABEL_REQUIRED }).min(1, { error: LABEL_REQUIRED }),
+  sortable: z.boolean().optional(),
 });
 
 const EditFieldForm = ({ attribute, name, onClose }: EditFieldFormProps) => {

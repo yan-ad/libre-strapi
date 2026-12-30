@@ -1,86 +1,77 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
-.c11 {
-  background: #eaeaef;
+.c5 {
+  background: #ebebec;
   margin-block-end: 24px;
 }
 
-.c17 {
-  border-radius: 4px;
+.c11 {
+  border-radius: 12px;
   padding-block-start: 16px;
   padding-inline-end: 16px;
   padding-block-end: 16px;
   padding-inline-start: 16px;
 }
 
-.c20 {
+.c14 {
   flex-shrink: 0;
   height: 3.2rem;
   width: 3.2rem;
 }
 
-.c22 {
+.c16 {
   padding-inline-start: 16px;
   width: 100%;
 }
 
-.c4 {
+.c3 {
   align-items: center;
   justify-content: space-between;
   flex-direction: row;
   display: flex;
 }
 
-.c13 {
+.c7 {
   gap: 40px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c15 {
+.c9 {
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c19 {
+.c13 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c5 {
+.c4 {
   font-weight: 600;
   font-size: 2rem;
   line-height: 1.22;
   color: currentcolor;
 }
 
-.c8 {
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 1.1rem;
-  line-height: 1.45;
-  color: currentcolor;
-  font-weight: 600;
-}
-
-.c23 {
+.c17 {
   font-size: 1.6rem;
   line-height: 1.5;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
-.c24 {
+.c18 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
-.c25 {
+.c19 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -102,18 +93,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
   min-width: 100%;
 }
 
-.c14 {
+.c8 {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 12px;
 }
 
-.c16 {
+.c10 {
   grid-column: span 12;
   max-width: 100%;
 }
 
-.c12 {
+.c6 {
   height: 1px;
   border: none;
   flex-shrink: 0;
@@ -134,105 +125,56 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
   display: block!important;
 }
 
-.c3 {
-  width: 100%;
-  position: relative;
-}
-
-.c6 {
-  display: flex;
-  align-items: unset;
-  position: relative;
-  z-index: 0;
-}
-
-.c10 {
-  display: block;
-  width: 100%;
-  background-color: currentColor;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  opacity: 0;
-  height: 0.2rem;
-}
-
-.c7 {
-  position: relative;
-  color: #666687;
-  cursor: pointer;
-  z-index: 0;
-  padding-block: 16px;
-  padding-inline: 16px;
-}
-
-.c7>.{
-  line-height: 1.2rem;
-}
-
-.c7[data-state='active'] {
-  color: #271fe0;
-}
-
-.c7[data-state='active']>.c9 {
-  opacity: 1;
-}
-
-.c7[data-disabled] {
-  cursor: not-allowed;
-  color: #a5a5ba;
-}
-
-.c21 svg {
+.c15 svg {
   height: 100%;
   width: 100%;
 }
 
-.c18 {
+.c12 {
   width: 100%;
   height: 100%;
-  border: 1px solid #dcdce4;
+  border: 1px solid #dedee0;
   text-align: left;
 }
 
-.c18:hover {
+.c12:hover {
   cursor: pointer;
-  background: #f0f0ff;
-  border: 1px solid #d9d8ff;
+  background: #e6f3fe;
+  border: 1px solid #bfe0fd;
 }
 
 @media (min-width: 768px) {
-  .c5 {
+  .c4 {
     font-size: 1.8rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c23 {
+  .c17 {
     font-size: 1.4rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c23 {
+  .c17 {
     line-height: 1.43;
   }
 }
 
 @media (min-width: 520px) {
-  .c16 {
+  .c10 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 768px) {
-  .c16 {
+  .c10 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 1080px) {
-  .c16 {
+  .c10 {
     grid-column: span 6;
   }
 }
@@ -255,81 +197,67 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
         style="min-width: 100%; display: table;"
       >
         <div
-          class="c3"
+          class="tabs-root"
           data-orientation="horizontal"
           dir="ltr"
         >
           <div
-            class="c4"
+            class="c3"
           >
             <h2
-              class="c5"
+              class="c4"
             >
               Select a field
             </h2>
             <div
               aria-orientation="horizontal"
-              class="c6"
+              class="tabs__list--underline"
               data-orientation="horizontal"
               role="tablist"
               style="outline: none;"
               tabindex="0"
             >
               <button
-                aria-controls="radix-:r0:-content-default"
+                aria-controls="radix-_r_0_-content-default"
                 aria-selected="true"
-                class="c7"
+                class="tabs__tab--underline"
                 data-orientation="horizontal"
                 data-radix-collection-item=""
                 data-state="active"
-                id="radix-:r0:-trigger-default"
+                id="radix-_r_0_-trigger-default"
                 role="tab"
                 tabindex="-1"
                 type="button"
               >
-                <span
-                  class="c8 "
-                >
-                  Default
-                </span>
-                <span
-                  class="c9 c10"
-                />
+                Default
               </button>
               <button
-                aria-controls="radix-:r0:-content-custom"
+                aria-controls="radix-_r_0_-content-custom"
                 aria-selected="false"
-                class="c7"
+                class="tabs__tab--underline"
                 data-orientation="horizontal"
                 data-radix-collection-item=""
                 data-state="inactive"
-                id="radix-:r0:-trigger-custom"
+                id="radix-_r_0_-trigger-custom"
                 role="tab"
                 tabindex="-1"
                 type="button"
               >
-                <span
-                  class="c8 "
-                >
-                  Custom
-                </span>
-                <span
-                  class="c9 c10"
-                />
+                Custom
               </button>
             </div>
           </div>
           <div
-            class="c11 c12"
+            class="c5 c6"
             data-orientation="horizontal"
             role="separator"
           />
           <div
-            aria-labelledby="radix-:r0:-trigger-default"
+            aria-labelledby="radix-_r_0_-trigger-default"
             class=""
             data-orientation="horizontal"
             data-state="active"
-            id="radix-:r0:-content-default"
+            id="radix-_r_0_-content-default"
             role="tabpanel"
             style="animation-duration: 0s;"
             tabindex="0"
@@ -338,24 +266,24 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
               class=""
             >
               <div
-                class="c13"
+                class="c7"
               >
                 <div
-                  class="c14"
+                  class="c8"
                 >
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -380,22 +308,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               text
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -405,18 +333,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -441,22 +369,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               email
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -466,18 +394,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -502,22 +430,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               richtext
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -527,18 +455,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -563,22 +491,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               password
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -588,18 +516,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -624,22 +552,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               number
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -649,18 +577,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -685,22 +613,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               enumeration
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -710,18 +638,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -746,22 +674,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               date
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -771,18 +699,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -807,22 +735,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               media
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -832,18 +760,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -868,22 +796,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               boolean
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -893,18 +821,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -929,22 +857,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               json
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -954,18 +882,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -990,22 +918,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               relation
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -1015,18 +943,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -1051,22 +979,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               uid
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -1077,21 +1005,21 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                   </div>
                 </div>
                 <div
-                  class="c14"
+                  class="c8"
                 >
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -1116,22 +1044,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               component
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -1141,18 +1069,18 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                     </button>
                   </div>
                   <div
-                    class="c15 c16"
+                    class="c9 c10"
                   >
                     <button
-                      class="c17 c18"
+                      class="c11 c12"
                       type="button"
                     >
                       <div
-                        class="c19"
+                        class="c13"
                       >
                         <div
                           aria-hidden="true"
-                          class="c20 c21"
+                          class="c14 c15"
                         >
                           <svg
                             class=""
@@ -1177,22 +1105,22 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
                           </svg>
                         </div>
                         <div
-                          class="c22"
+                          class="c16"
                         >
                           <div
-                            class="c4"
+                            class="c3"
                           >
                             <span
-                              class="c23"
+                              class="c17"
                             >
                               dynamiczone
                             </span>
                           </div>
                           <div
-                            class="c19"
+                            class="c13"
                           >
                             <span
-                              class="c24"
+                              class="c18"
                             >
                               A type for modeling data
                             </span>
@@ -1206,12 +1134,12 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
             </div>
           </div>
           <div
-            aria-labelledby="radix-:r0:-trigger-custom"
+            aria-labelledby="radix-_r_0_-trigger-custom"
             class=""
             data-orientation="horizontal"
             data-state="inactive"
             hidden=""
-            id="radix-:r0:-content-custom"
+            id="radix-_r_0_-content-custom"
             role="tabpanel"
             tabindex="0"
           />
@@ -1220,7 +1148,7 @@ exports[`<AttributeOptions /> renders and matches the snapshot 1`] = `
     </div>
   </div>
   <span
-    class="c25"
+    class="c19"
   >
     <p
       aria-live="polite"

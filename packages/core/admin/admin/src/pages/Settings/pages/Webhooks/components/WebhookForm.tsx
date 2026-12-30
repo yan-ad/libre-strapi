@@ -3,13 +3,14 @@ import * as React from 'react';
 import { Box, Button, Flex, Grid } from '@strapi/design-system';
 import { Check, Play as Publish } from '@strapi/icons';
 import { IntlShape, useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { TriggerWebhook } from '../../../../../../../shared/contracts/webhooks';
 import { Form, FormHelpers } from '../../../../../components/Form';
 import { InputRenderer } from '../../../../../components/FormInputs/Renderer';
 import { Layouts } from '../../../../../components/Layouts/Layout';
 import { BackButton } from '../../../../../features/BackButton';
+import { requiredString } from '../../../../../utils/validation';
 
 import { EventTableCE } from './EventsTable';
 import { HeadersInput } from './HeadersInput';
@@ -181,78 +182,72 @@ const WebhookForm = ({
 const NAME_REGEX = /(^$)|(^[A-Za-z][_0-9A-Za-z ]*$)/;
 const URL_REGEX = /(^$)|((https?:\/\/.*)(d*)\/?(.*))/;
 
-const makeWebhookValidationSchema = ({ formatMessage }: Pick<IntlShape, 'formatMessage'>) =>
-  yup.object().shape({
-    name: yup
-      .string()
-      .nullable()
-      .required(
-        formatMessage({
-          id: 'Settings.webhooks.validation.name.required',
-          defaultMessage: 'Name is required',
-        })
-      )
-      .matches(
-        NAME_REGEX,
-        formatMessage({
-          id: 'Settings.webhooks.validation.name.regex',
-          defaultMessage:
-            'The name must start with a letter and only contain letters, numbers, spaces and underscores',
-        })
-      ),
-    url: yup
-      .string()
-      .nullable()
-      .required(
-        formatMessage({
-          id: 'Settings.webhooks.validation.url.required',
-          defaultMessage: 'Url is required',
-        })
-      )
-      .matches(
-        URL_REGEX,
-        formatMessage({
-          id: 'Settings.webhooks.validation.url.regex',
-          defaultMessage: 'The value must be a valid Url',
-        })
-      ),
-    headers: yup.lazy((array) => {
-      const baseSchema = yup.array();
-
-      if (array.length === 1) {
-        const { key, value } = array[0];
-
-        if (!key && !value) {
-          return baseSchema;
-        }
-      }
-
-      return baseSchema.of(
-        yup.object().shape({
-          key: yup
-            .string()
-            .required(
-              formatMessage({
-                id: 'Settings.webhooks.validation.key',
-                defaultMessage: 'Key is required',
-              })
-            )
-            .nullable(),
-          value: yup
-            .string()
-            .required(
-              formatMessage({
-                id: 'Settings.webhooks.validation.value',
-                defaultMessage: 'Value is required',
-              })
-            )
-            .nullable(),
-        })
-      );
-    }),
-    events: yup.array(),
-    contentTypeEvents: yup.object(),
+const makeWebhookValidationSchema = ({ formatMessage }: Pick<IntlShape, 'formatMessage'>) => {
+  const keyRequired = formatMessage({
+    id: 'Settings.webhooks.validation.key',
+    defaultMessage: 'Key is required',
   });
+  const valueRequired = formatMessage({
+    id: 'Settings.webhooks.validation.value',
+    defaultMessage: 'Value is required',
+  });
+
+  return z.looseObject({
+    name: requiredString(
+      formatMessage({
+        id: 'Settings.webhooks.validation.name.required',
+        defaultMessage: 'Name is required',
+      })
+    ).regex(NAME_REGEX, {
+      error: formatMessage({
+        id: 'Settings.webhooks.validation.name.regex',
+        defaultMessage:
+          'The name must start with a letter and only contain letters, numbers, spaces and underscores',
+      }),
+    }),
+    url: requiredString(
+      formatMessage({
+        id: 'Settings.webhooks.validation.url.required',
+        defaultMessage: 'Url is required',
+      })
+    ).regex(URL_REGEX, {
+      error: formatMessage({
+        id: 'Settings.webhooks.validation.url.regex',
+        defaultMessage: 'The value must be a valid Url',
+      }),
+    }),
+    headers: z
+      .array(z.looseObject({ key: z.string().nullish(), value: z.string().nullish() }))
+      .superRefine((headers, ctx) => {
+        // The form shows one empty row when there is no header
+        if (headers.length === 1 && !headers[0].key && !headers[0].value) {
+          return;
+        }
+
+        headers.forEach(({ key, value }, index) => {
+          if (!key) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [index, 'key'],
+              input: key,
+              message: keyRequired,
+            });
+          }
+
+          if (!value) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [index, 'value'],
+              input: value,
+              message: valueRequired,
+            });
+          }
+        });
+      }),
+    events: z.array(z.any()).optional(),
+    contentTypeEvents: z.record(z.string(), z.any()).optional(),
+  });
+};
 
 export { WebhookForm };
 export type { WebhookFormValues, WebhookFormProps };

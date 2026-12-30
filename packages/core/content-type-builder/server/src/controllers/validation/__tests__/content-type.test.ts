@@ -217,7 +217,7 @@ describe('Content type validator', () => {
       expect.assertions(1);
 
       await validateContentTypeInput(input).then((data: any) => {
-        expect(data.contentType.attributes).toBe(input?.contentType?.attributes);
+        expect(data.contentType?.attributes).toBe(input?.contentType?.attributes);
       });
     });
   });
@@ -360,7 +360,7 @@ describe('Content type validator', () => {
       expect.assertions(1);
 
       await validateUpdateContentTypeInput(input).then((data) => {
-        expect(data.contentType.attributes).toBe(input.contentType?.attributes);
+        expect(data.contentType?.attributes).toBe(input.contentType?.attributes);
       });
     });
   });

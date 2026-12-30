@@ -14,10 +14,12 @@ import { produce, type Draft } from 'immer';
 import isEqual from 'lodash/isEqual';
 import { useIntl, type MessageDescriptor, type PrimitiveType } from 'react-intl';
 import { useBlocker } from 'react-router-dom';
+import * as z from 'zod/v4';
 
 import { useRegisterUnsavedChanges } from '../hooks/useRegisterUnsavedChanges';
 import { useWarnIfUnsavedChanges } from '../hooks/useWarnIfUnsavedChanges';
 import { getIn, setIn } from '../utils/objects';
+import { getValidationErrors, validateValues } from '../utils/validation';
 
 import { createContext } from './Context';
 import { useUnsavedChangesModalDirty } from './UnsavedChangesModal';
@@ -27,7 +29,6 @@ import type {
   StringProps,
   EnumerationProps,
 } from './FormInputs/types';
-import type * as Yup from 'yup';
 
 const DEFAULT_ON_PROCEED: NonNullable<BlockerProps['onProceed']> = () => {};
 const DEFAULT_ON_CANCEL: NonNullable<BlockerProps['onCancel']> = () => {};
@@ -178,8 +179,7 @@ interface FormProps<TFormValues extends FormValues = FormValues>
       ) => React.ReactNode);
   method: 'POST' | 'PUT';
   onSubmit?: (values: TFormValues, helpers: FormHelpers<TFormValues>) => Promise<void> | void;
-  // TODO: type the return value for a validation schema func from Yup.
-  validationSchema?: Yup.AnySchema;
+  validationSchema?: z.ZodType;
   initialErrors?: FormErrors<TFormValues>;
   validate?: (values: TFormValues, options: Record<string, string>) => Promise<TFormValues>;
 }
@@ -283,7 +283,7 @@ const Form = React.forwardRef<HTMLFormElement, FormProps>(
         try {
           let data;
           if (props.validationSchema) {
-            data = await props.validationSchema.validate(valuesToValidate, { abortEarly: false });
+            data = (await validateValues(props.validationSchema, valuesToValidate)) as FormValues;
           } else if (props.validate) {
             data = await props.validate(valuesToValidate, options);
           } else {
@@ -292,8 +292,8 @@ const Form = React.forwardRef<HTMLFormElement, FormProps>(
 
           return { data };
         } catch (err) {
-          if (isErrorYupValidationError(err)) {
-            const errors = getYupValidationErrors(err);
+          if (err instanceof z.ZodError) {
+            const errors: FormErrors = getValidationErrors(err);
 
             if (shouldSetErrors) {
               setErrors(errors);
@@ -545,42 +545,6 @@ const Form = React.forwardRef<HTMLFormElement, FormProps>(
 ) as <TFormValues extends FormValues>(
   p: FormProps<TFormValues> & { ref?: React.Ref<HTMLFormElement> }
 ) => React.ReactElement; // we've cast this because we need the generic to infer the type of the form values.
-
-/**
- * @internal
- * @description Checks if the error is a Yup validation error.
- */
-const isErrorYupValidationError = (err: unknown): err is Yup.ValidationError =>
-  typeof err === 'object' &&
-  err !== null &&
-  'name' in err &&
-  typeof err.name === 'string' &&
-  err.name === 'ValidationError';
-
-/* -------------------------------------------------------------------------------------------------
- * getYupValidationErrors
- * -----------------------------------------------------------------------------------------------*/
-
-/**
- * @description handy utility to convert a yup validation error into a form
- * error object. To be used elsewhere.
- */
-const getYupValidationErrors = (err: Yup.ValidationError): FormErrors => {
-  let errors: FormErrors = {};
-
-  if (err.inner) {
-    if (err.inner.length === 0) {
-      return setIn(errors, err.path!, err.message);
-    }
-    for (const error of err.inner) {
-      if (!getIn(errors, error.path!)) {
-        errors = setIn(errors, error.path!, error.message);
-      }
-    }
-  }
-
-  return errors;
-};
 
 /* -------------------------------------------------------------------------------------------------
  * reducer
@@ -951,7 +915,7 @@ const Blocker = ({
   return null;
 };
 
-export { Form, Blocker, useField, useForm, getYupValidationErrors };
+export { Form, Blocker, useField, useForm };
 export type {
   FormErrors,
   FormHelpers,

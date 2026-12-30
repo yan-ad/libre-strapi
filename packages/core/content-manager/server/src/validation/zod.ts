@@ -13,8 +13,8 @@ interface FormattedZodErrors {
 }
 
 /**
- * Transforms a ZodError into the same shape as formatYupErrors from @strapi/utils.
- * Only keeps the first error per path to match Yup behavior.
+ * Transforms a ZodError into the `details` of a ValidationError.
+ * Only keeps the first error per path.
  */
 const formatZodErrors = (zodError: z.ZodError): FormattedZodErrors => {
   const seen = new Set<string>();
@@ -41,13 +41,12 @@ const formatZodErrors = (zodError: z.ZodError): FormattedZodErrors => {
 
 /**
  * Zod schema for Strapi entity IDs.
- * Matches the StrapiIDSchema from @strapi/utils/yup:
- * accepts strings or non-negative integers.
+ * Accepts strings or non-negative integers.
  */
 const strapiID = z.union([z.string(), z.number().int().nonnegative()]);
 
 /**
- * Async Zod validator matching the signature of validateYupSchema from @strapi/utils.
+ * Turns a Zod schema into an async validator that throws a ValidationError.
  *
  * Usage:
  *   const validate = validateZodAsync(mySchema);

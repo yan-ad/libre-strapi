@@ -24,4 +24,4 @@ export * from './resolveFileMime';
 export * from './toSingularTypes';
 export * from '../../utils/typeFromMime';
 export * from './urlsToAssets';
-export * from './urlYupSchema';
+export * from './urlSchema';

@@ -191,7 +191,7 @@ export const forms = {
           options
         );
       } catch (err) {
-        console.error('Error yup build schema', err);
+        console.error('Error while building the validation schema', err);
 
         return attributeTypes.default(usedAttributeNames, reservedNames.attributes);
       }

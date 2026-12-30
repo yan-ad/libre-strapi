@@ -1,5 +1,5 @@
 import _, { cloneDeep } from 'lodash';
-import { yup, contentTypes as contentTypesUtils } from '@strapi/utils';
+import { errors, getErrorMessages, contentTypes as contentTypesUtils } from '@strapi/utils';
 import type { Schema } from '@strapi/types';
 import { validateContentTypeDefinition } from './validator';
 
@@ -22,8 +22,8 @@ const createContentType = (uid: string, definition: ContentTypeDefinition) => {
   try {
     validateContentTypeDefinition(definition);
   } catch (e) {
-    if (e instanceof yup.ValidationError) {
-      throw new Error(`Content Type Definition is invalid for ${uid}'.\n${e.errors}`);
+    if (e instanceof errors.ValidationError) {
+      throw new Error(`Content Type Definition is invalid for ${uid}'.\n${getErrorMessages(e)}`);
     }
 
     throw e;

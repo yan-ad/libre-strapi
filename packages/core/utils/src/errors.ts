@@ -1,6 +1,4 @@
-import * as yup from 'yup';
 import { HttpError } from 'http-errors';
-import { formatYupErrors } from './format-yup-error';
 
 /**
  * An app can load two copies of `@strapi/utils` (packages on different
@@ -71,29 +69,6 @@ class ValidationError<
   constructor(message: TMessage, details?: TDetails) {
     super(message, details);
     this.name = 'ValidationError';
-  }
-}
-
-interface YupFormattedError {
-  path: string[];
-  message: string;
-  name: string;
-  value: string;
-}
-
-class YupValidationError<TMessage extends string = string> extends ValidationError<
-  TMessage,
-  { errors: YupFormattedError[] }
-> {
-  static {
-    brand(this, 'YupValidationError');
-  }
-
-  constructor(yupError: yup.ValidationError, message?: TMessage) {
-    super('Validation' as TMessage);
-    const { errors, message: yupMessage } = formatYupErrors(yupError);
-    this.message = message || (yupMessage as TMessage);
-    this.details = { errors };
   }
 }
 
@@ -230,7 +205,6 @@ export {
   HttpError,
   ApplicationError,
   ValidationError,
-  YupValidationError,
   PaginationError,
   NotFoundError,
   ForbiddenError,

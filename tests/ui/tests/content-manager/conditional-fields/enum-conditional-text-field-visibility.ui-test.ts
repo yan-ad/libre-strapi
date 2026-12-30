@@ -95,7 +95,7 @@ test.describe('Conditional Fields - Enum-controlled conditional text fields and 
     await expect(linkInternalInput).toBeVisible();
     await expect(entry.textField('linkExternal')).toBeHidden();
     await linkInternalInput.fill('/internal-link');
-    // Ensure the controlled field has committed before Publish (avoids Yup seeing an empty value when the DOM already shows text)
+    // Ensure the controlled field has committed before Publish (avoids validation seeing an empty value when the DOM already shows text)
     await expect(linkInternalInput).toHaveValue('/internal-link');
     await linkInternalInput.blur();
 

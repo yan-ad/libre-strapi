@@ -46,7 +46,7 @@ describe('Integer validator', () => {
       test('it does not validate unique constraints', async () => {
         fakeFindOne.mockResolvedValueOnce({ attrIntegerUnique: 2 });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -68,7 +68,7 @@ describe('Integer validator', () => {
       test('it does not validates the unique constraint if the attribute is not set as unique', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer' },
@@ -88,7 +88,7 @@ describe('Integer validator', () => {
       test('it does not validates the unique constraint if the attribute value is `null`', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -108,7 +108,7 @@ describe('Integer validator', () => {
       test('it validates the unique constraint if there is no other record in the database', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -127,7 +127,7 @@ describe('Integer validator', () => {
         expect.assertions(1);
         fakeFindOne.mockResolvedValueOnce({ attrIntegerUnique: 2 });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -142,14 +142,14 @@ describe('Integer validator', () => {
         try {
           await validator(2);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it checks the database for records with the same value for the checked attribute', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -176,7 +176,7 @@ describe('Integer validator', () => {
       test('it checks the database for records with the same value but not the same id for the checked attribute if an entity is passed', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', unique: true },
@@ -210,7 +210,7 @@ describe('Integer validator', () => {
       const options = { ...mockOptions, isDraft: true };
 
       test('it does not fail if the integer is lower than the defined min', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', min: 3 },
@@ -232,7 +232,7 @@ describe('Integer validator', () => {
       test('it fails the validation if the integer is lower than the define min', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', min: 3 },
@@ -247,12 +247,12 @@ describe('Integer validator', () => {
         try {
           await validator(1);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the min constraint if the integer is higher than the define min', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', min: 3 },
@@ -277,7 +277,7 @@ describe('Integer validator', () => {
       test('it fails the validation if the number is integer than the define max', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', max: 3 },
@@ -292,12 +292,12 @@ describe('Integer validator', () => {
         try {
           await validator(4);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the max constraint if the integer is lower than the define max', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.integer(
             {
               attr: { type: 'integer', max: 3 },

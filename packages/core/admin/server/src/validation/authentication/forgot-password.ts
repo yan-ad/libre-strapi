@@ -1,12 +1,6 @@
-import { yup, validateYupSchema } from '@strapi/utils';
-import validators from '../common-validators';
+import { validateSchema, z } from '@strapi/utils';
+import validators, { required } from '../common-validators';
 
-const forgotPasswordSchema = yup
-  .object()
-  .shape({
-    email: validators.email.required(),
-  })
-  .required()
-  .noUnknown();
+const forgotPasswordSchema = z.strictObject({ email: required(validators.email) });
 
-export default validateYupSchema(forgotPasswordSchema);
+export default validateSchema(forgotPasswordSchema);

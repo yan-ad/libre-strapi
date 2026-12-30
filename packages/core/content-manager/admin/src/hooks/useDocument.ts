@@ -15,19 +15,18 @@ import {
   useAPIErrorHandler,
   useQueryParams,
   FormErrors,
-  getYupValidationErrors,
+  getValidationErrors,
   useForm,
 } from '@strapi/admin/strapi-admin';
 import { useIntl } from 'react-intl';
 import { useParams } from 'react-router-dom';
-import { ValidationError } from 'yup';
 
 import { SINGLE_TYPES } from '../constants/collections';
 import { type AnyData, transformDocument } from '../pages/EditView/utils/data';
 import { createDefaultForm } from '../pages/EditView/utils/forms';
 import { useGetDocumentQuery } from '../services/documents';
 import { buildValidParams } from '../utils/api';
-import { createYupSchema } from '../utils/validation';
+import { createValidationSchema } from '../utils/validation';
 
 import { useContentTypeSchema, ComponentsDictionary } from './useContentTypeSchema';
 import { useDocumentLayout } from './useDocumentLayout';
@@ -49,10 +48,9 @@ type Document = FindOne.Response['data'];
 
 type Schema = ContentType;
 
-type ValidationSchema = ReturnType<typeof createYupSchema>;
+type ValidationSchema = ReturnType<typeof createValidationSchema>;
 
-// Building the yup schema of a model clones a schema for every nested component and dynamic
-// zone: on large models it takes seconds and gigabytes. `schema` and `components` identities
+// Building the validation schema of a large model takes time. `schema` and `components` identities
 // are shared across hook instances (see `useContentTypeSchema`), so build it once per pair,
 // and only when something actually validates.
 const validationSchemaCache = new WeakMap<
@@ -71,7 +69,10 @@ const getValidationSchema = (schema: Schema, components: ComponentsDictionary) =
   let validationSchema = byComponents.get(components);
 
   if (!validationSchema) {
-    validationSchema = createYupSchema(schema.attributes, components);
+    validationSchema = createValidationSchema(schema.attributes, components, {
+      status: null,
+      strict: true,
+    });
     byComponents.set(components, validationSchema);
   }
 
@@ -220,18 +221,9 @@ const useDocument: UseDocument = (args, opts) => {
         );
       }
 
-      const validationSchema = getValidationSchema(schema, components);
+      const { error } = getValidationSchema(schema, components).safeParse(document);
 
-      try {
-        validationSchema.validateSync(document, { abortEarly: false, strict: true });
-        return null;
-      } catch (error) {
-        if (error instanceof ValidationError) {
-          return getYupValidationErrors(error);
-        }
-
-        throw error;
-      }
+      return error ? getValidationErrors(error) : null;
     },
     [schema, components]
   );

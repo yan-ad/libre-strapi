@@ -8,7 +8,7 @@ import { getTranslation } from '../utils/getTranslation';
 
 const Emphasis = (chunks: React.ReactNode) => {
   return (
-    <Typography fontWeight="semiBold" textColor="danger500">
+    <Typography key="em" fontWeight="semiBold" textColor="danger500">
       {chunks}
     </Typography>
   );

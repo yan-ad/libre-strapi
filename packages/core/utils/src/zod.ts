@@ -50,10 +50,10 @@ type FormErrors = Record<string, string>;
 
 /**
  * Converts a ZodError into form-compatible errors matching
- * getYupValidationErrors from @strapi/admin Form component.
+ * getValidationErrors from the @strapi/admin Form component.
  *
  * Returns a flat object with dot-path keys and string error messages.
- * Only the first error per path is kept (matches Yup behavior).
+ * Only the first error per path is kept.
  * Root-level errors (path = []) are stored under the empty string key ''.
  */
 export const getZodValidationErrors = (error: z.ZodError): FormErrors => {

@@ -8,6 +8,7 @@ import {
   useGuidedTour,
   GUIDED_TOUR_REQUIRED_ACTIONS,
   UnsavedChangesModal,
+  validateValues,
   type StrapiApp,
 } from '@strapi/admin/strapi-admin';
 import { Button, Divider, Flex, Modal, Tabs, Box, Typography, Dialog } from '@strapi/design-system';
@@ -19,14 +20,14 @@ import { useIntl } from 'react-intl';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { pluginId } from '../../pluginId';
 import { getTrad, isAllowedContentTypesForRelations } from '../../utils';
 import { getFirstVisibleConditionEntry } from '../../utils/conditions';
 import { findAttribute } from '../../utils/findAttribute';
 import { DID_ACT_ON_FOLDERS, folderTelemetryOperation } from '../../utils/folderTelemetry';
-import { getYupInnerErrors } from '../../utils/getYupInnerErrors';
+import { getInnerErrors } from '../../utils/getInnerErrors';
 // New compos
 import { AllowedTypesSelect } from '../AllowedTypesSelect';
 import { IconByType } from '../AttributeIcon';
@@ -567,7 +568,7 @@ export const FormModal = () => {
       }
     }
 
-    await schema.validate(dataToValidate, { abortEarly: false });
+    await validateValues(schema, dataToValidate);
   };
 
   const handleChange = React.useCallback(
@@ -1093,8 +1094,8 @@ export const FormModal = () => {
 
       dispatch(actions.resetProps());
     } catch (err: unknown) {
-      if (yup.ValidationError.isError(err)) {
-        const errors = getYupInnerErrors(err);
+      if (err instanceof z.ZodError) {
+        const errors = getInnerErrors(err);
 
         dispatch(
           actions.setErrors({

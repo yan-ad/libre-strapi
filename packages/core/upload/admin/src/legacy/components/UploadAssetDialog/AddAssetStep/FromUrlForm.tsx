@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { FormikUnsavedChangesRegistrar } from '@strapi/admin/strapi-admin';
+import { FormikUnsavedChangesRegistrar, toFormikValidate } from '@strapi/admin/strapi-admin';
 import { Box, Button, Field, Modal, Textarea } from '@strapi/design-system';
 import { Form, Formik } from 'formik';
 import { useIntl } from 'react-intl';
@@ -70,7 +70,7 @@ export const FromUrlForm = ({ onAddAsset, trackedLocation }: FromUrlFormProps) =
         urls: '',
       }}
       onSubmit={handleSubmit}
-      validationSchema={urlSchema}
+      validate={toFormikValidate(urlSchema)}
       validateOnChange={false}
     >
       {({ values, errors, handleChange }) => (

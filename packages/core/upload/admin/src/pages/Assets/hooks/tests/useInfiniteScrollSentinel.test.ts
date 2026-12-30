@@ -27,12 +27,10 @@ class MockIntersectionObserver {
   }
 
   private fire(isIntersecting: boolean) {
-    act(() => {
-      this.callback(
-        [{ isIntersecting } as IntersectionObserverEntry],
-        this as unknown as IntersectionObserver
-      );
-    });
+    this.callback(
+      [{ isIntersecting } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver
+    );
   }
 
   observe(el: Element) {
@@ -55,7 +53,7 @@ class MockIntersectionObserver {
   /** Simulate the observed element entering/leaving the viewport. */
   emit(isIntersecting: boolean) {
     this.lastIsIntersecting = isIntersecting;
-    this.fire(isIntersecting);
+    act(() => this.fire(isIntersecting));
   }
 }
 

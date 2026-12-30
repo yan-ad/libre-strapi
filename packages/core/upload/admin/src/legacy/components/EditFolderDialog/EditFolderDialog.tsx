@@ -3,6 +3,7 @@ import * as React from 'react';
 import {
   ConfirmDialog,
   FormikUnsavedChangesRegistrar,
+  toFormikValidate,
   UnsavedChangesModal,
   useNotification,
 } from '@strapi/admin/strapi-admin';
@@ -19,7 +20,7 @@ import {
 import { Form, Formik, FormikErrors } from 'formik';
 import isEmpty from 'lodash/isEmpty';
 import { useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { useBulkRemove } from '../../hooks/useBulkRemove';
 import { useEditFolder } from '../../hooks/useEditFolder';
@@ -37,14 +38,17 @@ import { RemoveFolderDialog } from './RemoveFolderDialog';
 import type { FolderDefinition } from '../../../../../shared/contracts/folders';
 import type { FetchError } from '@strapi/admin/strapi-admin';
 
-const folderSchema = yup.object({
-  name: yup.string().required(),
-  parent: yup
-    .object({
-      label: yup.string(),
-      value: yup.number().nullable(true),
+const NAME_REQUIRED = 'name is a required field';
+
+const folderSchema = z.looseObject({
+  name: z.string({ error: NAME_REQUIRED }).min(1, { error: NAME_REQUIRED }),
+  parent: z
+    .looseObject({
+      label: z.string().optional(),
+      // The folder select gives ids as numbers or as numeric strings
+      value: z.coerce.number().nullish(),
     })
-    .nullable(true),
+    .nullish(),
 });
 
 interface ValuesSubmit {
@@ -199,7 +203,7 @@ export const EditFolderContent = ({
   return (
     <>
       <Formik
-        validationSchema={folderSchema}
+        validate={toFormikValidate(folderSchema)}
         validateOnChange={false}
         onSubmit={handleSubmit}
         initialValues={initialFormData}

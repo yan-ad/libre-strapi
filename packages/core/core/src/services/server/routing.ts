@@ -1,84 +1,76 @@
 import Router from '@koa/router';
 import { has } from 'lodash';
-import { yup } from '@strapi/utils';
+import { errors, schemas, validateSchemaSync, z } from '@strapi/utils';
 import type { Core } from '@strapi/types';
 
 import createEndpointComposer from './compose-endpoint';
 
-const policyOrMiddlewareSchema = yup.lazy((value) => {
+const { anyArray, anyFunction, anyObject, dynamic, requiredString } = schemas;
+
+const policyOrMiddlewareSchema = dynamic((value) => {
+  if (value === undefined) {
+    return z.any();
+  }
+
   if (typeof value === 'string') {
-    return yup.string().required();
+    return requiredString();
   }
 
   if (typeof value === 'function') {
-    return yup.mixed().isFunction();
+    return anyFunction();
   }
 
-  return yup.object({
-    name: yup.string().required(),
-    options: yup.object().notRequired(), // any options
+  return z.looseObject({
+    name: requiredString(),
+    options: anyObject().optional(), // any options
   });
 });
 
-const routeSchema = yup.object({
-  method: yup.string().oneOf(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'ALL']).required(),
-  path: yup.string().required(),
-  handler: yup.lazy((value) => {
+const routeSchema = z.looseObject({
+  method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'ALL']),
+  path: requiredString(),
+  handler: dynamic((value) => {
     if (typeof value === 'string') {
-      return yup.string().required();
+      return requiredString();
     }
 
-    if (Array.isArray(value)) {
-      return yup.array().required();
-    }
-
-    return yup.mixed().isFunction().required();
+    return Array.isArray(value) ? anyArray() : anyFunction();
   }),
-  request: yup
-    .object({
-      params: yup.object().notRequired(),
-      query: yup.object().notRequired(),
-      body: yup.object().notRequired(),
+  request: z
+    .looseObject({
+      params: anyObject().optional(),
+      query: anyObject().optional(),
+      body: anyObject().optional(),
     })
-    .notRequired(),
-  response: yup.object().notRequired(),
-  responseStatus: yup.number().integer().min(100).max(599).notRequired(),
-  config: yup
-    .object({
-      auth: yup.lazy((value) => {
-        if (value === false) {
-          return yup.boolean().required();
+    .optional(),
+  response: anyObject().optional(),
+  responseStatus: z.number().int().min(100).max(599).optional(),
+  config: z
+    .looseObject({
+      auth: dynamic((value) => {
+        if (value === false || value === undefined) {
+          return z.any();
         }
 
-        return yup.object({
-          scope: yup.array().of(yup.string()).required(),
-        });
+        return z.looseObject({ scope: z.array(z.string().optional()) });
       }),
-      policies: yup
-        .array()
-        // FIXME: fixed in yup v1
-        .of(policyOrMiddlewareSchema as any)
-        .notRequired(),
-      middlewares: yup
-        .array()
-        // FIXME: fixed in yup v1
-        .of(policyOrMiddlewareSchema as any)
-        .notRequired(),
+      policies: z.array(policyOrMiddlewareSchema).optional(),
+      middlewares: z.array(policyOrMiddlewareSchema).optional(),
     })
-    .notRequired(),
+    .optional(),
 });
+
+const validateRoute = validateSchemaSync(routeSchema);
 
 const validateRouteConfig = (routeConfig: Core.RouteInput) => {
   try {
-    return routeSchema.validateSync(routeConfig, {
-      strict: true,
-      abortEarly: false,
-      stripUnknown: true,
-    });
+    return validateRoute(routeConfig);
   } catch (error) {
-    if (error instanceof yup.ValidationError) {
+    if (error instanceof errors.ValidationError) {
       throw new Error(`Invalid route config ${error.message}`);
     }
+
+    throw error;
   }
 };
 

@@ -3,8 +3,8 @@
 exports[`Upload - Configure | Settings initial render renders and matches the snapshot 1`] = `
 .c0 {
   background: #ffffff;
-  border-radius: 4px;
-  box-shadow: 0px 1px 4px rgba(33, 33, 52, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   padding-block-end: 24px;
   padding-inline-start: 32px;
   padding-inline-end: 32px;
@@ -13,7 +13,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
 
 .c8 {
   background: #ffffff;
-  border-radius: 4px;
+  border-radius: 12px;
   cursor: default;
   overflow: hidden;
   position: relative;
@@ -65,7 +65,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
@@ -76,13 +76,13 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
 }
 
 .c16 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
 .c17 {
@@ -112,7 +112,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
 }
 
 .c10 {
-  border: 1px solid #dcdce4;
+  border: 1px solid #dedee0;
   padding-inline-start: 16px;
   padding-inline-end: 12px;
   padding-block: calc(12px - 1px);
@@ -124,7 +124,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
 }
 
 .c10[aria-disabled='true'] {
-  color: #8e8ea9;
+  color: #83838c;
 }
 
 .c10:focus-visible {
@@ -132,8 +132,8 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
 }
 
 .c10:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
 .c15 {
@@ -141,7 +141,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
 }
 
 .c15>svg {
-  fill: #8e8ea9;
+  fill: #83838c;
 }
 
 .c14 {
@@ -217,18 +217,18 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
           >
             <label
               class="c6 c7"
-              for=":r0:"
-              id=":r0:-label"
+              for="_r_0_"
+              id="_r_0_-label"
             >
               Entries per page
             </label>
           </div>
           <div
             aria-autocomplete="none"
-            aria-controls=":r2:"
-            aria-describedby=":r0:-hint"
+            aria-controls="_r_2_"
+            aria-describedby="_r_0_-hint"
             aria-expanded="false"
-            aria-labelledby=":r0:-label"
+            aria-labelledby="_r_0_-label"
             aria-required="false"
             class="c8 c9 c10"
             data-state="closed"
@@ -273,7 +273,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
           </div>
           <p
             class="c16"
-            id=":r0:-hint"
+            id="_r_0_-hint"
           >
             Number of assets displayed by default in the Media Library
           </p>
@@ -290,18 +290,18 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
           >
             <label
               class="c6 c7"
-              for=":r3:"
-              id=":r3:-label"
+              for="_r_3_"
+              id="_r_3_-label"
             >
               Default sort order
             </label>
           </div>
           <div
             aria-autocomplete="none"
-            aria-controls=":r5:"
-            aria-describedby=":r3:-hint"
+            aria-controls="_r_5_"
+            aria-describedby="_r_3_-hint"
             aria-expanded="false"
-            aria-labelledby=":r3:-label"
+            aria-labelledby="_r_3_-label"
             aria-required="false"
             class="c8 c9 c10"
             data-state="closed"
@@ -346,7 +346,7 @@ exports[`Upload - Configure | Settings initial render renders and matches the sn
           </div>
           <p
             class="c16"
-            id=":r3:-hint"
+            id="_r_3_-hint"
           >
             Note: You can override this value in the media library.
           </p>

@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Main, Typography, Link } from '@strapi/design-system';
 import { useIntl } from 'react-intl';
 import { NavLink, useNavigate } from 'react-router-dom';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Form } from '../../../components/Form';
 import { InputRenderer } from '../../../components/FormInputs/Renderer';
@@ -15,8 +15,16 @@ import {
 import { useForgotPasswordMutation } from '../../../services/auth';
 import { isBaseQueryError } from '../../../utils/baseQuery';
 import { translatedErrors } from '../../../utils/translatedErrors';
+import { intlError, isEmail, requiredString } from '../../../utils/validation';
 
 import type { ForgotPassword } from '../../../../../shared/contracts/authentication';
+
+const FORGOT_PASSWORD_SCHEMA = z.looseObject({
+  email: requiredString({
+    id: translatedErrors.required.id,
+    defaultMessage: 'This field is required.',
+  }).refine(isEmail, { error: intlError(translatedErrors.email) }),
+});
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -62,16 +70,7 @@ const ForgotPassword = () => {
                 navigate('/auth/forgot-password-success');
               }
             }}
-            validationSchema={yup.object().shape({
-              email: yup
-                .string()
-                .email(translatedErrors.email)
-                .required({
-                  id: translatedErrors.required.id,
-                  defaultMessage: 'This field is required.',
-                })
-                .nullable(),
-            })}
+            validationSchema={FORGOT_PASSWORD_SCHEMA}
           >
             <Flex direction="column" alignItems="stretch" gap={6}>
               {[

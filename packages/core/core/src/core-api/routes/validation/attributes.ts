@@ -414,7 +414,7 @@ export const uidToSchema = (attribute: Schema.Attribute.UID): z.Schema => {
  * Input schemas
  *
  * Input schemas describe the request bodies the content API accepts. They follow the shapes the
- * entity validator accepts (it runs yup with `strict: false`), and parsing must return the input
+ * entity validator accepts (it casts them), and parsing must return the input
  * unchanged:
  * - non-required attributes accept `null`, which clears the field;
  * - they carry no `.default()`: defaults belong to the document service, and a parse that adds them
@@ -459,8 +459,8 @@ const maybeRequiredInput = (
 };
 
 /**
- * Numbers can be sent as JSON numbers or as numeric strings, which the entity validator casts with
- * yup `number()` (decimals and exponents, as in `1e3` or `1.0`). Each part of the pattern matches
+ * Numbers can be sent as JSON numbers or as numeric strings, which the entity validator casts
+ * (decimals and exponents, as in `1e3` or `1.0`). Each part of the pattern matches
  * a different character class, so it never backtracks. It has no flags, because the OpenAPI
  * document keeps the pattern source without them.
  */

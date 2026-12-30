@@ -7,7 +7,7 @@ import {
 } from '@strapi/admin/strapi-admin';
 import { Button, Flex, Grid, Modal } from '@strapi/design-system';
 import { useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { ATTRIBUTE_TYPES_THAT_CANNOT_BE_MAIN_FIELD } from '../../constants/attributes';
 import { useGetInitialDataQuery } from '../../services/init';
@@ -24,12 +24,18 @@ import type { Schema } from '@strapi/types';
  * Constants
  * -----------------------------------------------------------------------------------------------*/
 
-const FIELD_SCHEMA = yup.object().shape({
-  label: yup.string().required().nullable(),
-  description: yup.string().nullable(),
-  placeholder: yup.string().nullable(),
-  editable: yup.boolean(),
-  size: yup.number().required(),
+const LABEL_REQUIRED = 'label is a required field';
+
+const FIELD_SCHEMA = z.looseObject({
+  label: z.string({ error: LABEL_REQUIRED }).min(1, { error: LABEL_REQUIRED }),
+  description: z.string().nullish(),
+  placeholder: z.string().nullish(),
+  editable: z.boolean().optional(),
+  // The select gives a string
+  size: z.preprocess(
+    (value) => (typeof value === 'string' && value !== '' ? Number(value) : value),
+    z.number()
+  ),
 });
 
 /* -------------------------------------------------------------------------------------------------

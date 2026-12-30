@@ -15,7 +15,11 @@ import {
   Crumb,
   VisuallyHidden,
 } from '@strapi/design-system';
-import { FormikUnsavedChangesRegistrar, UnsavedChangesModal } from '@strapi/strapi/admin';
+import {
+  FormikUnsavedChangesRegistrar,
+  toFormikValidate,
+  UnsavedChangesModal,
+} from '@strapi/strapi/admin';
 import { Form, Formik } from 'formik';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
@@ -52,7 +56,7 @@ const FormModal = ({
         <Formik
           onSubmit={(values) => onSubmit(values)}
           initialValues={initialData}
-          validationSchema={layout.schema}
+          validate={toFormikValidate(layout.schema)}
           validateOnChange={false}
         >
           {({ errors, handleChange, values }) => {

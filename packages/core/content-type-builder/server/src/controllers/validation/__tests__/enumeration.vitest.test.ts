@@ -1,13 +1,16 @@
 import { describe, it, expect } from 'vitest';
+import { validateSchema } from '@strapi/utils';
 import type { Schema } from '@strapi/types';
 
 import { getTypeValidator } from '../types';
 
 const validate = (attribute: Record<string, unknown>) =>
-  getTypeValidator(attribute as unknown as Schema.Attribute.AnyAttribute, {
-    types: ['enumeration'],
-    attributes: {},
-  }).validate(attribute, { abortEarly: false });
+  validateSchema(
+    getTypeValidator(attribute as unknown as Schema.Attribute.AnyAttribute, {
+      types: ['enumeration'],
+      attributes: {},
+    })
+  )(attribute);
 
 describe('enumeration type validator', () => {
   it('accepts an enumeration whose default is one of its values', async () => {
@@ -30,7 +33,9 @@ describe('enumeration type validator', () => {
   ])('rejects with a validation error when enum is %s', async (_, attribute) => {
     await expect(validate(attribute)).rejects.toMatchObject({
       name: 'ValidationError',
-      inner: expect.arrayContaining([expect.objectContaining({ path: 'enum' })]),
+      details: {
+        errors: expect.arrayContaining([expect.objectContaining({ path: ['enum'] })]),
+      },
     });
   });
 });

@@ -2,12 +2,11 @@ import { describe, test, expect } from 'vitest';
 
 /**
  * These exercise the real validators (not the mocked controller suite) to lock in a subtle
- * contract: `validateYupSchema` runs with `{ strict: true }` (see
- * packages/core/utils/src/validators.ts), so the email `.lowercase()` and firstname `.trim()`
- * rules behave as assertions, not transforms — non-normalized input is rejected, never rewritten.
+ * contract: the email "lowercase" and firstname "trimmed" rules
+ * are assertions, not transforms — non-normalized input is rejected, never rewritten.
  *
  * Controllers that want to accept mixed-case email must lowercase it themselves before validating
- * (see `normalizeEmail`); relying on Yup to normalize would silently reject those requests.
+ * (see `normalizeEmail`); relying on the schema to normalize would silently reject those requests.
  */
 import { validateProfileUpdateInput, validateUserUpdateInput } from '../user';
 
@@ -51,5 +50,50 @@ describe('admin user update validation (strict mode)', () => {
       );
       expect(messages).toContain('email must be a lowercase string');
     });
+  });
+
+  describe('current password', () => {
+    const password = 'Testing123';
+
+    test.each([{ password }, { password, currentPassword: '' }])(
+      'is required with a new password: %j',
+      async (input) => {
+        expect(await messagesOf(() => validateProfileUpdateInput(input))).toEqual([
+          'currentPassword is a required field',
+        ]);
+      }
+    );
+
+    test('is required even when another field is invalid', async () => {
+      expect(await messagesOf(() => validateProfileUpdateInput({ password, email: 5 }))).toEqual([
+        'email must be a `string` type, but the final value was: `5`.',
+        'currentPassword is a required field',
+      ]);
+    });
+
+    test('is optional without a new password', async () => {
+      await expect(validateProfileUpdateInput({})).resolves.toEqual({});
+    });
+  });
+
+  test('reports every password rule that fails', async () => {
+    expect(await messagesOf(() => validateUserUpdateInput({ password: '' }))).toEqual([
+      'password must be at least 8 characters',
+      'password must contain at least one lowercase character',
+      'password must contain at least one uppercase character',
+      'password must contain at least one number',
+    ]);
+  });
+
+  test('rejects a password of more than 72 bytes', async () => {
+    expect(
+      await messagesOf(() => validateUserUpdateInput({ password: `Aa1${'é'.repeat(35)}` }))
+    ).toEqual(['password must be less than 73 bytes']);
+  });
+
+  test('rejects unknown keys', async () => {
+    expect(await messagesOf(() => validateUserUpdateInput({ blocked: true, id: 1 }))).toEqual([
+      'this field has unspecified keys: blocked, id',
+    ]);
   });
 });

@@ -11,6 +11,7 @@ import {
   Layouts,
   useIsDesktop,
   useIsMobile,
+  validateValues,
 } from '@strapi/admin/strapi-admin';
 import { Grid, Tabs, Box, ScrollArea, EmptyStateLayout } from '@strapi/design-system';
 import { EmptyDocuments } from '@strapi/icons/symbols';
@@ -32,7 +33,7 @@ import {
   usePersistentPartialQueryParams,
 } from '../../hooks/usePersistentQueryParams';
 import { getTranslation } from '../../utils/translations';
-import { createYupSchema } from '../../utils/validation';
+import { createValidationSchema } from '../../utils/validation';
 
 import { Blocker } from './components/Blocker';
 import { FormLayout } from './components/FormLayout';
@@ -206,7 +207,7 @@ const EditViewPage = () => {
           method={isCreatingDocument ? 'POST' : 'PUT'}
           validate={(values: Record<string, unknown>, options: Record<string, string>) => {
             // removes hidden fields from the validation
-            // this is necessary because the yup schema doesn't know about the visibility conditions
+            // this is necessary because the validation schema doesn't know about the visibility conditions
             // and we don't want to validate fields that are not visible
             const { data: cleanedValues, removedAttributes } = handleInvisibleAttributes(values, {
               schema,
@@ -214,13 +215,13 @@ const EditViewPage = () => {
               components,
             });
 
-            const yupSchema = createYupSchema(schema?.attributes, components, {
+            const validationSchema = createValidationSchema(schema?.attributes, components, {
               status,
               removedAttributes,
               ...options,
             });
 
-            return yupSchema.validate(cleanedValues, { abortEarly: false });
+            return validateValues(validationSchema, cleanedValues);
           }}
           initialErrors={
             location?.state?.forceValidation

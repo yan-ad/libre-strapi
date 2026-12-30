@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import {
   FormErrors,
-  getYupValidationErrors,
+  getValidationErrors,
   Table,
   useQueryParams,
   useStrapiApp,
@@ -27,7 +27,6 @@ import { ArrowsCounterClockwise, CheckCircle, CrossCircle, Pencil } from '@strap
 import { useIntl, type IntlShape } from 'react-intl';
 import { Link, useLocation } from 'react-router-dom';
 import { styled } from 'styled-components';
-import { ValidationError } from 'yup';
 
 import { COLLECTION_TYPES } from '../../../../constants/collections';
 import { HOOKS } from '../../../../constants/hooks';
@@ -43,7 +42,7 @@ import {
 import { buildValidParams } from '../../../../utils/api';
 import { openLinkInNewTab } from '../../../../utils/newTab';
 import { getTranslation } from '../../../../utils/translations';
-import { createYupSchema } from '../../../../utils/validation';
+import { createValidationSchema } from '../../../../utils/validation';
 import { DocumentStatus } from '../../../EditView/components/DocumentStatus';
 import { transformDocument } from '../../../EditView/utils/data';
 
@@ -526,7 +525,9 @@ const SelectedEntriesModalContent = ({
   // for validation (relations, temp keys, etc.)
   const { rows, validationErrors } = React.useMemo(() => {
     if (documents.length > 0 && schema) {
-      const validate = createYupSchema(schema.attributes, components, { status: 'published' });
+      const validationSchema = createValidationSchema(schema.attributes, components, {
+        status: 'published',
+      });
       const transform = transformDocument(schema, components);
       const validationErrors: Record<TableRow['documentId'], FormErrors> = {};
       // Re-order documents to match the list view selection order, and restore the
@@ -543,16 +544,13 @@ const SelectedEntriesModalContent = ({
         })
         .filter((doc): doc is Document => doc !== undefined);
       const rows = orderedDocuments.map((entry: Document) => {
-        const transformed = transform(entry);
-        try {
-          validate.validateSync(transformed, { abortEarly: false });
-          return entry;
-        } catch (e) {
-          if (e instanceof ValidationError) {
-            validationErrors[entry.documentId] = getYupValidationErrors(e);
-          }
-          return entry;
+        const { error } = validationSchema.safeParse(transform(entry));
+
+        if (error) {
+          validationErrors[entry.documentId] = getValidationErrors(error);
         }
+
+        return entry;
       });
       return { rows, validationErrors };
     }

@@ -172,7 +172,7 @@ describe('CTB controllers - validation errors', () => {
     });
   });
 
-  it('keeps the Yup validation error body unchanged', async () => {
+  it('keeps the validation error body unchanged', async () => {
     const { ctx, send } = createContext({ body: { component: {} } });
 
     await components.createComponent(ctx);

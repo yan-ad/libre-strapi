@@ -1,4 +1,12 @@
-import modelConfigurationValidation from '../model-configuration';
+import { validateSchema } from '@strapi/utils';
+import createModelConfigurationSchema from '../model-configuration';
+
+const modelConfigurationValidation = (schema: any) => ({
+  validate: validateSchema(createModelConfigurationSchema(schema, { isConfigFile: true })),
+});
+
+const validateRequest = (schema: any, body: unknown) =>
+  validateSchema(createModelConfigurationSchema(schema))(body);
 
 describe('model-configuration validation', () => {
   // Mock strapi service
@@ -499,5 +507,86 @@ describe('model-configuration validation', () => {
       expect(result.metadatas.title.edit.description).toBe('Existing description');
       expect(result.metadatas.title.edit.placeholder).toBe('Existing placeholder');
     });
+  });
+
+  describe('requests', () => {
+    const settings = {
+      bulkable: true,
+      filterable: true,
+      pageSize: 10,
+      searchable: true,
+      mainField: 'title',
+      defaultSortBy: 'title',
+      defaultSortOrder: 'ASC',
+    };
+    const metadata = { edit: { label: 'Title' }, list: { label: 'Title' } };
+
+    // Sorted, as async checks end last
+    const getMessages = async (body: unknown): Promise<string[]> => {
+      const error = await validateRequest(mockSchema, body).catch((e) => e);
+
+      return error.details.errors.map(({ message }: Error) => message).sort();
+    };
+
+    it('returns a valid configuration as it is', async () => {
+      const body = {
+        settings,
+        metadatas: { title: metadata },
+        layouts: { edit: [[{ name: 'title', size: 6 }]], list: ['title'] },
+        options: {},
+      };
+
+      await expect(validateRequest(mockSchema, body)).resolves.toEqual(body);
+      await expect(validateRequest(mockSchema, {})).resolves.toEqual({});
+    });
+
+    it('does not cast values', async () => {
+      expect(await getMessages({ settings: { ...settings, pageSize: '10' } })).toEqual([
+        'settings.pageSize must be a `number` type, but the final value was: `"10"`.',
+      ]);
+    });
+
+    it('rejects unknown keys, except for attributes', async () => {
+      expect(await getMessages({ settings: { ...settings, a: 1, b: 2 }, c: 3 })).toEqual([
+        'settings field has unspecified keys: a, b',
+        'this field has unspecified keys: c',
+      ]);
+
+      await expect(validateRequest(mockSchema, { metadatas: { other: 1 } })).resolves.toEqual({
+        metadatas: { other: 1 },
+      });
+    });
+
+    it('requires both parts of a metadata and both layouts', async () => {
+      expect(await getMessages({ metadatas: { title: {} }, layouts: {} })).toEqual([
+        'layouts.edit is required and must be an array',
+        'layouts.list is required and must be an array',
+        'metadatas.title.edit is a required field',
+        'metadatas.title.list is a required field',
+      ]);
+    });
+
+    it('checks the attributes of the layouts and of the sort', async () => {
+      expect(
+        await getMessages({
+          settings: { ...settings, defaultSortBy: 'nope' },
+          layouts: { edit: [[{ name: 'nope', size: 0 }]], list: ['nope'] },
+        })
+      ).toEqual([
+        expect.stringMatching(/^layouts\.edit\[0\]\[0\]\.name must be one of/),
+        'layouts.edit[0][0].size must be a positive number',
+        expect.stringMatching(/^layouts\.list\[0\] must be one of/),
+        'settings.defaultSortBy is not a valid sort attribute',
+      ]);
+    });
+  });
+
+  it('drops the unknown keys of a configuration file', async () => {
+    const schema = modelConfigurationValidation(mockSchema);
+
+    await expect(schema.validate({ metadatas: null, other: 1 })).resolves.toEqual({
+      metadatas: null,
+    });
+    await expect(schema.validate(undefined)).resolves.toBeUndefined();
   });
 });

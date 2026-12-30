@@ -8,8 +8,14 @@ export { generateInstallId } from './install-id';
 export { normalizeXRanges } from './semver-range';
 export { createModelCache } from './model-cache';
 
-export { validateYupSchema, validateYupSchemaSync } from './validators';
-export { formatYupErrors } from './format-yup-error';
+export {
+  formatValidationErrors,
+  getErrorMessages,
+  validateSchema,
+  validateSchemaSync,
+} from './validators';
+export type { FormattedError } from './validators';
+export * as schemas from './schemas';
 export { isOperator, isOperatorOfType } from './operators';
 
 export * as queryParams from './convert-query-params';
@@ -28,7 +34,6 @@ export * as template from './template';
 export * as file from './file';
 export * as async from './async';
 export * as policy from './policy';
-export * as yup from './yup';
 export { EMAIL_REGEX } from './email-regex';
 export * as errors from './errors';
 export * as contentTypes from './content-types';

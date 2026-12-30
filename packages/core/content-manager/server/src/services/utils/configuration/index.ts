@@ -1,3 +1,5 @@
+import { validateSchema } from '@strapi/utils';
+
 import { createModelConfigurationSchema } from '../../../controllers/validation';
 import { createDefaultSettings, syncSettings } from './settings';
 import { createDefaultMetadatas, syncMetadatas } from './metadatas';
@@ -5,12 +7,14 @@ import { createDefaultLayouts, syncLayouts } from './layouts';
 
 async function validateCustomConfig(schema: any) {
   try {
-    await createModelConfigurationSchema(schema, {
-      allowUndefined: true,
-    }).validate(schema.config);
+    await validateSchema(createModelConfigurationSchema(schema, { isConfigFile: true }))(
+      schema.config
+    );
   } catch (error: any) {
+    const message = error.details?.errors?.[0]?.message ?? error.message;
+
     throw new Error(
-      `Invalid Model configuration for model ${schema.uid}. Verify your {{ modelName }}.config.js(on) file:\n  - ${error.message}\n`
+      `Invalid Model configuration for model ${schema.uid}. Verify your {{ modelName }}.config.js(on) file:\n  - ${message}\n`
     );
   }
 }

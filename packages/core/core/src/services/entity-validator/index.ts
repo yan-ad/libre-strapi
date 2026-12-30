@@ -3,16 +3,27 @@
  * Module that will validate input data for entity creation or edition
  */
 
-import { uniqBy, castArray, isNil, mergeWith, get, has, isEmpty, isObject } from 'lodash';
+import {
+  cloneDeep,
+  uniqBy,
+  castArray,
+  isNil,
+  mergeWith,
+  get,
+  has,
+  isEmpty,
+  isObject,
+} from 'lodash';
 import jsonLogic from 'json-logic-js';
 import * as strapiUtils from '@strapi/utils';
 import type { Modules, UID, Struct, Schema } from '@strapi/types';
-import { Validators, ValidatorMetas } from './validators';
-import { createSettleContext, safeLazy, throwUnexpectedError } from './settle';
+import { castBigInteger, Validators, type ValidatorMetas } from './validators';
+import { field, invalid, lazy, noCast, type FieldOptions, type ValueType } from './field';
 
 type CreateOrUpdate = 'creation' | 'update';
 
-const { yup, validateYupSchema } = strapiUtils;
+const { schemas, validateSchema, z } = strapiUtils;
+const { withPath } = schemas;
 const { isMediaAttribute, isScalarAttribute, getWritableAttributes } = strapiUtils.contentTypes;
 const { isAnyToOne } = strapiUtils.relations;
 const { ValidationError } = strapiUtils.errors;
@@ -62,19 +73,14 @@ interface ModelValidatorMetas extends WithComponentContext {
 
 const isInteger = (value: unknown): value is number => Number.isInteger(value);
 
-const addMinMax = <
-  T extends {
-    min(value: number): T;
-    max(value: number): T;
-  },
->(
-  validator: T,
+const addMinMax = (
+  validator: strapiUtils.z.ZodArray,
   {
     attr,
     updatedAttribute,
   }: ValidatorMeta<Schema.Attribute.AnyAttribute & Schema.Attribute.MinMaxOption<string | number>>
-): T => {
-  let nextValidator: T = validator;
+) => {
+  let nextValidator = validator;
 
   if (
     isInteger(attr.min) &&
@@ -89,54 +95,47 @@ const addMinMax = <
   return nextValidator;
 };
 
-const addRequiredValidation = (createOrUpdate: CreateOrUpdate) => {
-  return <T extends strapiUtils.yup.AnySchema>(
-    validator: T,
-    {
-      attr: { required },
-    }: ValidatorMeta<Partial<Schema.Attribute.AnyAttribute & Schema.Attribute.RequiredOption>>
-  ): T => {
-    let nextValidator = validator;
+/**
+ * On creation, a required attribute must be sent. On update, a missing attribute keeps its stored
+ * value, so only `null` is rejected.
+ */
+const getPresence = (
+  createOrUpdate: CreateOrUpdate,
+  type: ValueType,
+  required: boolean | undefined
+): Pick<FieldOptions, 'missing' | 'nullable' | 'isNull'> => {
+  if (!required) {
+    return { nullable: true };
+  }
 
-    if (required) {
-      if (createOrUpdate === 'creation') {
-        nextValidator = nextValidator.notNil();
-      } else if (createOrUpdate === 'update') {
-        nextValidator = nextValidator.notNull();
-      }
-    } else {
-      nextValidator = nextValidator.nullable();
-    }
-    return nextValidator;
-  };
+  const isCreation = createOrUpdate === 'creation';
+  const missing = isCreation ? withPath('must be defined.') : undefined;
+
+  // `null` has the wrong type for the other types, which is the message they give
+  if (type === 'mixed' || type === 'boolean') {
+    return { missing, isNull: missing ?? withPath('cannot be null.') };
+  }
+
+  return { missing };
 };
 
-const addDefault = (createOrUpdate: CreateOrUpdate) => {
-  return (
-    validator: strapiUtils.yup.BaseSchema,
-    { attr }: ValidatorMeta<Schema.Attribute.AnyAttribute & Schema.Attribute.DefaultOption<unknown>>
-  ) => {
-    let nextValidator = validator;
+const getDefaultValue = (
+  createOrUpdate: CreateOrUpdate,
+  attr: Schema.Attribute.AnyAttribute & Schema.Attribute.DefaultOption<unknown>
+): unknown => {
+  if (createOrUpdate !== 'creation') {
+    return undefined;
+  }
 
-    if (createOrUpdate === 'creation') {
-      if (
-        ((attr.type === 'component' && attr.repeatable) || attr.type === 'dynamiczone') &&
-        !attr.required
-      ) {
-        nextValidator = nextValidator.default([]);
-      } else {
-        nextValidator = nextValidator.default(attr.default);
-      }
-    } else {
-      nextValidator = nextValidator.default(undefined);
-    }
+  if (
+    ((attr.type === 'component' && attr.repeatable) || attr.type === 'dynamiczone') &&
+    !attr.required
+  ) {
+    return [];
+  }
 
-    return nextValidator;
-  };
+  return typeof attr.default === 'function' ? attr.default() : cloneDeep(attr.default);
 };
-
-const preventCast = (validator: strapiUtils.yup.AnySchema) =>
-  validator.transform((val, originalVal) => originalVal);
 
 /**
  * On update, a component sent without an `id` is created, not updated (see
@@ -161,19 +160,24 @@ const getComponentCreateOrUpdate = (
 };
 
 /**
- * The items of a repeatable component or a dynamic zone must be objects. yup would parse a JSON
- * string into an object, but the sanitizers that run before the validator only visit objects: the
- * fields of a string item would never be sanitized. Such items are rejected before yup casts them.
- * `null` items are left to the item validator, which rejects them.
+ * The items of a repeatable component or a dynamic zone must be objects. A JSON string is not
+ * parsed into one: the sanitizers that run before the validator only visit objects, so the fields
+ * of a string item would never be sanitized.
  */
 const isInvalidListItem = (item: unknown) =>
   !isNil(item) && (typeof item !== 'object' || Array.isArray(item));
 
-const invalidListItemSchema = () =>
-  yup.mixed().test(
-    'is-object',
-    ({ path }) => `${path} must be an object`,
-    () => false
+/** One item of a repeatable component or a dynamic zone. */
+const listItem = (getSchema: (item: any) => strapiUtils.z.ZodType) =>
+  lazy((item) =>
+    isInvalidListItem(item)
+      ? invalid(withPath('must be an object'))
+      : field({
+          type: 'object',
+          cast: noCast,
+          getDefault: () => ({}),
+          schema: isNil(item) ? undefined : getSchema(item),
+        })
   );
 
 const createComponentValidator =
@@ -185,57 +189,38 @@ const createComponentValidator =
       componentContext,
     }: ValidatorMeta<Schema.Attribute.Component<UID.Component, boolean>>,
     options: ValidatorContext
-  ): strapiUtils.yup.AnySchema => {
+  ): FieldOptions => {
     const model = strapi.getModel(attr.component);
     if (!model) {
       throw new Error('Validation failed: Model not found');
     }
 
     if (attr?.repeatable) {
-      // FIXME: yup v1
+      const validator = z.array(
+        listItem((item) =>
+          createModelValidator(getComponentCreateOrUpdate(createOrUpdate, item, options))(
+            { componentContext, model, data: item },
+            options
+          )
+        )
+      );
 
-      let validator = yup
-        .array()
-        .of(
-          safeLazy((item) =>
-            isInvalidListItem(item)
-              ? invalidListItemSchema()
-              : createModelValidator(getComponentCreateOrUpdate(createOrUpdate, item, options))(
-                  { componentContext, model, data: item },
-                  options
-                ).notNull()
-          ) as any
-        );
-
-      validator = addRequiredValidation(createOrUpdate)(validator, {
-        attr: { required: true },
-        updatedAttribute,
-      });
-
-      if (!options.isDraft) {
-        validator = addMinMax(validator, { attr, updatedAttribute });
-      }
-
-      return validator;
+      return {
+        type: 'array',
+        cast: noCast,
+        ...getPresence(createOrUpdate, 'array', true),
+        schema: options.isDraft ? validator : addMinMax(validator, { attr, updatedAttribute }),
+      };
     }
 
-    let validator = createModelValidator(
-      getComponentCreateOrUpdate(createOrUpdate, updatedAttribute.value, options)
-    )(
-      {
-        model,
-        data: updatedAttribute.value,
-        componentContext,
-      },
-      options
-    );
-
-    validator = addRequiredValidation(createOrUpdate)(validator, {
-      attr: { required: !options.isDraft && attr.required },
-      updatedAttribute,
-    });
-
-    return validator;
+    return {
+      type: 'object',
+      cast: noCast,
+      ...getPresence(createOrUpdate, 'object', !options.isDraft && attr.required),
+      schema: createModelValidator(
+        getComponentCreateOrUpdate(createOrUpdate, updatedAttribute.value, options)
+      )({ model, data: updatedAttribute.value, componentContext }, options),
+    };
   };
 
 const createDzValidator =
@@ -243,44 +228,33 @@ const createDzValidator =
   (
     { attr, updatedAttribute, componentContext }: ValidatorMeta,
     options: ValidatorContext
-  ): strapiUtils.yup.AnySchema => {
-    let validator;
-
-    validator = yup.array().of(
-      safeLazy((item) => {
-        if (isInvalidListItem(item)) {
-          return invalidListItemSchema();
-        }
-
+  ): FieldOptions => {
+    const validator = z.array(
+      listItem((item) => {
         const model = strapi.getModel(get(item, '__component'));
-        const schema = yup
-          .object()
-          .shape({
-            __component: yup.string().required().oneOf(Object.keys(strapi.components)),
-          })
-          .notNull();
+        const shape = {
+          __component: field({
+            type: 'string',
+            missing: withPath('is a required field'),
+            schema: z.enum(Object.keys(strapi.components)),
+          }),
+        };
 
         return model
-          ? schema.concat(
-              createModelValidator(getComponentCreateOrUpdate(createOrUpdate, item, options))(
-                { model, data: item, componentContext },
-                options
-              )
-            )
-          : schema;
-      }) as any // FIXME: yup v1
+          ? createModelValidator(getComponentCreateOrUpdate(createOrUpdate, item, options))(
+              { model, data: item, componentContext },
+              options
+            ).extend(shape)
+          : z.looseObject(shape);
+      })
     );
 
-    validator = addRequiredValidation(createOrUpdate)(validator, {
-      attr: { required: true },
-      updatedAttribute,
-    });
-
-    if (!options.isDraft) {
-      validator = addMinMax(validator, { attr, updatedAttribute });
-    }
-
-    return validator;
+    return {
+      type: 'array',
+      cast: noCast,
+      ...getPresence(createOrUpdate, 'array', true),
+      schema: options.isDraft ? validator : addMinMax(validator, { attr, updatedAttribute }),
+    };
   };
 
 /**
@@ -411,171 +385,148 @@ const relationRequiredFails = (
   return !hasRelationValue(value);
 };
 
-const createMediaAttributeValidator =
-  (createOrUpdate: CreateOrUpdate) =>
-  (
-    { attr, updatedAttribute }: ValidatorMeta<Schema.Attribute.Media>,
-    options: ValidatorContext
-  ): strapiUtils.yup.AnySchema => {
-    // Media values arrive in several shapes (a bare id, an array of ids, or a
-    // `{ connect }` / `{ set }` object on update). `yup.mixed()` accepts all of them;
-    // coercing `multiple` media to `yup.array()` would reject the connect/set object
-    // syntax that update requests legitimately send. Required-ness is asserted below
-    // via `relationRequiredFails`, which understands every shape.
-    let validator: strapiUtils.yup.AnySchema = yup.mixed();
+/**
+ * Relational required constraints are only enforced under the strictRelations flag, and never for
+ * drafts (mirrors scalar `required` handling via `!isDraft`). A value can arrive as an id, an
+ * array, or a connect/set object, so checking that it is present is not enough.
+ */
+const createRelationalValidator = (
+  createOrUpdate: CreateOrUpdate,
+  { attr, updatedAttribute }: ValidatorMeta<Schema.Attribute.Relation | Schema.Attribute.Media>,
+  options: ValidatorContext
+) => {
+  if (!options.strictRelations || options.isDraft || !attr.required) {
+    return z.any().optional();
+  }
 
-    // Relational required constraints are only enforced under the strictRelations flag,
-    // and never for drafts (mirrors scalar `required` handling via `!isDraft`).
-    if (options.strictRelations && !options.isDraft && attr.required) {
-      // A media value can arrive as an id, an array, or a connect/set object, so a simple
-      // `.notNil()`/`.min()` is not enough — normalise the shape before asserting.
-      // Single media holds at most one file, so a disconnect-only update always empties it.
-      const isToOne = !attr.multiple;
-      validator = validator.test(
-        'required-media',
-        `${updatedAttribute.name} must be defined.`,
-        () => !relationRequiredFails(createOrUpdate, updatedAttribute.value, isToOne)
-      );
-    }
+  // A to-one relation or a single media holds at most one entry, so a disconnect-only update
+  // always empties it.
+  const isToOne = attr.type === 'media' ? !attr.multiple : isAnyToOne(attr);
 
-    return validator;
-  };
+  return schemas
+    .anyInput()
+    .refine(() => !relationRequiredFails(createOrUpdate, updatedAttribute.value, isToOne), {
+      error: `${updatedAttribute.name} must be defined.`,
+    });
+};
 
-const createRelationValidator =
-  (createOrUpdate: CreateOrUpdate) =>
-  (
-    { attr, updatedAttribute }: ValidatorMeta<Schema.Attribute.Relation>,
-    options: ValidatorContext
-  ): strapiUtils.yup.AnySchema => {
-    let validator: strapiUtils.yup.AnySchema;
+/** The type that a value is cast to. An attribute type that is not listed is not cast. */
+const FIELD_TYPES: Partial<Record<Schema.Attribute.Kind, ValueType>> = {
+  string: 'string',
+  text: 'string',
+  richtext: 'string',
+  password: 'string',
+  email: 'string',
+  uid: 'string',
+  enumeration: 'string',
+  boolean: 'boolean',
+  integer: 'number',
+  float: 'number',
+  decimal: 'number',
+  blocks: 'array',
+};
 
-    if (Array.isArray(updatedAttribute.value)) {
-      validator = yup.array().of(yup.mixed());
-    } else {
-      validator = yup.mixed();
-    }
+const getScalarCast = (type: Schema.Attribute.Kind): FieldOptions['cast'] => {
+  // A value that is not a string is an error in a text attribute, but not in an enumeration
+  if (FIELD_TYPES[type] === 'string' && type !== 'enumeration') {
+    return noCast;
+  }
 
-    // Relational required constraints are only enforced under the strictRelations flag,
-    // and never for drafts (mirrors scalar `required` handling via `!isDraft`).
-    if (options.strictRelations && !options.isDraft && attr.required) {
-      // A relation value can arrive as an id, an array, or a connect/set object, so a
-      // simple `.notNil()`/`.min()` is not enough — normalise the shape before asserting.
-      // A to-one relation holds at most one target, so a disconnect-only update always empties it.
-      const isToOne = isAnyToOne(attr);
-      validator = validator.test(
-        'required-relation',
-        `${updatedAttribute.name} must be defined.`,
-        () => !relationRequiredFails(createOrUpdate, updatedAttribute.value, isToOne)
-      );
-    }
-
-    return validator;
-  };
+  return type === 'biginteger' ? castBigInteger : undefined;
+};
 
 const createScalarAttributeValidator =
-  (createOrUpdate: CreateOrUpdate) => (metas: ValidatorMeta, options: ValidatorContext) => {
-    let validator;
+  (createOrUpdate: CreateOrUpdate) =>
+  (metas: ValidatorMeta, options: ValidatorContext): FieldOptions => {
+    const { attr } = metas;
+    const type = FIELD_TYPES[attr.type] ?? 'mixed';
 
-    if (has(Validators, metas.attr.type)) {
-      validator = (Validators as any)[metas.attr.type](metas, options);
-    } else {
-      // No validators specified - fall back to mixed
-      validator = yup.mixed();
-    }
-
-    validator = addRequiredValidation(createOrUpdate)(validator, {
-      attr: { required: !options.isDraft && metas.attr.required },
-      updatedAttribute: metas.updatedAttribute,
-    });
-
-    return validator;
+    return {
+      type,
+      cast: getScalarCast(attr.type),
+      ...getPresence(createOrUpdate, type, !options.isDraft && attr.required),
+      schema: has(Validators, attr.type)
+        ? (Validators as any)[attr.type](metas, options)
+        : undefined,
+    };
   };
 
 const createAttributeValidator =
   (createOrUpdate: CreateOrUpdate) =>
-  (metas: ValidatorMetas, options: ValidatorContext): strapiUtils.yup.AnySchema => {
-    let validator = yup.mixed();
+  (metas: ValidatorMetas, options: ValidatorContext): strapiUtils.z.ZodType => {
+    const { attr, updatedAttribute, componentContext } = metas;
 
     // If field is conditionally invisible, skip all validation for it
-    if (metas.attr.conditions?.visible) {
-      const isVisible = jsonLogic.apply(metas.attr.conditions.visible, metas.data);
-
-      if (!isVisible) {
-        return yup.mixed().notRequired(); // Completely skip validation
-      }
+    if (attr.conditions?.visible && !jsonLogic.apply(attr.conditions.visible, metas.data)) {
+      return z.any().optional();
     }
 
-    if (isMediaAttribute(metas.attr)) {
-      validator = createMediaAttributeValidator(createOrUpdate)(
-        {
-          attr: metas.attr as Schema.Attribute.Media,
-          updatedAttribute: metas.updatedAttribute,
-        },
+    const getDefault = () => getDefaultValue(createOrUpdate, attr);
+
+    if (isMediaAttribute(attr) || attr.type === 'relation') {
+      return createRelationalValidator(
+        createOrUpdate,
+        { attr: attr as Schema.Attribute.Relation | Schema.Attribute.Media, updatedAttribute },
         options
       );
-    } else if (isScalarAttribute(metas.attr)) {
-      validator = createScalarAttributeValidator(createOrUpdate)(metas, options);
-    } else {
-      if (metas.attr.type === 'component' && metas.componentContext) {
-        // Build the path to the component within the parent content type schema.
-        const pathToComponent = [
-          ...(metas?.componentContext?.pathToComponent ?? []),
-          metas.updatedAttribute.name,
-        ];
-
-        // If working with a repeatable component, determine the repeatable data
-        // based on the component's path.
-
-        // In order to validate the repeatable within this entity we need
-        // access to the full repeatable data. In case we are validating a
-        // nested component within a repeatable.
-        // Hence why we set this up when the path to the component is only one level deep.
-        const repeatableData = (
-          metas.attr.repeatable && pathToComponent.length === 1
-            ? metas.updatedAttribute.value
-            : metas.componentContext?.repeatableData
-        ) as Modules.EntityValidator.Entity[];
-
-        const newComponentContext: ComponentContext = {
-          ...metas.componentContext,
-          pathToComponent,
-          repeatableData,
-        };
-
-        validator = createComponentValidator(createOrUpdate)(
-          {
-            componentContext: newComponentContext,
-            attr: metas.attr,
-            updatedAttribute: metas.updatedAttribute,
-          },
-          options
-        );
-      } else if (metas.attr.type === 'dynamiczone' && metas.componentContext) {
-        const newComponentContext: ComponentContext = {
-          ...metas.componentContext,
-          fullDynamicZoneContent: metas.updatedAttribute.value,
-          pathToComponent: [...metas.componentContext.pathToComponent, metas.updatedAttribute.name],
-        };
-
-        Object.assign(metas, { componentContext: newComponentContext });
-
-        validator = createDzValidator(createOrUpdate)(metas, options);
-      } else if (metas.attr.type === 'relation') {
-        validator = createRelationValidator(createOrUpdate)(
-          {
-            attr: metas.attr,
-            updatedAttribute: metas.updatedAttribute,
-          },
-          options
-        );
-      }
-
-      validator = preventCast(validator);
     }
 
-    validator = addDefault(createOrUpdate)(validator, metas);
+    if (isScalarAttribute(attr)) {
+      return field({
+        ...createScalarAttributeValidator(createOrUpdate)(metas, options),
+        getDefault,
+      });
+    }
 
-    return validator;
+    if (attr.type === 'component' && componentContext) {
+      // Build the path to the component within the parent content type schema.
+      const pathToComponent = [...(componentContext.pathToComponent ?? []), updatedAttribute.name];
+
+      // If working with a repeatable component, determine the repeatable data
+      // based on the component's path.
+
+      // In order to validate the repeatable within this entity we need
+      // access to the full repeatable data. In case we are validating a
+      // nested component within a repeatable.
+      // Hence why we set this up when the path to the component is only one level deep.
+      const repeatableData = (
+        attr.repeatable && pathToComponent.length === 1
+          ? updatedAttribute.value
+          : componentContext.repeatableData
+      ) as Modules.EntityValidator.Entity[];
+
+      return field({
+        ...createComponentValidator(createOrUpdate)(
+          {
+            componentContext: { ...componentContext, pathToComponent, repeatableData },
+            attr,
+            updatedAttribute,
+          },
+          options
+        ),
+        getDefault,
+      });
+    }
+
+    if (attr.type === 'dynamiczone' && componentContext) {
+      return field({
+        ...createDzValidator(createOrUpdate)(
+          {
+            attr,
+            updatedAttribute,
+            componentContext: {
+              ...componentContext,
+              fullDynamicZoneContent: updatedAttribute.value,
+              pathToComponent: [...componentContext.pathToComponent, updatedAttribute.name],
+            },
+          },
+          options
+        ),
+        getDefault,
+      });
+    }
+
+    return field({ type: 'mixed', nullable: true, getDefault });
   };
 
 /**
@@ -611,10 +562,7 @@ const getVisibilityData = (
 
 const createModelValidator =
   (createOrUpdate: CreateOrUpdate) =>
-  (
-    { componentContext, model, data, entity }: ModelValidatorMetas,
-    options: ValidatorContext
-  ): strapiUtils.yup.AnyObjectSchema => {
+  ({ componentContext, model, data, entity }: ModelValidatorMetas, options: ValidatorContext) => {
     const writableAttributes = model ? getWritableAttributes(model as any) : [];
     const visibilityData = model ? getVisibilityData(createOrUpdate, model, data) : data;
 
@@ -635,10 +583,10 @@ const createModelValidator =
 
         return validators;
       },
-      {} as Record<string, strapiUtils.yup.BaseSchema>
+      {} as Record<string, strapiUtils.z.ZodType>
     );
 
-    return yup.object().shape(schema);
+    return z.looseObject(schema);
   };
 
 const createValidateEntity = (createOrUpdate: CreateOrUpdate) => {
@@ -659,7 +607,7 @@ const createValidateEntity = (createOrUpdate: CreateOrUpdate) => {
       );
     }
 
-    const validator = createModelValidator(createOrUpdate)(
+    const schema = createModelValidator(createOrUpdate)(
       {
         model,
         data,
@@ -682,42 +630,27 @@ const createValidateEntity = (createOrUpdate: CreateOrUpdate) => {
         locale: options?.locale ?? null,
         strictRelations: options?.strictRelations ?? false,
       }
-    )
-      .test(
-        'relations-test',
-        'check that all relations exist',
-        async function relationsValidation(data) {
-          try {
-            await checkRelationsExist(buildRelationsStore({ uid: model.uid, data }));
-          } catch (e) {
-            return this.createError({
-              path: this.path,
-              message: (e instanceof ValidationError && e.message) || 'Invalid relations',
-            });
-          }
-          return true;
+    ).superRefine(
+      async (value, ctx) => {
+        try {
+          await checkRelationsExist(buildRelationsStore({ uid: model.uid, data: value }));
+        } catch (e) {
+          ctx.addIssue({
+            code: 'custom',
+            message: (e instanceof ValidationError && e.message) || 'Invalid relations',
+            input: value,
+          });
         }
-      )
-      .required();
+      },
+      // Runs even if a field is invalid, to report every error at once
+      { when: () => true }
+    );
 
-    // Collects the errors that are not validation errors: see `settle.ts`.
-    const context = createSettleContext();
+    // An error that is not a validation error, for example of the database, rejects as is: the
+    // request fails with a 500 and the error is logged.
+    const validator = field({ type: 'object', schema });
 
-    let validatedData: TData;
-    try {
-      validatedData = await validateYupSchema(validator, {
-        strict: false,
-        abortEarly: false,
-        context,
-      })(data);
-    } catch (error) {
-      throwUnexpectedError(context);
-      throw error;
-    }
-
-    throwUnexpectedError(context);
-
-    return validatedData;
+    return validateSchema(validator)(data) as Promise<TData>;
   };
 };
 

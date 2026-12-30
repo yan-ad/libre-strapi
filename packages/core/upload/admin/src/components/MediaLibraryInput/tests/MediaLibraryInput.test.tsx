@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { adminApi, Form } from '@strapi/admin/strapi-admin';
+import { lightTheme } from '@strapi/design-system';
 import { within } from '@testing-library/react';
 import { render, screen, server, waitFor, fireEvent, act } from '@tests/utils';
 import { http, HttpResponse } from 'msw';
@@ -1003,7 +1004,7 @@ describe('<MediaLibraryInput /> (Content Manager)', () => {
         const item = await screen.findByRole('menuitem', { name });
         expect(item).toHaveAttribute('aria-disabled', 'true');
         // neutral500: the label greys out along with its icon.
-        expect(window.getComputedStyle(item).color).toBe('rgb(142, 142, 169)');
+        expect(item).toHaveStyle({ color: lightTheme.colors.neutral500 });
       }
     });
 
@@ -1059,7 +1060,7 @@ describe('<MediaLibraryInput /> (Content Manager)', () => {
       const chevron = trigger.querySelector('svg path');
       expect(chevron).not.toBeNull();
       // primary600
-      expect(window.getComputedStyle(chevron!).fill).toBe('#4945ff');
+      expect(window.getComputedStyle(chevron!).fill).toBe(lightTheme.colors.primary600);
 
       const label = within(trigger).getByText('Add asset');
       expect(window.getComputedStyle(label).fontWeight).toBe('400');

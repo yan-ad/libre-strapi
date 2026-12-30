@@ -1,39 +1,36 @@
 import { isEmpty, intersection, uniq } from 'lodash';
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 import { FOLDER_MODEL_UID } from '../../../constants';
 import { folderExists } from './utils';
 import { isFolderOrChild } from '../../utils/folders';
 
 import type { Folder } from '../../../types';
 
-const validateDeleteManyFoldersFilesSchema = yup
-  .object()
-  .shape({
-    fileIds: yup.array().of(yup.strapiID().required()),
-    folderIds: yup.array().of(yup.strapiID().required()),
-  })
-  .noUnknown()
-  .required();
+const idsSchema = z.array(schemas.strapiID()).optional();
 
-const validateStructureMoveManyFoldersFilesSchema = yup
-  .object()
-  .shape({
-    destinationFolderId: yup
-      .strapiID()
-      .nullable()
-      .defined()
-      .test('folder-exists', 'destination folder does not exist', folderExists),
-    fileIds: yup.array().of(yup.strapiID().required()),
-    folderIds: yup.array().of(yup.strapiID().required()),
-  })
-  .noUnknown()
-  .required();
+const validateDeleteManyFoldersFilesSchema = z.strictObject({
+  fileIds: idsSchema,
+  folderIds: idsSchema,
+});
 
-const validateDuplicatesMoveManyFoldersFilesSchema = yup
-  .object()
-  .test('are-folders-unique', 'some folders already exist', async function areFoldersUnique(value) {
+const validateStructureMoveManyFoldersFilesSchema = z.strictObject({
+  destinationFolderId: schemas.dynamic((value) =>
+    value === undefined
+      ? schemas.anyInput().refine(() => false, { error: schemas.withPath('must be defined') })
+      : schemas
+          .strapiID()
+          .refine(folderExists, { error: 'destination folder does not exist' })
+          .nullable()
+  ),
+  fileIds: idsSchema,
+  folderIds: idsSchema,
+});
+
+const validateDuplicatesMoveManyFoldersFilesSchema = schemas
+  .anyObject()
+  .superRefine(async (value, ctx) => {
     const { folderIds, destinationFolderId } = value;
-    if (isEmpty(folderIds)) return true;
+    if (isEmpty(folderIds)) return;
 
     const folders = await strapi.db.query(FOLDER_MODEL_UID).findMany({
       select: ['name'],
@@ -58,61 +55,60 @@ const validateDuplicatesMoveManyFoldersFilesSchema = yup
       ...namesSharedByMovedFolders,
     ]);
     if (duplicatedNames.length > 0) {
-      return this.createError({
+      ctx.addIssue({
+        code: 'custom',
         message: `some folders already exists: ${duplicatedNames.join(', ')}`,
+        input: value,
       });
     }
-
-    return true;
   });
 
-const validateMoveFoldersNotInsideThemselvesSchema = yup
-  .object()
-  .test(
-    'dont-move-inside-self',
-    'folders cannot be moved inside themselves or one of its children',
-    async function validateMoveFoldersNotInsideThemselves(value) {
-      const { folderIds, destinationFolderId } = value;
-      if (destinationFolderId === null || isEmpty(folderIds)) return true;
+const validateMoveFoldersNotInsideThemselvesSchema = schemas
+  .anyObject()
+  .superRefine(async (value, ctx) => {
+    const { folderIds, destinationFolderId } = value;
+    if (destinationFolderId === null || isEmpty(folderIds)) return;
 
-      const destinationFolder = await strapi.db.query(FOLDER_MODEL_UID).findOne({
-        select: ['path'],
-        where: { id: destinationFolderId },
+    const destinationFolder = await strapi.db.query(FOLDER_MODEL_UID).findOne({
+      select: ['path'],
+      where: { id: destinationFolderId },
+    });
+
+    // The destination existed when `folder-exists` checked it, but it can be deleted (e.g. by
+    // another admin) since then.
+    if (destinationFolder === null) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'destination folder does not exist',
+        input: value,
       });
-
-      // The destination existed when `folder-exists` checked it, but it can be deleted (e.g. by
-      // another admin) since then.
-      if (destinationFolder === null) {
-        return this.createError({ message: 'destination folder does not exist' });
-      }
-
-      const folders: Folder[] = await strapi.db.query(FOLDER_MODEL_UID).findMany({
-        select: ['name', 'path'],
-        where: { id: { $in: folderIds } },
-      });
-
-      const unmovableFoldersNames = folders
-        .filter((folder) => isFolderOrChild(destinationFolder, folder))
-        .map((f) => f.name);
-
-      if (unmovableFoldersNames.length > 0) {
-        return this.createError({
-          message: `folders cannot be moved inside themselves or one of its children: ${unmovableFoldersNames.join(
-            ', '
-          )}`,
-        });
-      }
-
-      return true;
+      return;
     }
-  );
 
-export const validateDeleteManyFoldersFiles = validateYupSchema(
-  validateDeleteManyFoldersFilesSchema
-);
+    const folders: Folder[] = await strapi.db.query(FOLDER_MODEL_UID).findMany({
+      select: ['name', 'path'],
+      where: { id: { $in: folderIds } },
+    });
+
+    const unmovableFoldersNames = folders
+      .filter((folder) => isFolderOrChild(destinationFolder, folder))
+      .map((f) => f.name);
+
+    if (unmovableFoldersNames.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        input: value,
+        message: `folders cannot be moved inside themselves or one of its children: ${unmovableFoldersNames.join(
+          ', '
+        )}`,
+      });
+    }
+  });
+
+export const validateDeleteManyFoldersFiles = validateSchema(validateDeleteManyFoldersFilesSchema);
 
 export async function validateMoveManyFoldersFiles(body: unknown) {
-  await validateYupSchema(validateStructureMoveManyFoldersFilesSchema)(body);
-  await validateYupSchema(validateDuplicatesMoveManyFoldersFilesSchema)(body);
-  await validateYupSchema(validateMoveFoldersNotInsideThemselvesSchema)(body);
+  await validateSchema(validateStructureMoveManyFoldersFilesSchema)(body);
+  await validateSchema(validateDuplicatesMoveManyFoldersFilesSchema)(body);
+  await validateSchema(validateMoveFoldersNotInsideThemselvesSchema)(body);
 }

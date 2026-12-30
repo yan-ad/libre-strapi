@@ -4,7 +4,7 @@ import { Box, Button, Flex, Main, Typography, Link } from '@strapi/design-system
 import camelCase from 'lodash/camelCase';
 import { useIntl } from 'react-intl';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Form } from '../../../components/Form';
 import { InputRenderer } from '../../../components/FormInputs/Renderer';
@@ -16,6 +16,7 @@ import {
   LayoutContent,
 } from '../../../layouts/UnauthenticatedLayout';
 import { translatedErrors } from '../../../utils/translatedErrors';
+import { intlError, isEmail, requiredString } from '../../../utils/validation';
 import { getRedirectTo } from '../utils';
 
 import type { Login } from '../../../../../shared/contracts/authentication';
@@ -24,17 +25,12 @@ interface LoginProps {
   children?: React.ReactNode;
 }
 
-const LOGIN_SCHEMA = yup.object().shape({
-  email: yup
-    .string()
-    .nullable()
-    .email({
-      id: translatedErrors.email.id,
-      defaultMessage: 'Not a valid email',
-    })
-    .required(translatedErrors.required),
-  password: yup.string().required(translatedErrors.required).nullable(),
-  rememberMe: yup.bool().nullable(),
+const LOGIN_SCHEMA = z.looseObject({
+  email: requiredString(translatedErrors.required).refine(isEmail, {
+    error: intlError({ id: translatedErrors.email.id, defaultMessage: 'Not a valid email' }),
+  }),
+  password: requiredString(translatedErrors.required),
+  rememberMe: z.boolean().nullish(),
 });
 
 const Login = ({ children }: LoginProps) => {

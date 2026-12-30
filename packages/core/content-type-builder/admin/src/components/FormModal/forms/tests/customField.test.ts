@@ -1,4 +1,5 @@
-import * as yup from 'yup';
+import { validateValues } from '@strapi/admin/strapi-admin';
+import * as z from 'zod/v4';
 
 import { formsAPI as ctbFormsAPI } from '../../../../utils/formAPI';
 import { SchemaParams, forms } from '../forms';
@@ -73,10 +74,11 @@ describe('customField forms', () => {
           attributes: [],
         },
         customFieldValidator: () => ({
-          test: yup.string().required(),
+          test: z.string().min(1),
         }),
         schemaData: {
           modifiedData: {
+            name: 'color',
             type: 'string',
             default: null,
             options: {
@@ -89,9 +91,15 @@ describe('customField forms', () => {
       };
       const customFieldValidator = forms.customField.schema(mockArgs);
       const modifiedData = mockArgs.schemaData.modifiedData;
-      const result = await customFieldValidator.validateAt('options.test', modifiedData);
-      // If valid, yup returns the value
-      expect(result).toBe('option');
+
+      await expect(validateValues(customFieldValidator, modifiedData)).resolves.toMatchObject({
+        options: { test: 'option' },
+      });
+
+      // Without options, the required ones are reported
+      await expect(
+        validateValues(customFieldValidator, { name: 'color', type: 'string' })
+      ).rejects.toMatchObject({ issues: [{ path: ['options', 'test'] }] });
     });
   });
   describe('base form', () => {

@@ -46,7 +46,7 @@ export declare namespace CreateWebhook {
 
   export interface Response {
     data: Modules.WebhookStore.Webhook;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -65,7 +65,7 @@ export declare namespace UpdateWebhook {
 
   export interface Response {
     data: Modules.WebhookStore.Webhook;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

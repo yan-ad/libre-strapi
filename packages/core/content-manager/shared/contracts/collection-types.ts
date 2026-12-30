@@ -306,7 +306,7 @@ export declare namespace BulkDelete {
     data: {
       count: number;
     };
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -332,7 +332,7 @@ export declare namespace BulkPublish {
     data: {
       count: number;
     };
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -358,7 +358,7 @@ export declare namespace BulkUnpublish {
     data: {
       count: number;
     };
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

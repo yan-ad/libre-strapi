@@ -46,7 +46,7 @@ describe('String validator', () => {
       test('it does not validate unique constraints', async () => {
         fakeFindOne.mockResolvedValueOnce({ attrStringUnique: 'test-data' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -71,7 +71,7 @@ describe('String validator', () => {
       test('it does not validates the unique constraint if the attribute is not set as unique', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string' },
@@ -94,7 +94,7 @@ describe('String validator', () => {
       test('it does not validates the unique constraint if the attribute value is `null`', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -117,7 +117,7 @@ describe('String validator', () => {
       test('it validates the unique constraint if there is no other record in the database', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -139,7 +139,7 @@ describe('String validator', () => {
         expect.assertions(1);
         fakeFindOne.mockResolvedValueOnce({ attrStringUnique: 'unique-test-data' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -157,7 +157,7 @@ describe('String validator', () => {
         try {
           await validator('unique-test-data');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
@@ -165,7 +165,7 @@ describe('String validator', () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
         const valueToCheck = 'test-data';
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -196,7 +196,7 @@ describe('String validator', () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
         const valueToCheck = 'test-data';
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -239,7 +239,7 @@ describe('String validator', () => {
       };
 
       const validate = (pathToComponent: string[], repeatableData: any[], value: string) =>
-        strapiUtils.validateYupSchema(
+        strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', unique: true },
@@ -377,7 +377,7 @@ describe('String validator', () => {
         const result = validate(pathToComponent, repeatableData, value);
 
         if (expected === 'rejects') {
-          await expect(result).rejects.toBeInstanceOf(errors.YupValidationError);
+          await expect(result).rejects.toBeInstanceOf(errors.ValidationError);
         } else {
           await expect(result).resolves.toBe(value);
         }
@@ -390,7 +390,7 @@ describe('String validator', () => {
       const options = { ...mockOptions, isDraft: true };
 
       test('ignores the minLength constraint', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', minLength: 3 },
@@ -413,7 +413,7 @@ describe('String validator', () => {
       const options = { ...mockOptions, isDraft: false };
 
       test('it fails the validation if the string is shorter than the define minLength', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', minLength: 3 },
@@ -431,12 +431,12 @@ describe('String validator', () => {
         try {
           await validator('a');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the minLength constraint if the string is longer than the define minLength', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', minLength: 3 },
@@ -464,7 +464,7 @@ describe('String validator', () => {
       const options = { ...mockOptions, isDraft };
 
       test('it does not validates the maxLength constraint if the attribute maxLength is not an integer', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', maxLength: 123 },
@@ -485,7 +485,7 @@ describe('String validator', () => {
       test('it fails the validation if the string is longer than the define maxLength', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', maxLength: 3 },
@@ -503,12 +503,12 @@ describe('String validator', () => {
         try {
           await validator('this string is too long');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the maxLength constraint if the string is shorter than the define maxLength', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.string(
             {
               attr: { type: 'string', maxLength: 3 },
@@ -534,7 +534,7 @@ describe('String validator', () => {
     test('it fails the validation of an empty string for a required field', async () => {
       expect.assertions(1);
 
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string', required: true, regex: /^\w+$/ },
@@ -552,12 +552,12 @@ describe('String validator', () => {
       try {
         await validator('');
       } catch (err) {
-        expect(err).toBeInstanceOf(errors.YupValidationError);
+        expect(err).toBeInstanceOf(errors.ValidationError);
       }
     });
 
     test('it validates a string for required field according to the regex constraint', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string', required: true, regex: /^\w+$/ },
@@ -576,7 +576,7 @@ describe('String validator', () => {
     });
 
     test('it validates an empty string for non-required field with a regex constraint', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string', required: false, regex: /^\w+$/ },
@@ -595,7 +595,7 @@ describe('String validator', () => {
     });
 
     test('it validates a string for non-required field according to the regex constraint', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string', required: false, regex: /^\w+$/ },
@@ -620,7 +620,7 @@ describe('String validator', () => {
     test('it fails when string exceeds 255 characters without maxLength', async () => {
       expect.assertions(1);
 
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string' }, // ❗ no maxLength defined
@@ -638,12 +638,12 @@ describe('String validator', () => {
       try {
         await validator('a'.repeat(300));
       } catch (err) {
-        expect(err).toBeInstanceOf(errors.YupValidationError);
+        expect(err).toBeInstanceOf(errors.ValidationError);
       }
     });
 
     test('it passes when string is within 255 characters without maxLength', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.string(
           {
             attr: { type: 'string' }, // ❗ no maxLength defined

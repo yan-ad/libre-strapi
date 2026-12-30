@@ -9,6 +9,7 @@ import {
   createContext,
   useForm,
   useQueryParams,
+  validateValues,
   type StrapiAppContextValue,
 } from '@strapi/admin/strapi-admin';
 import {
@@ -40,7 +41,7 @@ import { useLazyGetDocumentQuery } from '../../../../../services/documents';
 import { buildValidParams } from '../../../../../utils/api';
 import { openLinkInNewTab } from '../../../../../utils/newTab';
 import { isObject, setIn } from '../../../../../utils/objects';
-import { createYupSchema } from '../../../../../utils/validation';
+import { createValidationSchema } from '../../../../../utils/validation';
 import { DocumentActionButton } from '../../../components/DocumentActions';
 import { DocumentStatus } from '../../DocumentStatus';
 import { FormLayout, type FormLayoutProps } from '../../FormLayout';
@@ -730,7 +731,7 @@ const RelationModal = ({ children }: { children: React.ReactNode }) => {
               method={isCreating ? 'POST' : 'PUT'}
               initialValues={initialValues}
               validate={(values: Record<string, unknown>, options: Record<string, string>) => {
-                const yupSchema = createYupSchema(
+                const validationSchema = createValidationSchema(
                   currentDocument.schema?.attributes,
                   currentDocument.components,
                   {
@@ -739,7 +740,7 @@ const RelationModal = ({ children }: { children: React.ReactNode }) => {
                   }
                 );
 
-                return yupSchema.validate(values, { abortEarly: false });
+                return validateValues(validationSchema, values);
               }}
             >
               <RelationModalBody />

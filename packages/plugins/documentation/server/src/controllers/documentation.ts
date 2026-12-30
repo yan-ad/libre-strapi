@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import fs from 'fs-extra';
 import _ from 'lodash';
 import koaStatic from 'koa-static';
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 
 import type Koa from 'koa';
 import type {} from 'koa-body';
@@ -11,24 +11,33 @@ import type {} from 'koa-body';
 import { getService } from '../utils';
 import type { Config } from '../types';
 
+const PASSWORD_REQUIRED = 'password is required';
+
+const passwordSchema = z
+  .string({
+    error: (issue) =>
+      issue.code === 'invalid_type' && issue.input === undefined ? PASSWORD_REQUIRED : undefined,
+  })
+  .min(8)
+  .regex(/[a-z]/, {
+    error: schemas.withPath('must contain at least one lowercase character'),
+  })
+  .regex(/[A-Z]/, {
+    error: schemas.withPath('must contain at least one uppercase character'),
+  })
+  .regex(/\d/, { error: schemas.withPath('must contain at least one number') });
+
+const settingsSchema = schemas.dynamic<{ restrictedAccess?: boolean; password?: string }>((body) =>
+  z.looseObject({
+    restrictedAccess: z.boolean().optional(),
+    password: body?.restrictedAccess
+      ? passwordSchema.min(1, { error: PASSWORD_REQUIRED })
+      : passwordSchema.optional(),
+  })
+);
+
 const validation = {
-  validateSettings: validateYupSchema(
-    yup.object().shape({
-      restrictedAccess: yup.boolean(),
-      password: yup
-        .string()
-        .min(8)
-        // eslint-disable-next-line no-template-curly-in-string -- Yup interpolates ${path} at validation time.
-        .matches(/[a-z]/, '${path} must contain at least one lowercase character')
-        // eslint-disable-next-line no-template-curly-in-string -- Yup interpolates ${path} at validation time.
-        .matches(/[A-Z]/, '${path} must contain at least one uppercase character')
-        // eslint-disable-next-line no-template-curly-in-string -- Yup interpolates ${path} at validation time.
-        .matches(/\d/, '${path} must contain at least one number')
-        .when('restrictedAccess', (value, initSchema) => {
-          return value ? initSchema.required('password is required') : initSchema;
-        }),
-    })
-  ),
+  validateSettings: validateSchema(settingsSchema),
 };
 
 export default {

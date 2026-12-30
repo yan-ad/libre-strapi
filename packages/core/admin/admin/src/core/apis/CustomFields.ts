@@ -5,7 +5,7 @@ import { Internal, Utils } from '@strapi/types';
 import invariant from 'invariant';
 
 import type { MessageDescriptor, PrimitiveType } from 'react-intl';
-import type { AnySchema } from 'yup';
+import type * as z from 'zod/v4';
 
 type CustomFieldUID = Utils.String.Suffix<
   | Internal.Namespace.WithSeparator<Internal.Namespace.Plugin>
@@ -63,7 +63,7 @@ interface CustomFieldOptionSection {
 interface CustomFieldOptions {
   base?: (CustomFieldOptionSection | CustomFieldOption)[];
   advanced?: (CustomFieldOptionSection | CustomFieldOption)[];
-  validator?: () => Record<string, AnySchema>;
+  validator?: () => Record<string, z.ZodType>;
 }
 
 interface CustomField {

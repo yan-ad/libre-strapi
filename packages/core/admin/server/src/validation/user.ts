@@ -1,59 +1,61 @@
-import { yup, validateYupSchema } from '@strapi/utils';
-import validators from './common-validators';
+import { schemas as commonSchemas, validateSchema, z } from '@strapi/utils';
+import validators, { required } from './common-validators';
 
-const userCreationSchema = yup
-  .object()
-  .shape({
-    email: validators.email.required(),
-    firstname: validators.firstname.required(),
-    lastname: validators.lastname,
-    roles: validators.roles.min(1),
-    preferedLanguage: yup.string().nullable(),
+const userCreationSchema = z.strictObject({
+  email: required(validators.email),
+  firstname: required(validators.firstname),
+  lastname: validators.lastname.optional(),
+  roles: validators.roles.optional(),
+  preferedLanguage: z.string().nullish(),
+});
+
+const profileUpdateSchema = z
+  .strictObject({
+    email: validators.email.optional(),
+    firstname: validators.firstname.optional(),
+    lastname: validators.lastname.nullish(),
+    username: validators.username.nullish(),
+    password: validators.password.optional(),
+    currentPassword: z.string().optional(),
+    preferedLanguage: z.string().nullish(),
   })
-  .noUnknown();
+  .superRefine(
+    // A new password needs the current one. This also runs when another key is invalid.
+    (value: { password?: unknown; currentPassword?: unknown } | null | undefined, ctx) => {
+      if (value?.password === undefined) {
+        return;
+      }
 
-const profileUpdateSchema = yup
-  .object()
-  .shape({
-    email: validators.email.notNull(),
-    firstname: validators.firstname.notNull(),
-    lastname: validators.lastname.nullable(),
-    username: validators.username.nullable(),
-    password: validators.password.notNull(),
-    currentPassword: yup
-      .string()
-      .when('password', (password: string, schema: any) =>
-        password !== undefined ? schema.required() : schema
-      )
-      .notNull(),
-    preferedLanguage: yup.string().nullable(),
-  })
-  .noUnknown();
+      if (value.currentPassword === undefined || value.currentPassword === '') {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'currentPassword is a required field',
+          path: ['currentPassword'],
+          input: value.currentPassword,
+        });
+      }
+    },
+    { when: () => true }
+  );
 
-const userUpdateSchema = yup
-  .object()
-  .shape({
-    email: validators.email.notNull(),
-    firstname: validators.firstname.notNull(),
-    lastname: validators.lastname.nullable(),
-    username: validators.username.nullable(),
-    password: validators.password.notNull(),
-    isActive: yup.bool().notNull(),
-    roles: validators.roles.min(1).notNull(),
-  })
-  .noUnknown();
+const userUpdateSchema = z.strictObject({
+  email: validators.email.optional(),
+  firstname: validators.firstname.optional(),
+  lastname: validators.lastname.nullish(),
+  username: validators.username.nullish(),
+  password: validators.password.optional(),
+  isActive: z.boolean().optional(),
+  roles: validators.roles.optional(),
+});
 
-const usersDeleteSchema = yup
-  .object()
-  .shape({
-    ids: yup.array().of(yup.strapiID()).min(1).required(),
-  })
-  .noUnknown();
+const usersDeleteSchema = z.strictObject({
+  ids: z.array(commonSchemas.strapiID().optional()).min(1),
+});
 
-export const validateUserCreationInput = validateYupSchema(userCreationSchema);
-export const validateProfileUpdateInput = validateYupSchema(profileUpdateSchema);
-export const validateUserUpdateInput = validateYupSchema(userUpdateSchema);
-export const validateUsersDeleteInput = validateYupSchema(usersDeleteSchema);
+export const validateUserCreationInput = validateSchema(userCreationSchema.optional());
+export const validateProfileUpdateInput = validateSchema(profileUpdateSchema.optional());
+export const validateUserUpdateInput = validateSchema(userUpdateSchema.optional());
+export const validateUsersDeleteInput = validateSchema(usersDeleteSchema.optional());
 export const schemas = {
   userCreationSchema,
   usersDeleteSchema,

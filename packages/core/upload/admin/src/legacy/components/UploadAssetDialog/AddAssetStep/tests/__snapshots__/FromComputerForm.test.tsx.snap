@@ -9,9 +9,9 @@ exports[`FromComputerForm snapshots the component 1`] = `
 }
 
 .c1 {
-  background: #f6f6f9;
-  border-color: #c0c0cf;
-  border-radius: 4px;
+  background: #f5f5f5;
+  border-color: #c5c5ca;
+  border-radius: 12px;
   border-style: solid;
   border-width: 1px;
   padding-block-end: 64px;
@@ -35,18 +35,10 @@ exports[`FromComputerForm snapshots the component 1`] = `
 }
 
 .c11 {
-  background: #f6f6f9;
   padding-block-start: 16px;
-  padding-inline-end: 20px;
+  padding-inline-end: 24px;
   padding-block-end: 16px;
-  padding-inline-start: 20px;
-}
-
-.c14 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
+  padding-inline-start: 24px;
 }
 
 .c3 {
@@ -69,7 +61,7 @@ exports[`FromComputerForm snapshots the component 1`] = `
   display: flex;
 }
 
-.c15 {
+.c14 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -81,17 +73,17 @@ exports[`FromComputerForm snapshots the component 1`] = `
   font-weight: 500;
   font-size: 1.8rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
-.c17 {
+.c15 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c18 {
+.c16 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -102,31 +94,8 @@ exports[`FromComputerForm snapshots the component 1`] = `
   width: 1px;
 }
 
-.c16 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-}
-
-.c16:hover {
-  background-color: #f6f6f9;
-}
-
-.c16:active {
-  background-color: #eaeaef;
-}
-
-.c16[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
 .c13 {
-  border-top: solid 1px #eaeaef;
+  border-top: solid 1px #ebebec;
   flex: 1;
 }
 
@@ -139,7 +108,7 @@ exports[`FromComputerForm snapshots the component 1`] = `
 }
 
 .c6 svg path {
-  fill: #4945ff;
+  fill: #0070db;
 }
 
 .c2 {
@@ -160,18 +129,6 @@ exports[`FromComputerForm snapshots the component 1`] = `
 @media (min-width: 768px) {
   .c8 {
     line-height: 1.25;
-  }
-}
-
-@media (min-width: 768px) {
-  .c16 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c16 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 }
 
@@ -234,11 +191,12 @@ exports[`FromComputerForm snapshots the component 1`] = `
     >
       <button
         aria-disabled="false"
-        class="c14 c15 c16"
+        class="c14 button button--tertiary button--sm"
+        data-slot="button"
         type="button"
       >
         <span
-          class="c17"
+          class="c15"
         >
           cancel
         </span>
@@ -246,7 +204,7 @@ exports[`FromComputerForm snapshots the component 1`] = `
     </footer>
   </form>
   <span
-    class="c18"
+    class="c16"
   >
     <p
       aria-live="polite"

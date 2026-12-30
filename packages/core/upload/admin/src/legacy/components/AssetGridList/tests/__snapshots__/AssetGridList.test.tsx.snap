@@ -7,11 +7,11 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 
 .c4 {
   background: #ffffff;
-  border-color: #eaeaef;
-  border-radius: 4px;
+  border-color: #ebebec;
+  border-radius: 12px;
   border-style: solid;
   border-width: 1px;
-  box-shadow: 0px 1px 4px rgba(33, 33, 52, 0.1);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   height: 100%;
 }
 
@@ -36,15 +36,15 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 }
 
 .c22 {
-  background: #eaeaef;
+  background: #ebebec;
   min-width: 20px;
   padding-inline-start: 8px;
   padding-inline-end: 8px;
 }
 
 .c29 {
-  background: #32324d;
-  border-radius: 4px;
+  background: #18181b;
+  border-radius: 12px;
   bottom: 4px;
   color: #ffffff;
   padding-block-start: 4px;
@@ -108,14 +108,14 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 .c16 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
 .c17 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
 .c26 {
@@ -123,7 +123,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
   text-transform: uppercase;
   font-size: 1.1rem;
   line-height: 1rem;
-  color: #666687;
+  color: #65656e;
   line-height: 1rem;
 }
 
@@ -136,7 +136,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 .c34 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #8e8ea9;
+  color: #83838c;
 }
 
 .c28 {
@@ -151,7 +151,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 }
 
 .c24 {
-  border-radius: 4px;
+  border-radius: 12px;
   padding-block: 0.7rem;
 }
 
@@ -168,9 +168,9 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
   justify-content: center;
   height: 16.4rem;
   width: 100%;
-  background: repeating-conic-gradient(#f6f6f9 0% 25%, transparent 0% 50%) 50%/20px 20px;
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px;
+  background: repeating-conic-gradient(#f5f5f5 0% 25%, transparent 0% 50%) 50%/20px 20px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 
 .c21 {
@@ -187,7 +187,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 }
 
 .c8 {
-  border-bottom: 1px solid #eaeaef;
+  border-bottom: 1px solid #ebebec;
 }
 
 .c0 {
@@ -210,8 +210,8 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
 }
 
 .c32 {
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(     180deg,     #ffffff 0%,     #f6f6f9 121.48%   );
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(     180deg,     #ffffff 0%,     #f5f5f5 121.48%   );
 }
 
 .c27 canvas,
@@ -263,7 +263,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
         class="c1 c2 c3"
       >
         <article
-          aria-labelledby=":r0:-title"
+          aria-labelledby="_r_0_-title"
           class="c4 c5"
           role="button"
           tabindex="-1"
@@ -299,7 +299,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
                   >
                     <span
                       class="c16"
-                      id=":r0:-title"
+                      id="_r_0_-title"
                     >
                       strapi-cover_1fabc982ce.png
                     </span>
@@ -341,7 +341,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
         class="c1 c2 c3"
       >
         <article
-          aria-labelledby=":r1:-title"
+          aria-labelledby="_r_1_-title"
           class="c4 c5"
           role="button"
           tabindex="-1"
@@ -401,7 +401,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
                   >
                     <span
                       class="c16"
-                      id=":r1:-title"
+                      id="_r_1_-title"
                     >
                       mov_bbb.mp4
                     </span>
@@ -442,7 +442,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
         class="c1 c2 c3"
       >
         <article
-          aria-labelledby=":r2:-title"
+          aria-labelledby="_r_2_-title"
           class="c4 c5"
           role="button"
           tabindex="-1"
@@ -458,7 +458,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
               >
                 <svg
                   aria-label="CARTE MARIAGE AVS - Printemps.pdf"
-                  fill="#8e8ea9"
+                  fill="#83838c"
                   height="24"
                   viewBox="0 0 32 32"
                   width="24"
@@ -491,7 +491,7 @@ exports[`MediaLibrary / AssetList snapshots the asset list 1`] = `
                   >
                     <span
                       class="c16"
-                      id=":r2:-title"
+                      id="_r_2_-title"
                     >
                       CARTE MARIAGE AVS - Printemps.pdf
                     </span>

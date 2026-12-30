@@ -29,7 +29,7 @@ type GetRelationsResponse =
   | {
       results?: never;
       pagination?: never;
-      error: errors.ApplicationError | errors.YupValidationError;
+      error: errors.ApplicationError | errors.ValidationError;
     };
 
 /**

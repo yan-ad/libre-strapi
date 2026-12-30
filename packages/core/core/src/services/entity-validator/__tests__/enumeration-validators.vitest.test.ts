@@ -27,7 +27,7 @@ describe('Enumeration validator', () => {
     test('it fails the validation if the value is not part of the allowed values', async () => {
       expect.assertions(1);
 
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.enumeration({
           attr: { type: 'enumeration', enum: ['strapi', 'headless'] },
           model: fakeModel,
@@ -39,12 +39,12 @@ describe('Enumeration validator', () => {
       try {
         await validator('invalid-vlue');
       } catch (err) {
-        expect(err).toBeInstanceOf(errors.YupValidationError);
+        expect(err).toBeInstanceOf(errors.ValidationError);
       }
     });
 
     test('it validates the value if it is part of the allowed values', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.enumeration({
           attr: { type: 'enumeration', enum: ['strapi', 'headless'] },
           model: fakeModel,

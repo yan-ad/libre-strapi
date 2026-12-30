@@ -18,6 +18,7 @@ import {
   useNotification,
   useFetchClient,
   Layouts,
+  toFormikValidate,
 } from '@strapi/strapi/admin';
 import { Formik, Form } from 'formik';
 import { useIntl } from 'react-intl';
@@ -26,7 +27,7 @@ import { useMatch } from 'react-router-dom';
 
 import UsersPermissions from '../../../components/UsersPermissions';
 import { PERMISSIONS } from '../../../constants';
-import getTrad from '../../../utils/getTrad';
+import { getTrad } from '../../../utils';
 import { createRoleSchema } from '../constants';
 import { usePlugins } from '../hooks/usePlugins';
 
@@ -97,7 +98,7 @@ export const EditPage = () => {
         enableReinitialize
         initialValues={{ name: role.name, description: role.description }}
         onSubmit={handleEditRoleSubmit}
-        validationSchema={createRoleSchema}
+        validate={toFormikValidate(createRoleSchema)}
       >
         {({ handleSubmit, values, handleChange, errors }) => (
           <Form noValidate onSubmit={handleSubmit}>

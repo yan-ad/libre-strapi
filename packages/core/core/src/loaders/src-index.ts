@@ -1,21 +1,16 @@
 import { resolve } from 'path';
 import { statSync, existsSync } from 'fs';
-import { yup, importDefault } from '@strapi/utils';
+import { errors, importDefault, schemas, validateSchemaSync, z } from '@strapi/utils';
 
 import type { Core } from '@strapi/types';
 
-const srcSchema = yup
-  .object()
-  .shape({
-    bootstrap: yup.mixed().isFunction(),
-    register: yup.mixed().isFunction(),
-    destroy: yup.mixed().isFunction(),
-  })
-  .noUnknown();
+const srcSchema = z.strictObject({
+  bootstrap: schemas.anyFunction().optional(),
+  register: schemas.anyFunction().optional(),
+  destroy: schemas.anyFunction().optional(),
+});
 
-const validateSrcIndex = (srcIndex: unknown) => {
-  return srcSchema.validateSync(srcIndex, { strict: true, abortEarly: false });
-};
+const validateSrcIndex = validateSchemaSync(srcSchema);
 
 export default (strapi: Core.Strapi) => {
   if (!existsSync(strapi.dirs.dist.src)) {
@@ -32,7 +27,7 @@ export default (strapi: Core.Strapi) => {
   try {
     validateSrcIndex(srcIndex);
   } catch (e) {
-    if (e instanceof yup.ValidationError) {
+    if (e instanceof errors.ValidationError) {
       strapi.stopWithError({ message: `Invalid file \`./src/index.js\`: ${e.message}` });
     }
 

@@ -1,4 +1,4 @@
-import { objects } from '@strapi/utils';
+import { objects, validateSchema } from '@strapi/utils';
 import { has, get, mapValues, omit } from 'lodash';
 
 import { getService } from '../utils';
@@ -103,15 +103,11 @@ export default {
 
     let input;
     try {
-      input = await createModelConfigurationSchema(contentType).validate(body, {
-        abortEarly: false,
-        stripUnknown: true,
-        strict: true,
-      });
+      input = await validateSchema(createModelConfigurationSchema(contentType))(body);
     } catch (error: any) {
       return ctx.badRequest(null, {
         name: 'validationError',
-        errors: error.errors,
+        errors: error.details?.errors?.map(({ message }: Error) => message),
       });
     }
 

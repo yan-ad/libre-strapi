@@ -1,3 +1,5 @@
+import { validateSchema } from '@strapi/utils';
+
 import { getService } from '../utils';
 import { createModelConfigurationSchema } from './validation';
 
@@ -45,15 +47,11 @@ export default {
 
     let input;
     try {
-      input = await createModelConfigurationSchema(component).validate(body, {
-        abortEarly: false,
-        stripUnknown: true,
-        strict: true,
-      });
+      input = await validateSchema(createModelConfigurationSchema(component))(body);
     } catch (error: any) {
       return ctx.badRequest(null, {
         name: 'validationError',
-        errors: error.errors,
+        errors: error.details?.errors?.map(({ message }: Error) => message),
       });
     }
 

@@ -53,7 +53,8 @@ describe('LeftMenu', () => {
 
     const burger = screen.getByRole('button', { name: 'Menu', hidden: true });
 
-    expect(getComputedStyle(burger).backgroundColor).toBe('transparent');
+    // The stylesheet of the design system, which Jest does not load, makes this variant transparent
+    expect(burger).toHaveClass('button--ghost');
   });
 
   it('marks the lines under the logo and above the profile menu for the tint', async () => {

@@ -1,8 +1,9 @@
 import { translatedErrors as errorsTrads } from '@strapi/admin/strapi-admin';
 import snakeCase from 'lodash/snakeCase';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { getTrad } from '../../../utils/getTrad';
+import { castBoolean, castString, isNotIn, requiredString } from '../attributes/validation/common';
 import { createUid } from '../utils/createUid';
 
 type CreateContentTypeSchemaParams = {
@@ -20,177 +21,62 @@ export const createContentTypeSchema = ({
   pluralNames = [],
   collectionNames = [],
 }: CreateContentTypeSchemaParams) => {
-  const shape = {
-    displayName: yup
-      .string()
-      .test({
-        name: 'nameAlreadyUsed',
-        message: errorsTrads.unique.id,
-        test(value) {
-          if (!value) {
-            return false;
-          }
+  const reservedNameRule = isNotIn(reservedModels, getTrad('error.contentTypeName.reserved-name'));
 
-          const name = createUid(value);
+  return z
+    .looseObject({
+      displayName: requiredString(
+        z.refine<string>(
+          (value) =>
+            value === '' ||
+            !usedContentTypeNames.some((name) => snakeCase(name) === snakeCase(createUid(value))),
+          { error: errorsTrads.unique.id }
+        ),
+        reservedNameRule
+      ),
+      pluralName: requiredString(
+        isNotIn(pluralNames, errorsTrads.unique.id),
+        isNotIn(singularNames, getTrad('error.contentType.pluralName-equals-singularName')),
+        reservedNameRule,
+        isNotIn(collectionNames, getTrad('error.contentType.pluralName-equals-collectionName'))
+      ),
+      singularName: requiredString(
+        isNotIn(singularNames, errorsTrads.unique.id),
+        isNotIn(pluralNames, getTrad('error.contentType.singularName-equals-pluralName')),
+        reservedNameRule
+      ),
+      draftAndPublish: castBoolean(z.boolean().optional()),
+      kind: castString(z.enum(['singleType', 'collectionType']).optional()),
+    })
+    .superRefine(
+      ({ singularName, pluralName }, ctx) => {
+        if (!singularName || !pluralName || snakeCase(singularName) !== snakeCase(pluralName)) {
+          return;
+        }
 
-          const snakeCaseKey = snakeCase(name);
+        const isIn = (names: string[]) =>
+          names.some((name) => snakeCase(name) === snakeCase(pluralName));
 
-          return !usedContentTypeNames.some((value) => {
-            return snakeCase(value) === snakeCaseKey;
+        // The modal shows the last error of a field, and these ones say more
+        if (isIn(reservedModels)) {
+          return;
+        }
+
+        if (!isIn(collectionNames)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['pluralName'],
+            message: getTrad('error.contentType.pluralName-used'),
           });
-        },
-      })
-      .test({
-        name: 'nameNotAllowed',
-        message: getTrad('error.contentTypeName.reserved-name'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-          const snakeCaseKey = snakeCase(value);
+        }
 
-          return !reservedModels.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .required(errorsTrads.required.id),
-    pluralName: yup
-      .string()
-      .test({
-        name: 'pluralNameAlreadyUsed',
-        message: errorsTrads.unique.id,
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !pluralNames.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .test({
-        name: 'pluralNameAlreadyUsedAsSingular',
-        message: getTrad('error.contentType.pluralName-equals-singularName'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !singularNames.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .test({
-        name: 'pluralAndSingularAreUnique',
-        message: getTrad('error.contentType.pluralName-used'),
-        test(value, context) {
-          if (!value) {
-            return false;
-          }
-
-          return snakeCase(context.parent.singularName) !== snakeCase(value);
-        },
-      })
-      .test({
-        name: 'pluralNameNotAllowed',
-        message: getTrad('error.contentTypeName.reserved-name'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !reservedModels.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .test({
-        name: 'pluralNameNotAlreadyUsedInCollectionName',
-        message: getTrad('error.contentType.pluralName-equals-collectionName'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !collectionNames.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .required(errorsTrads.required.id),
-    singularName: yup
-      .string()
-      .test({
-        name: 'singularNameAlreadyUsed',
-        message: errorsTrads.unique.id,
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !singularNames.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .test({
-        name: 'singularNameAlreadyUsedAsPlural',
-        message: getTrad('error.contentType.singularName-equals-pluralName'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !pluralNames.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .test({
-        name: 'pluralAndSingularAreUnique',
-        message: getTrad('error.contentType.singularName-used'),
-        test(value, context) {
-          if (!value) {
-            return false;
-          }
-
-          return snakeCase(context.parent.pluralName) !== snakeCase(value);
-        },
-      })
-      .test({
-        name: 'singularNameNotAllowed',
-        message: getTrad('error.contentTypeName.reserved-name'),
-        test(value) {
-          if (!value) {
-            return false;
-          }
-
-          const snakeCaseKey = snakeCase(value);
-
-          return !reservedModels.some((key) => {
-            return snakeCase(key) === snakeCaseKey;
-          });
-        },
-      })
-      .required(errorsTrads.required.id),
-    draftAndPublish: yup.boolean(),
-    kind: yup.string().oneOf(['singleType', 'collectionType']),
-  };
-
-  return yup.object(shape);
+        ctx.addIssue({
+          code: 'custom',
+          path: ['singularName'],
+          message: getTrad('error.contentType.singularName-used'),
+        });
+      },
+      // Runs even when another field is invalid, so that all errors show at once
+      { when: () => true }
+    );
 };

@@ -4,7 +4,7 @@ import { Box, Button, Flex, useNotifyAT, Grid, Typography, FlexProps } from '@st
 import { Check } from '@strapi/icons';
 import upperFirst from 'lodash/upperFirst';
 import { useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Form, FormHelpers } from '../components/Form';
 import { InputRenderer } from '../components/FormInputs/Renderer';
@@ -22,28 +22,36 @@ import { useIsSSOLockedQuery, useUpdateMeMutation } from '../services/auth';
 import { isBaseQueryError } from '../utils/baseQuery';
 import { translatedErrors } from '../utils/translatedErrors';
 import { getDisplayName } from '../utils/users';
+import { intlError } from '../utils/validation';
 
-import { COMMON_USER_SCHEMA } from './Settings/pages/Users/utils/validation';
+import {
+  always,
+  checkUserPasswords,
+  COMMON_USER_SCHEMA,
+} from './Settings/pages/Users/utils/validation';
 
 import type { UpdateMe } from '../../../shared/contracts/users';
 
-const PROFILE_VALIDTION_SCHEMA = yup.object().shape({
-  ...COMMON_USER_SCHEMA,
-  currentPassword: yup
-    .string()
-    // @ts-expect-error – no idea why this is failing.
-    .when(['password', 'confirmPassword'], (password, confirmPassword, passSchema) => {
-      return password || confirmPassword
-        ? passSchema
-            .required({
-              id: translatedErrors.required.id,
-              defaultMessage: 'This field is required',
-            })
-            .nullable()
-        : passSchema;
-    }),
-  preferedLanguage: yup.string().nullable(),
-});
+const PROFILE_VALIDTION_SCHEMA = z
+  .looseObject({
+    ...COMMON_USER_SCHEMA,
+    currentPassword: z.string().optional(),
+    preferedLanguage: z.string().nullish(),
+  })
+  .superRefine(checkUserPasswords, always)
+  .superRefine((values: Record<string, unknown> | undefined, ctx) => {
+    if ((values?.password || values?.confirmPassword) && !values.currentPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['currentPassword'],
+        input: values.currentPassword,
+        message: intlError({
+          id: translatedErrors.required.id,
+          defaultMessage: 'This field is required',
+        }),
+      });
+    }
+  }, always);
 
 /* -------------------------------------------------------------------------------------------------
  * ProfilePage

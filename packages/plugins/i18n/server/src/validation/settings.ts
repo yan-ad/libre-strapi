@@ -1,9 +1,9 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 
-const settingsSchema = yup.object({
-  aiLocalizations: yup.boolean().default(false),
+const settingsSchema = z.looseObject({
+  aiLocalizations: z.boolean().optional(),
 });
 
-export default validateYupSchema(settingsSchema);
+export default validateSchema(settingsSchema);
 
-export type Settings = yup.InferType<typeof settingsSchema>;
+export type Settings = z.infer<typeof settingsSchema>;

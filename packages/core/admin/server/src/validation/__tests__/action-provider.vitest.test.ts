@@ -287,9 +287,9 @@ describe('validateRegisterProviderAction', () => {
     );
   });
 
-  // Unlike the yup schema, boxed strings are rejected: accepting them would make the schema
+  // Boxed strings are rejected: accepting them would make the schema
   // input, and the registration type derived from it, accept any value.
-  test('rejects a boxed string, unlike the yup schema', () => {
+  test('rejects a boxed string', () => {
     expect(() =>
       // eslint-disable-next-line no-new-wrappers
       validateRegisterProviderAction([{ ...internal, uid: new String('read') }])
@@ -371,7 +371,7 @@ describe('validateRegisterProviderAction', () => {
     });
 
     // A JavaScript plugin can build an action on a prototype. Only own keys are validated, as with
-    // the yup schema, and the action domain drops the inherited ones.
+    // the schema, and the action domain drops the inherited ones.
     const withInheritedKey = () =>
       Object.assign(Object.create({ metadata: true }), {
         section: 'internal',

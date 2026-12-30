@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 import { usePersistentState, useScopedPersistentState } from '../usePersistentState';
 
@@ -11,12 +11,12 @@ jest.mock('../../services/admin', () => ({
 }));
 
 describe('usePersistentState', () => {
-  it('should return the value passed to set in the local storage', async () => {
+  it('should return the value passed to set in the local storage', () => {
     const { result } = renderHook(() => usePersistentState('key', 0));
     const [value, setValue] = result.current;
     expect(value).toBe(0);
 
-    await waitFor(() => {
+    act(() => {
       setValue(1);
     });
     const [updatedValue] = result.current;
@@ -25,12 +25,12 @@ describe('usePersistentState', () => {
 });
 
 describe('useScopedPersistentState', () => {
-  it('should return the value passed to set in the local storage with a scoped key', async () => {
+  it('should return the value passed to set in the local storage with a scoped key', () => {
     const { result } = renderHook(() => useScopedPersistentState('key', 0));
     const [value, setValue] = result.current;
     expect(value).toBe(0);
 
-    await waitFor(() => {
+    act(() => {
       setValue(1);
     });
     const [updatedValue] = result.current;

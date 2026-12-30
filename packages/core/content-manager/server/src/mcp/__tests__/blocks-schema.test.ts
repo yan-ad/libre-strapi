@@ -5,7 +5,7 @@ import { buildBlocksInputSchema } from '../schemas/blocks-schema';
 const schema = buildBlocksInputSchema();
 
 // ---------------------------------------------------------------------------
-// Fixtures (mirrored from blocks-validators.test.ts for Yup/Zod parity)
+// Fixtures (mirrored from blocks-validators.test.ts for parity)
 // ---------------------------------------------------------------------------
 
 const validParagraph = [

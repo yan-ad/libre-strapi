@@ -46,7 +46,7 @@ describe('Datetime validator', () => {
       test('it does not validate unique constraints', async () => {
         fakeFindOne.mockResolvedValueOnce({ attrDateTimeUnique: '2021-11-29T00:00:00.000Z' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },
@@ -68,7 +68,7 @@ describe('Datetime validator', () => {
       test('it does not validates the unique constraint if the attribute is not set as unique', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime' },
@@ -88,7 +88,7 @@ describe('Datetime validator', () => {
       test('it does not validates the unique constraint if the attribute value is `null`', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },
@@ -107,7 +107,7 @@ describe('Datetime validator', () => {
       test('it validates the unique constraint if there is no other record in the database', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },
@@ -126,7 +126,7 @@ describe('Datetime validator', () => {
         expect.assertions(1);
         fakeFindOne.mockResolvedValueOnce({ attrDateTimeUnique: '2021-11-29T00:00:00.000Z' });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },
@@ -141,14 +141,14 @@ describe('Datetime validator', () => {
         try {
           await validator('2021-11-29T00:00:00.000Z');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it checks the database for records with the same value for the checked attribute', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },
@@ -175,7 +175,7 @@ describe('Datetime validator', () => {
       test('it checks the database for records with the same value but not the same id for the checked attribute if an entity is passed', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.datetime(
             {
               attr: { type: 'datetime', unique: true },

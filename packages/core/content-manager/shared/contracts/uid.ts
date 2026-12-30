@@ -20,7 +20,7 @@ export declare namespace GenerateUID {
   }
   export interface Response {
     data: string;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -47,6 +47,6 @@ export declare namespace CheckUIDAvailability {
     | {
         isAvailable?: never;
         suggesiton?: never;
-        error?: errors.ApplicationError | errors.YupValidationError;
+        error?: errors.ApplicationError | errors.ValidationError;
       };
 }

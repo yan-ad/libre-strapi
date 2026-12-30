@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { yup, strings } from '@strapi/utils';
+import { schemas, strings, validateSchemaSync, z } from '@strapi/utils';
 import type { Schema } from '@strapi/types';
 
 const LIFECYCLES = [
@@ -37,69 +37,73 @@ const LIFECYCLES = [
  */
 const GRAPHQL_ENUM_REGEX = /^[_A-Za-z][_0-9A-Za-z]*$/;
 
-const lifecyclesShape = _.mapValues(_.keyBy(LIFECYCLES), () => yup.mixed().nullable().isFunction());
+const { anyFunction, anyObject, requiredString, withPath } = schemas;
 
-const contentTypeSchemaValidator = yup.object().shape({
-  schema: yup.object().shape({
-    info: yup
-      .object()
-      .shape({
-        displayName: yup.string().required(),
-        singularName: yup.string().isKebabCase().required(),
-        pluralName: yup.string().isKebabCase().required(),
-      })
-      .required(),
-    attributes: yup.object().test({
-      name: 'valuesCollide',
-      message: 'Some values collide when normalized',
-      test(attributes: Schema.ContentType['attributes']) {
-        for (const attrName of Object.keys(attributes)) {
-          const attr = attributes[attrName];
+const lifecyclesShape = _.mapValues(_.keyBy(LIFECYCLES), () => anyFunction().nullish());
 
-          if (attr.type === 'enumeration') {
-            const regressedValues = attr.enum.map(strings.toRegressedEnumValue);
+const kebabCaseString = () =>
+  requiredString().refine((value) => value === '' || strings.isKebabCase(value), {
+    error: withPath('is not in kebab case (an-example-of-kebab-case)'),
+  });
 
-            // should match the GraphQL regex
-            if (!regressedValues.every((value: string) => GRAPHQL_ENUM_REGEX.test(value))) {
-              const message = `Invalid enumeration value. Values should have at least one alphabetical character preceding the first occurence of a number. Update your enumeration '${attrName}'.`;
+const getEnumError = (attributes: Schema.ContentType['attributes']): string | undefined => {
+  for (const attrName of Object.keys(attributes)) {
+    const attr = attributes[attrName];
 
-              return this.createError({ message });
-            }
+    if (attr.type === 'enumeration') {
+      const regressedValues = attr.enum.map(strings.toRegressedEnumValue);
 
-            // should not contain empty values
-            if (regressedValues.some((value: string) => value === '')) {
-              return this.createError({
-                message: `At least one value of the enumeration '${attrName}' appears to be empty. Only alphanumerical characters are taken into account.`,
-              });
-            }
+      // should match the GraphQL regex
+      if (!regressedValues.every((value: string) => GRAPHQL_ENUM_REGEX.test(value))) {
+        return `Invalid enumeration value. Values should have at least one alphabetical character preceding the first occurence of a number. Update your enumeration '${attrName}'.`;
+      }
 
-            // should not collide
-            const duplicates = _.uniq(
-              regressedValues.filter(
-                (value: string, index: number, values: string[]) => values.indexOf(value) !== index
-              )
-            );
+      // should not contain empty values
+      if (regressedValues.some((value: string) => value === '')) {
+        return `At least one value of the enumeration '${attrName}' appears to be empty. Only alphanumerical characters are taken into account.`;
+      }
 
-            if (duplicates.length) {
-              const message = `Some enumeration values of the field '${attrName}' collide when normalized: ${duplicates.join(
-                ', '
-              )}. Please modify your enumeration.`;
+      // should not collide
+      const duplicates = _.uniq(
+        regressedValues.filter(
+          (value: string, index: number, values: string[]) => values.indexOf(value) !== index
+        )
+      );
 
-              return this.createError({ message });
-            }
-          }
-        }
+      if (duplicates.length) {
+        return `Some enumeration values of the field '${attrName}' collide when normalized: ${duplicates.join(
+          ', '
+        )}. Please modify your enumeration.`;
+      }
+    }
+  }
 
-        return true;
-      },
+  return undefined;
+};
+
+const contentTypeSchemaValidator = z.looseObject({
+  schema: z.looseObject({
+    info: z.looseObject({
+      displayName: requiredString(),
+      singularName: kebabCaseString(),
+      pluralName: kebabCaseString(),
+    }),
+    attributes: anyObject().superRefine((attributes, ctx) => {
+      const message = getEnumError(attributes);
+
+      if (message) {
+        ctx.addIssue({ code: 'custom', message, input: attributes });
+      }
     }),
   }),
-  actions: yup.object().onlyContainsFunctions(),
-  lifecycles: yup.object().shape(lifecyclesShape).noUnknown(),
+  actions: anyObject()
+    .refine((value) => Object.values(value).every(_.isFunction), {
+      error: withPath('contains values that are not functions'),
+    })
+    .optional(),
+  lifecycles: z.strictObject(lifecyclesShape).optional(),
 });
 
-const validateContentTypeDefinition = (data: unknown) => {
-  return contentTypeSchemaValidator.validateSync(data, { strict: true, abortEarly: false });
-};
+const validateContentTypeDefinition = validateSchemaSync(contentTypeSchemaValidator);
 
 export { validateContentTypeDefinition };

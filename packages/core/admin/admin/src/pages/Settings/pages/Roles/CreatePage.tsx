@@ -17,7 +17,7 @@ import { Formik, Form, FormikHelpers } from 'formik';
 import { useIntl } from 'react-intl';
 import { useNavigate, useParams } from 'react-router-dom';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { SUPER_ADMIN_CODE } from '../../../../../../shared/utils/super-admin';
 import { Layouts } from '../../../../components/Layouts/Layout';
@@ -37,6 +37,7 @@ import {
 } from '../../../../services/users';
 import { isBaseQueryError } from '../../../../utils/baseQuery';
 import { translatedErrors } from '../../../../utils/translatedErrors';
+import { requiredString, toFormikValidate } from '../../../../utils/validation';
 
 import { Permissions, PermissionsAPI } from './components/Permissions';
 import { isPermissionWithinCeiling, toEnforcedPermissions } from './utils/createPermissionChecker';
@@ -46,9 +47,9 @@ import { isPermissionsCeilingError } from './utils/isPermissionsCeilingError';
  * CreatePage
  * -----------------------------------------------------------------------------------------------*/
 
-const CREATE_SCHEMA = yup.object().shape({
-  name: yup.string().required(translatedErrors.required.id),
-  description: yup.string().required(translatedErrors.required.id),
+const CREATE_SCHEMA = z.looseObject({
+  name: requiredString(translatedErrors.required.id),
+  description: requiredString(translatedErrors.required.id),
 });
 
 /**
@@ -233,7 +234,7 @@ const CreatePage = () => {
           } satisfies CreateRoleFormValues
         }
         onSubmit={handleCreateRoleSubmit}
-        validationSchema={CREATE_SCHEMA}
+        validate={toFormikValidate(CREATE_SCHEMA)}
         validateOnChange={false}
       >
         {({ values, errors, handleReset, handleChange, isSubmitting }) => (

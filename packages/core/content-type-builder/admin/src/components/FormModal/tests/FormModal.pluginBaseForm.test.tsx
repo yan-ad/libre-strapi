@@ -1,4 +1,4 @@
-import { DesignSystemProvider, lightTheme } from '@strapi/design-system';
+import { DesignSystemProvider } from '@strapi/design-system';
 import { fireEvent, render as renderRTL, screen, within } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
@@ -162,9 +162,6 @@ const demoObjectItem = {
   intlLabel: { id: 'demo', defaultMessage: 'Content availability' },
 };
 
-// The design system marks a tab in error with its danger colour only
-const DANGER_600 = lightTheme.colors.danger600;
-
 describe('FormModal | plugin items on the Basic settings tab of a content type', () => {
   it.each(['create', 'edit'])(
     'shows them on the Basic settings tab, after the core fields (%s)',
@@ -220,7 +217,10 @@ describe('FormModal | plugin items on the Basic settings tab of a content type',
       { item: demoObjectItem }
     );
 
-    expect(screen.getByRole('tab', { name: /basic settings/i })).toHaveStyle({ color: DANGER_600 });
+    expect(screen.getByRole('tab', { name: /basic settings/i })).toHaveAttribute(
+      'data-invalid',
+      'true'
+    );
   });
 
   it('marks the Advanced settings tab, and only it, for an error on a nested key of an advanced plugin input', () => {
@@ -239,12 +239,13 @@ describe('FormModal | plugin items on the Basic settings tab of a content type',
       }
     );
 
-    expect(screen.getByRole('tab', { name: /advanced settings/i })).toHaveStyle({
-      color: DANGER_600,
-    });
-    expect(screen.getByRole('tab', { name: /basic settings/i })).not.toHaveStyle({
-      color: DANGER_600,
-    });
+    expect(screen.getByRole('tab', { name: /advanced settings/i })).toHaveAttribute(
+      'data-invalid',
+      'true'
+    );
+    expect(screen.getByRole('tab', { name: /basic settings/i })).not.toHaveAttribute(
+      'data-invalid'
+    );
   });
 
   it('clears the errors on nested keys of a plugin input when it changes', () => {

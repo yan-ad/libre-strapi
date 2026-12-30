@@ -7,6 +7,7 @@ import * as React from 'react';
 
 import {
   ConfirmDialog,
+  toFormikValidate,
   UnsavedChangesModal,
   useUnsavedChangesModalDirty,
 } from '@strapi/admin/strapi-admin';
@@ -25,12 +26,12 @@ import { Form, Formik, useFormikContext } from 'formik';
 import isEqual from 'lodash/isEqual';
 import { useIntl } from 'react-intl';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { useEditAsset } from '../../hooks/useEditAsset';
 import { useFolderStructure } from '../../hooks/useFolderStructure';
 import { useTracking } from '../../hooks/useTracking';
-import { findRecursiveFolderByValue, getTrad, getFileExtension, formatBytes } from '../../utils';
+import { findRecursiveFolderByValue, formatBytes, getFileExtension, getTrad } from '../../utils';
 import { ContextInfo } from '../ContextInfo/ContextInfo';
 import { SelectTree } from '../SelectTree/SelectTree';
 
@@ -52,20 +53,16 @@ const LoadingBody = styled(Flex)`
   min-height: ${() => `calc(60dvh + 8rem)`};
 `;
 
-const focalPointSchema = yup
-  .object({
-    x: yup.number().min(0).max(100).required(),
-    y: yup.number().min(0).max(100).required(),
-  })
-  .nullable()
-  .default(null);
+const NAME_REQUIRED = 'name is a required field';
 
-const fileInfoSchema = yup.object({
-  name: yup.string().required(),
-  alternativeText: yup.string(),
-  caption: yup.string(),
-  focalPoint: focalPointSchema,
-  folder: yup.number(),
+const percentageSchema = z.coerce.number().min(0).max(100);
+
+const fileInfoSchema = z.looseObject({
+  name: z.string({ error: NAME_REQUIRED }).min(1, { error: NAME_REQUIRED }),
+  alternativeText: z.string().optional(),
+  caption: z.string().optional(),
+  focalPoint: z.looseObject({ x: percentageSchema, y: percentageSchema }).nullish(),
+  folder: z.coerce.number().optional(),
 });
 
 export interface Asset extends Omit<FileDefinition, 'folder'> {
@@ -245,7 +242,7 @@ export const EditAssetContent = ({
 
   return (
     <Formik
-      validationSchema={fileInfoSchema}
+      validate={toFormikValidate(fileInfoSchema)}
       validateOnChange={false}
       onSubmit={handleSubmit}
       initialValues={initialFormData}

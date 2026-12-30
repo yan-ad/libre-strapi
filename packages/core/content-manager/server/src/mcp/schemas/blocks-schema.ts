@@ -64,7 +64,7 @@ const codeSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
-// List nodes (recursive via z.lazy — mirrors yup.lazy in blocks-validator.ts)
+// List nodes (recursive via z.lazy — mirrors blocks-validator.ts)
 // ---------------------------------------------------------------------------
 
 const listItemSchema = z.object({

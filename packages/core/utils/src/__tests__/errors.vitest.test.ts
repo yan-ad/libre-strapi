@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import * as yup from 'yup';
 
 import * as errors from '../errors';
 
@@ -27,12 +26,6 @@ describe('errors from another copy of @strapi/utils', () => {
   it('do not match other Strapi classes', () => {
     expect(new otherCopy.ForbiddenError()).not.toBeInstanceOf(errors.PolicyError);
     expect(new otherCopy.ForbiddenError()).not.toBeInstanceOf(errors.UnauthorizedError);
-  });
-
-  it('match through the yup validation error', () => {
-    const yupError = new yup.ValidationError('Invalid', null, 'title');
-
-    expect(new otherCopy.YupValidationError(yupError)).toBeInstanceOf(errors.ValidationError);
   });
 
   it('carry nothing extra on the error itself', () => {

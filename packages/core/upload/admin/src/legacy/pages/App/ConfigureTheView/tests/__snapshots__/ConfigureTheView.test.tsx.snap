@@ -6,7 +6,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 .c4 {
-  background: #f6f6f9;
+  background: #f5f5f5;
   padding-block-end: 16px;
   padding-inline-start: 16px;
   padding-inline-end: 16px;
@@ -18,38 +18,34 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 .c13 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
   width: 100%;
 }
 
-.c18 {
+.c17 {
   padding-inline-start: 16px;
   padding-inline-end: 16px;
   padding-block-start: 16px;
 }
 
-.c19 {
+.c18 {
   background: #ffffff;
-  border-radius: 4px;
-  box-shadow: 0px 1px 4px rgba(33, 33, 52, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   padding-block-end: 24px;
   padding-inline-start: 32px;
   padding-inline-end: 32px;
   padding-block-start: 24px;
 }
 
-.c26 {
+.c25 {
   background: #ffffff;
-  border-radius: 4px;
+  border-radius: 12px;
   cursor: default;
   overflow: hidden;
   position: relative;
 }
 
-.c29 {
+.c28 {
   flex: 1;
   overflow: hidden;
 }
@@ -76,26 +72,26 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
   display: inline-flex;
 }
 
-.c16 {
+.c15 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c21 {
+.c20 {
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c23 {
+.c22 {
   gap: 4px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c27 {
+.c26 {
   gap: 16px;
   align-items: center;
   justify-content: space-between;
@@ -106,7 +102,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 .c9 {
   font-size: 1.6rem;
   line-height: 1.5;
-  color: #4945ff;
+  color: #0070db;
 }
 
 .c10 {
@@ -119,44 +115,44 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 .c11 {
   font-size: 1.8rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
-.c17 {
+.c16 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c24 {
+.c23 {
   font-size: 1.2rem;
   line-height: 1.33;
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
-.c30 {
+.c29 {
   font-size: 1.6rem;
   line-height: 1.5;
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
+}
+
+.c32 {
+  font-size: 1.2rem;
+  line-height: 1.33;
+  color: #65656e;
 }
 
 .c33 {
-  font-size: 1.2rem;
-  line-height: 1.33;
-  color: #666687;
-}
-
-.c34 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -175,31 +171,6 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
   color: inherit;
 }
 
-.c15 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #4945ff;
-  background: #4945ff;
-  color: #ffffff;
-}
-
-.c15:hover {
-  border: 1px solid #7b79ff;
-  background: #7b79ff;
-}
-
-.c15:active {
-  border: 1px solid #4945ff;
-  background: #4945ff;
-}
-
-.c15[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
 .c8 {
   display: inline-flex;
   align-items: center;
@@ -214,19 +185,19 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 .c8 svg path {
-  fill: #4945ff;
+  fill: #0070db;
 }
 
 .c8:hover>span {
-  color: #4945ff;
+  color: #0070db;
 }
 
 .c8:hover svg path {
-  fill: #4945ff;
+  fill: #0070db;
 }
 
 .c8:active {
-  color: #271fe0;
+  color: #0059b0;
 }
 
 .c8:after {
@@ -254,26 +225,26 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
   bottom: -5px;
   left: -5px;
   right: -5px;
-  border: 2px solid #4945ff;
+  border: 2px solid #0070db;
 }
 
-.c25 {
+.c24 {
   display: block;
 }
 
-.c20 {
+.c19 {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 16px;
 }
 
-.c22 {
+.c21 {
   grid-column: span 12;
   max-width: 100%;
 }
 
-.c28 {
-  border: 1px solid #dcdce4;
+.c27 {
+  border: 1px solid #dedee0;
   padding-inline-start: 16px;
   padding-inline-end: 12px;
   padding-block: calc(12px - 1px);
@@ -284,28 +255,28 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
   transition-duration: 0.2s;
 }
 
-.c28[aria-disabled='true'] {
-  color: #8e8ea9;
+.c27[aria-disabled='true'] {
+  color: #83838c;
 }
 
-.c28:focus-visible {
+.c27:focus-visible {
   outline: none;
 }
 
-.c28:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
-}
-
-.c32 {
-  display: flex;
-}
-
-.c32>svg {
-  fill: #8e8ea9;
+.c27:focus-within {
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
 .c31 {
+  display: flex;
+}
+
+.c31>svg {
+  fill: #83838c;
+}
+
+.c30 {
   flex: 1;
   min-height: 2.4rem;
 }
@@ -356,7 +327,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 @media (min-width: 768px) {
-  .c18 {
+  .c17 {
     padding-inline-start: 24px;
     padding-inline-end: 24px;
     padding-block-start: 0;
@@ -364,7 +335,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 @media (min-width: 1080px) {
-  .c18 {
+  .c17 {
     padding-inline-start: 56px;
     padding-inline-end: 56px;
   }
@@ -407,13 +378,13 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 }
 
 @media (min-width: 768px) {
-  .c30 {
+  .c29 {
     font-size: 1.4rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c30 {
+  .c29 {
     line-height: 1.43;
   }
 }
@@ -422,44 +393,32 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
 
 }
 
-@media (min-width: 768px) {
-  .c15 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c15 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
 @media (min-width: 520px) {
-  .c22 {
+  .c21 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 768px) {
-  .c22 {
+  .c21 {
     grid-column: span 6;
   }
 }
 
 @media (min-width: 1080px) {
-  .c22 {
+  .c21 {
     grid-column: span 6;
   }
 }
 
 @media (min-width: 768px) {
-  .c28 {
+  .c27 {
     padding-block: 8px;
   }
 }
 
 @media (min-width: 768px) {
-  .c31 {
+  .c30 {
     min-height: 2.2rem;
   }
 }
@@ -547,13 +506,14 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                   >
                     <button
                       aria-disabled="true"
-                      class="c13 c14 c15"
+                      class="c13 c14 button button--primary button--sm button--full-width"
+                      data-slot="button"
                       disabled=""
                       type="submit"
                     >
                       <span
                         aria-hidden="true"
-                        class="c16"
+                        class="c15"
                       >
                         <svg
                           fill="currentColor"
@@ -568,7 +528,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                         </svg>
                       </span>
                       <span
-                        class="c17"
+                        class="c16"
                       >
                         Save
                       </span>
@@ -579,39 +539,39 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
             </div>
           </div>
           <div
-            class="c18"
+            class="c17"
           >
             <div
-              class="c19"
+              class="c18"
             >
               <div
-                class="c20"
+                class="c19"
               >
                 <div
-                  class="c21 c22"
+                  class="c20 c21"
                 >
                   <div
-                    class="c23"
+                    class="c22"
                   >
                     <div
-                      class="c16"
+                      class="c15"
                     >
                       <label
-                        class="c24 c25"
-                        for=":r0:"
-                        id=":r0:-label"
+                        class="c23 c24"
+                        for="_r_0_"
+                        id="_r_0_-label"
                       >
                         Entries per page
                       </label>
                     </div>
                     <div
                       aria-autocomplete="none"
-                      aria-controls=":r2:"
-                      aria-describedby=":r0:-hint"
+                      aria-controls="_r_2_"
+                      aria-describedby="_r_0_-hint"
                       aria-expanded="false"
-                      aria-labelledby=":r0:-label"
+                      aria-labelledby="_r_0_-label"
                       aria-required="false"
-                      class="c26 c27 c28"
+                      class="c25 c26 c27"
                       data-state="closed"
                       dir="ltr"
                       name="pageSize"
@@ -619,10 +579,10 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       tabindex="0"
                     >
                       <span
-                        class="c29 c12"
+                        class="c28 c12"
                       >
                         <span
-                          class="c30 c31"
+                          class="c29 c30"
                         >
                           <span
                             class=""
@@ -636,7 +596,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       >
                         <span
                           aria-hidden="true"
-                          class="c32"
+                          class="c31"
                         >
                           <svg
                             fill="currentColor"
@@ -653,38 +613,38 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       </span>
                     </div>
                     <p
-                      class="c33"
-                      id=":r0:-hint"
+                      class="c32"
+                      id="_r_0_-hint"
                     >
                       Number of assets displayed by default in the Media Library
                     </p>
                   </div>
                 </div>
                 <div
-                  class="c21 c22"
+                  class="c20 c21"
                 >
                   <div
-                    class="c23"
+                    class="c22"
                   >
                     <div
-                      class="c16"
+                      class="c15"
                     >
                       <label
-                        class="c24 c25"
-                        for=":r3:"
-                        id=":r3:-label"
+                        class="c23 c24"
+                        for="_r_3_"
+                        id="_r_3_-label"
                       >
                         Default sort order
                       </label>
                     </div>
                     <div
                       aria-autocomplete="none"
-                      aria-controls=":r5:"
-                      aria-describedby=":r3:-hint"
+                      aria-controls="_r_5_"
+                      aria-describedby="_r_3_-hint"
                       aria-expanded="false"
-                      aria-labelledby=":r3:-label"
+                      aria-labelledby="_r_3_-label"
                       aria-required="false"
-                      class="c26 c27 c28"
+                      class="c25 c26 c27"
                       data-state="closed"
                       dir="ltr"
                       name="sort"
@@ -692,10 +652,10 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       tabindex="0"
                     >
                       <span
-                        class="c29 c12"
+                        class="c28 c12"
                       >
                         <span
-                          class="c30 c31"
+                          class="c29 c30"
                         >
                           <span
                             class=""
@@ -709,7 +669,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       >
                         <span
                           aria-hidden="true"
-                          class="c32"
+                          class="c31"
                         >
                           <svg
                             fill="currentColor"
@@ -726,8 +686,8 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
                       </span>
                     </div>
                     <p
-                      class="c33"
-                      id=":r3:-hint"
+                      class="c32"
+                      id="_r_3_-hint"
                     >
                       Note: You can override this value in the media library.
                     </p>
@@ -741,7 +701,7 @@ exports[`Upload - Configure initial render renders and matches the snapshot 1`] 
     </div>
   </div>
   <span
-    class="c34"
+    class="c33"
   >
     <p
       aria-live="polite"

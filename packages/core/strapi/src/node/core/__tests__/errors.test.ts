@@ -1,4 +1,4 @@
-import { errors, yup } from '@strapi/utils';
+import { errors, validateSchemaSync, z } from '@strapi/utils';
 
 import { handleUnexpectedError } from '../errors';
 
@@ -24,21 +24,19 @@ const run = (error: unknown) => {
   return logs.join('\n');
 };
 
-const yupError = (input: unknown) => {
+const validationError = (input: unknown) => {
   try {
-    yup
-      .object({ name: yup.string().required(), age: yup.number() })
-      .validateSync(input, { strict: true, abortEarly: false });
+    validateSchemaSync(z.looseObject({ name: z.string(), age: z.number().optional() }))(input);
   } catch (error) {
-    return new errors.YupValidationError(error as yup.ValidationError);
+    return error;
   }
 
-  throw new Error('expected the yup schema to reject the input');
+  throw new Error('expected the schema to reject the input');
 };
 
 describe('handleUnexpectedError', () => {
-  test('prints every issue of a yup validation error with its value', () => {
-    const output = run(yupError({ age: 'old' }));
+  test('prints every issue of a validation error with its value', () => {
+    const output = run(validationError({ age: 'old' }));
 
     expect(output).toContain('Details:');
     expect(output).toContain('message: name is a required field');
@@ -46,8 +44,8 @@ describe('handleUnexpectedError', () => {
     expect(output).toContain('value: old');
   });
 
-  test('prints only the value of a yup validation error with one issue', () => {
-    const output = run(yupError({ name: 'a', age: 'old' }));
+  test('prints only the value of a validation error with one issue', () => {
+    const output = run(validationError({ name: 'a', age: 'old' }));
 
     expect(output).toContain('Details:');
     expect(output).toContain('value: old');

@@ -1,55 +1,80 @@
-import { yup } from '@strapi/utils';
+import { schemas, validateSchemaSync, z } from '@strapi/utils';
 import _, { isEmpty, has } from 'lodash';
 
 import { getService } from '../utils';
 import actionDomain, { type Action } from '../domain/action';
 import { checkFieldsAreCorrectlyNested, checkFieldsDontHaveDuplicates } from './common-functions';
-import actions from '../domain/action/index';
 import constants from '../services/constants';
-
-// oxlint-disable-next-line @typescript-eslint/no-unused-vars -- only its type is used
-const { actionFields } = actions;
+import { formatPath } from './action-provider';
 
 const getActionFromProvider = (actionId: string) => {
   return getService('permission').actionProvider.get(actionId);
 };
 
-export const email = yup.string().email().lowercase().max(constants.USER_TEXT_MAX_LENGTH);
+const isRequired = { error: schemas.withPath('is a required field') };
 
-export const firstname = yup.string().trim().min(1).max(constants.USER_TEXT_MAX_LENGTH);
+/** Adds the "required" rule to a string that already has other rules. */
+export const required = (schema: z.ZodString) => schema.min(1, isRequired);
 
-export const lastname = yup.string().max(constants.USER_TEXT_MAX_LENGTH);
+/**
+ * One of the listed values. A value of another type gets two errors, its type and the list, as API
+ * clients have always received.
+ */
+export const oneOf = <TSchema extends z.ZodType, const TValue>(
+  schema: TSchema,
+  values: readonly TValue[]
+) =>
+  schema.refine((value) => value === undefined || (values as readonly unknown[]).includes(value), {
+    error: schemas.withPath(`must be one of the following values: ${values.join(', ')}`),
+    when: () => true,
+  }) as unknown as z.ZodType<TValue>;
 
-export const username = yup.string().min(1).max(constants.USER_TEXT_MAX_LENGTH);
+export const email = schemas
+  .email()
+  .refine((value) => value === value.toLowerCase(), {
+    error: schemas.withPath('must be a lowercase string'),
+  })
+  .max(constants.USER_TEXT_MAX_LENGTH);
 
-export const password = yup
+export const firstname = z
+  .string()
+  .refine((value) => value === value.trim(), {
+    error: schemas.withPath('must be a trimmed string'),
+  })
+  .min(1)
+  .max(constants.USER_TEXT_MAX_LENGTH);
+
+export const lastname = z.string().max(constants.USER_TEXT_MAX_LENGTH);
+
+export const username = z.string().min(1).max(constants.USER_TEXT_MAX_LENGTH);
+
+export const password = z
   .string()
   .min(8)
-  // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-  .test('required-byte-size', '${path} must be less than 73 bytes', function checkByteSize(value) {
-    if (!value) return true;
-
-    const byteSize = new TextEncoder().encode(value).length;
-    return byteSize <= 72;
+  .refine((value) => new TextEncoder().encode(value).length <= 72, {
+    error: schemas.withPath('must be less than 73 bytes'),
   })
-  // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-  .matches(/[a-z]/, '${path} must contain at least one lowercase character')
-  // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-  .matches(/[A-Z]/, '${path} must contain at least one uppercase character')
-  // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-  .matches(/\d/, '${path} must contain at least one number');
+  .regex(/[a-z]/, { error: schemas.withPath('must contain at least one lowercase character') })
+  .regex(/[A-Z]/, { error: schemas.withPath('must contain at least one uppercase character') })
+  .regex(/\d/, { error: schemas.withPath('must contain at least one number') });
 
-export const roles = yup.array(yup.strapiID()).min(1);
+export const roles = z.array(schemas.strapiID().optional()).min(1);
 
-export const arrayOfConditionNames = yup
-  .array()
-  .of(yup.string())
-  .test('is-an-array-of-conditions', 'is not a plugin name', function checkConditionNames(value) {
+// Not the UUID check of zod: it accepts more versions than this one
+const UUID_REGEX =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000)$/i;
+
+export const deviceId = z
+  .string()
+  .regex(UUID_REGEX, { error: schemas.withPath('must be a valid UUID') });
+
+export const arrayOfConditionNames = z.array(z.string().optional()).refine(
+  (value) => {
     const ids = strapi.service('admin::permission').conditionProvider.keys();
-    return _.isUndefined(value) || _.difference(value, ids).length === 0
-      ? true
-      : this.createError({ path: this.path, message: `contains conditions that don't exist` });
-  });
+    return _.difference(value, ids).length === 0;
+  },
+  { error: `contains conditions that don't exist` }
+);
 
 export const permissionsAreEquals = (a: any, b: any) =>
   a.action === b.action && (a.subject === b.subject || (_.isNil(a.subject) && _.isNil(b.subject)));
@@ -57,166 +82,139 @@ export const permissionsAreEquals = (a: any, b: any) =>
 const checkNoDuplicatedPermissions = (permissions: unknown) =>
   !Array.isArray(permissions) ||
   permissions.every((permA, i) =>
-    permissions.slice(i + 1).every((permB) => !permissionsAreEquals(permA, permB))
+    permissions
+      .slice(i + 1)
+      .every((permB) => !permA || !permB || !permissionsAreEquals(permA, permB))
   );
 
-const checkNilFields = (action: Action) =>
-  function checkNilActionFields(fields: typeof actionFields) {
-    // If the parent has no action field, then we ignore this test
-    if (action == null) {
-      return true;
-    }
+const fieldsPropertySchema = z
+  .array(z.string().optional())
+  .refine(checkFieldsAreCorrectlyNested, { error: 'Fields format are incorrect (bad nesting).' })
+  .refine(checkFieldsDontHaveDuplicates, { error: 'Fields format are incorrect (duplicates).' })
+  .nullish();
 
-    return actionDomain.appliesToProperty('fields', action) || fields == null;
-  };
+const validateFieldsProperty = validateSchemaSync(fieldsPropertySchema);
 
-const fieldsPropertyValidation = (action: Action) =>
-  yup
-    .array()
-    .of(yup.string())
-    .nullable()
-    .test(
-      'field-nested',
-      'Fields format are incorrect (bad nesting).',
-      checkFieldsAreCorrectlyNested
-    )
-    .test(
-      'field-nested',
-      'Fields format are incorrect (duplicates).',
-      checkFieldsDontHaveDuplicates
-    )
-    .test(
-      'fields-restriction',
-      // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-      'The permission at ${path} must have fields set to null or undefined',
-      // @ts-expect-error yup types
-      checkNilFields(action)
-    );
+const isPlainValue = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-export const permission = yup
-  .object()
-  .shape({
-    action: yup
-      .string()
-      .required()
-      .test(
-        'action-validity',
-        'action is not an existing permission action',
-        function checkActionValidity(actionId) {
-          // If the action field is Nil, ignore the test and let the required check handle the error
-          if (actionId == null) {
-            return true;
-          }
+const isValidSubject = (action: Action | undefined, subject: unknown) => {
+  if (!action) {
+    return true;
+  }
 
-          const action = getActionFromProvider(actionId);
+  if (action.subjects == null) {
+    return subject == null;
+  }
 
-          return action !== undefined && action !== null;
-        }
-      ),
-    actionParameters: yup.object().nullable(),
-    subject: yup
-      .string()
-      .nullable()
-      .test(
-        'subject-validity',
-        'Invalid subject submitted',
-        function checkSubjectValidity(subject) {
-          // @ts-expect-error yup types
-          const action = getActionFromProvider(this.options.parent.action);
+  return Array.isArray(action.subjects) && subject != null
+    ? action.subjects.includes(subject as string)
+    : false;
+};
 
-          if (!action) {
-            return true;
-          }
+const hasValidStructure = (action: Action | undefined, properties: Record<string, unknown>) => {
+  const hasNoProperties = isEmpty(properties);
 
-          if (action.subjects == null) {
-            return subject == null;
-          }
+  if (!has(action, 'options.applyToProperties')) {
+    return hasNoProperties;
+  }
 
-          if (Array.isArray(action.subjects) && subject != null) {
-            return action.subjects.includes(subject);
-          }
+  if (hasNoProperties) {
+    return true;
+  }
 
-          return false;
-        }
-      ),
-    properties: yup
-      .object()
-      .test(
-        'properties-structure',
-        // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-        'Invalid property set at ${path}',
-        function checkPropertiesStructure(properties) {
-          // @ts-expect-error yup types
-          const action = getActionFromProvider(this.options.parent.action) as any;
-          const hasNoProperties = isEmpty(properties) || properties == null;
+  const applyToProperties: unknown = action?.options?.applyToProperties;
 
-          if (!has(action, 'options.applyToProperties')) {
-            return hasNoProperties;
-          }
+  return (
+    Array.isArray(applyToProperties) &&
+    Object.keys(properties).every((property) => applyToProperties.includes(property))
+  );
+};
 
-          if (hasNoProperties) {
-            return true;
-          }
+/** The error message of `properties.fields`, or null when it is valid. */
+const getFieldsError = (action: Action | undefined, properties: Record<string, unknown>) => {
+  if (!action || !actionDomain.appliesToProperty('fields', action)) {
+    return null;
+  }
 
-          const { applyToProperties } = action.options;
+  try {
+    validateFieldsProperty(properties.fields);
+    return null;
+  } catch (e) {
+    return (e as Error).message;
+  }
+};
 
-          if (!Array.isArray(applyToProperties)) {
-            return false;
-          }
+// `error` writes the message of an issue that sets none, once its full path is known. It works for
+// every check, but the type of `superRefine` leaves it out.
+const permissionCheckParams = {
+  error: ({ path }: { path?: readonly PropertyKey[] }) =>
+    `Invalid property set at ${formatPath(path ?? [])}`,
+  when: () => true,
+} as z.core.$ZodSuperRefineParams;
 
-          return Object.keys(properties).every((property) => applyToProperties.includes(property));
-        }
-      )
-      .test(
-        'fields-property',
-        // eslint-disable-next-line no-template-curly-in-string -- Yup interpolation placeholder
-        'Invalid fields property at ${path}',
-        async function checkFieldsProperty(properties = {}) {
-          // @ts-expect-error yup types
-          const action = getActionFromProvider(this.options.parent.action) as any;
-
-          if (!action || !properties) {
-            return true;
-          }
-
-          if (!actionDomain.appliesToProperty('fields', action)) {
-            return true;
-          }
-
-          try {
-            await fieldsPropertyValidation(action).validate(properties.fields, {
-              strict: true,
-              abortEarly: false,
-            });
-            return true;
-          } catch (e: any) {
-            // Propagate fieldsPropertyValidation error with updated path
-            throw this.createError({
-              message: e.message,
-              path: `${this.path}.fields`,
-            });
-          }
-        }
-      ),
-    conditions: yup.array().of(yup.string()),
+export const permission = z
+  .strictObject({
+    action: schemas.requiredString().refine((actionId) => getActionFromProvider(actionId) != null, {
+      error: 'action is not an existing permission action',
+    }),
+    actionParameters: schemas.anyObject().nullish(),
+    subject: z.string().nullish(),
+    properties: schemas.anyObject().optional(),
+    conditions: z.array(z.string().optional()).optional(),
   })
-  .noUnknown();
+  .superRefine(
+    // The subject and the properties depend on the action, so the parent object checks them. It
+    // does so even when another key is invalid, to report every error at once.
+    (value: unknown, ctx) => {
+      if (!isPlainValue(value)) {
+        return;
+      }
 
-export const updatePermissions = yup
-  .object()
-  .shape({
-    permissions: yup
-      .array()
-      .required()
-      .of(permission)
-      .test(
-        'duplicated-permissions',
-        'Some permissions are duplicated (same action and subject)',
-        checkNoDuplicatedPermissions
-      ),
-  })
-  .required()
-  .noUnknown();
+      const { subject, properties } = value;
+      const action = getActionFromProvider(value.action as string) as Action | undefined;
+
+      if ((subject == null || typeof subject === 'string') && !isValidSubject(action, subject)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Invalid subject submitted',
+          path: ['subject'],
+          input: subject,
+        });
+      }
+
+      if (!isPlainValue(properties)) {
+        return;
+      }
+
+      if (!hasValidStructure(action, properties)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['properties'],
+          input: properties,
+        });
+      }
+
+      const fieldsError = getFieldsError(action, properties);
+
+      if (fieldsError !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          message: fieldsError,
+          path: ['properties', 'fields'],
+          input: properties,
+        });
+      }
+    },
+    permissionCheckParams
+  );
+
+export const updatePermissions = z.strictObject({
+  permissions: z.array(permission.optional()).refine(checkNoDuplicatedPermissions, {
+    error: 'Some permissions are duplicated (same action and subject)',
+    when: () => true,
+  }),
+});
 
 export default {
   email,

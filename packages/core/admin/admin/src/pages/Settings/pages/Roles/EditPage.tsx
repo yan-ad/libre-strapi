@@ -6,7 +6,7 @@ import { Formik, FormikHelpers } from 'formik';
 import { useIntl } from 'react-intl';
 import { Navigate, useMatch } from 'react-router-dom';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { SUPER_ADMIN_CODE } from '../../../../../../shared/utils/super-admin';
 import { Layouts } from '../../../../components/Layouts/Layout';
@@ -26,14 +26,15 @@ import {
 } from '../../../../services/users';
 import { isBaseQueryError } from '../../../../utils/baseQuery';
 import { translatedErrors } from '../../../../utils/translatedErrors';
+import { requiredString, toFormikValidate } from '../../../../utils/validation';
 
 import { Permissions, PermissionsAPI } from './components/Permissions';
 import { RoleForm } from './components/RoleForm';
 import { isPermissionsCeilingError } from './utils/isPermissionsCeilingError';
 
-const EDIT_ROLE_SCHEMA = yup.object().shape({
-  name: yup.string().required(translatedErrors.required.id),
-  description: yup.string().optional(),
+const EDIT_ROLE_SCHEMA = z.looseObject({
+  name: requiredString(translatedErrors.required.id),
+  description: z.string().optional(),
 });
 
 /**
@@ -218,7 +219,7 @@ const EditPage = () => {
           } satisfies EditRoleFormValues
         }
         onSubmit={handleEditRoleSubmit}
-        validationSchema={EDIT_ROLE_SCHEMA}
+        validate={toFormikValidate(EDIT_ROLE_SCHEMA)}
         validateOnChange={false}
       >
         {({ handleSubmit, values, errors, handleChange, handleBlur, isSubmitting }) => (

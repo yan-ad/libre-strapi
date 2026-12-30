@@ -66,7 +66,11 @@ const ConfirmBulkActionDialog = ({
  * BoldChunk
  * -----------------------------------------------------------------------------------------------*/
 
-const BoldChunk = (chunks: React.ReactNode) => <Typography fontWeight="bold">{chunks}</Typography>;
+const BoldChunk = (chunks: React.ReactNode) => (
+  <Typography key="b" fontWeight="bold">
+    {chunks}
+  </Typography>
+);
 
 /* -------------------------------------------------------------------------------------------------
  * ConfirmDialogPublishAll

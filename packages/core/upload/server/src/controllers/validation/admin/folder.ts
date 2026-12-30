@@ -1,4 +1,4 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 import { getService } from '../../../utils';
 import { FOLDER_MODEL_UID } from '../../../constants';
 import { folderExists } from './utils';
@@ -7,66 +7,75 @@ import { isFolderOrChild } from '../../utils/folders';
 const NO_SLASH_REGEX = /^[^/]+$/;
 const NO_SPACES_AROUND = /^(?! ).+(?<! )$/;
 
-const isNameUniqueInFolder = (id?: number): yup.TestFunction<string | undefined> => {
-  return async function test(name?: string) {
-    const { exists } = getService('folder');
-    const filters: Record<string, unknown> = { name, parent: this.parent.parent || null };
-    if (id) {
-      filters.id = { $ne: id };
+type FolderBody = { name?: string; parent?: string | number | null };
 
-      if (name === undefined) {
-        const existingFolder = await strapi.db.query(FOLDER_MODEL_UID).findOne({ where: { id } });
-        filters.name = existingFolder?.name;
-      }
+const isNameUniqueInFolder = async ({ name, parent }: FolderBody, id?: number) => {
+  const { exists } = getService('folder');
+  const filters: Record<string, unknown> = { name, parent: parent || null };
+  if (id) {
+    filters.id = { $ne: id };
+
+    if (name === undefined) {
+      const existingFolder = await strapi.db.query(FOLDER_MODEL_UID).findOne({ where: { id } });
+      filters.name = existingFolder?.name;
     }
+  }
 
-    const doesExist = await exists(filters);
-    return !doesExist;
-  };
+  const doesExist = await exists(filters);
+  return !doesExist;
 };
 
-const validateCreateFolderSchema = yup
-  .object()
-  .shape({
-    name: yup
-      .string()
-      .min(1)
-      .matches(NO_SLASH_REGEX, 'name cannot contain slashes')
-      .matches(NO_SPACES_AROUND, 'name cannot start or end with a whitespace')
-      .required()
-      .test('is-folder-unique', 'A folder with this name already exists', isNameUniqueInFolder()),
-    parent: yup
-      .strapiID()
-      .nullable()
-      .test('folder-exists', 'parent folder does not exist', folderExists),
+/**
+ * A folder that moves without a new name can still clash with a name in its new parent, so this
+ * check is on the body: it also runs when `name` is missing.
+ */
+const checkUniqueName = (id?: number) => async (body: FolderBody, ctx: z.RefinementCtx) => {
+  if (!(await isNameUniqueInFolder(body, id))) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['name'],
+      message: 'A folder with this name already exists',
+      input: body.name,
+    });
+  }
+};
+
+const whenNameIsTextOrMissing = {
+  when: ({ value }: z.core.ParsePayload) => {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+
+    const { name } = value as FolderBody;
+
+    return name === undefined || typeof name === 'string';
+  },
+};
+
+const nameSchema = z
+  .string()
+  .min(1)
+  .regex(NO_SLASH_REGEX, { error: 'name cannot contain slashes' })
+  .regex(NO_SPACES_AROUND, { error: 'name cannot start or end with a whitespace' });
+
+const parentSchema = schemas
+  .strapiID()
+  .refine(folderExists, { error: 'parent folder does not exist' });
+
+const validateCreateFolderSchema = z
+  .strictObject({
+    name: nameSchema.min(1, { error: schemas.withPath('is a required field') }),
+    parent: parentSchema.nullish(),
   })
-  .noUnknown()
-  .required();
+  .superRefine(checkUniqueName(), whenNameIsTextOrMissing);
 
 const validateUpdateFolderSchema = (id: number) =>
-  yup
-    .object()
-    .shape({
-      name: yup
-        .string()
-        .min(1)
-        .matches(NO_SLASH_REGEX, 'name cannot contain slashes')
-        .matches(NO_SPACES_AROUND, 'name cannot start or end with a whitespace')
-        .test(
-          'is-folder-unique',
-          'A folder with this name already exists',
-          isNameUniqueInFolder(id)
-        ),
-      parent: yup
-        .strapiID()
-        .nullable()
-        .test('folder-exists', 'parent folder does not exist', folderExists)
-        .test(
-          'dont-move-inside-self',
-          'folder cannot be moved inside itself',
-          async function test(parent) {
-            if (parent == null) return true;
-
+  z
+    .strictObject({
+      name: nameSchema.optional(),
+      parent: parentSchema
+        .refine(
+          async (parent) => {
             const destinationFolder = await strapi.db.query(FOLDER_MODEL_UID).findOne({
               select: ['path'],
               where: { id: parent },
@@ -80,12 +89,12 @@ const validateUpdateFolderSchema = (id: number) =>
             if (!destinationFolder || !currentFolder) return true;
 
             return !isFolderOrChild(destinationFolder, currentFolder);
-          }
-        ),
+          },
+          { error: 'folder cannot be moved inside itself' }
+        )
+        .nullish(),
     })
-    .noUnknown()
-    .required();
+    .superRefine(checkUniqueName(id), whenNameIsTextOrMissing);
 
-export const validateCreateFolder = validateYupSchema(validateCreateFolderSchema);
-export const validateUpdateFolder = (id: number) =>
-  validateYupSchema(validateUpdateFolderSchema(id));
+export const validateCreateFolder = validateSchema(validateCreateFolderSchema);
+export const validateUpdateFolder = (id: number) => validateSchema(validateUpdateFolderSchema(id));

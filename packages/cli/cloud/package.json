@@ -67,8 +67,7 @@
     "ora": "5.4.1",
     "pkg-up": "3.1.0",
     "tar": "8.1.9",
-    "xdg-app-paths": "8.3.0",
-    "yup": "0.32.9"
+    "xdg-app-paths": "8.3.0"
   },
   "devDependencies": {
     "@types/cli-progress": "3.11.6",

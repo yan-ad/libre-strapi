@@ -1,5 +1,5 @@
 import { createCommand } from 'commander';
-import { yup } from '@strapi/utils';
+import { z } from '@strapi/utils';
 import _ from 'lodash';
 import type { QuestionCollection } from 'inquirer';
 import { createStrapi, compileStrapi } from '@strapi/core';
@@ -7,6 +7,7 @@ import { createStrapi, compileStrapi } from '@strapi/core';
 import { runAction } from '../../utils/helpers';
 import { getInquirer } from '../../utils/get-inquirer';
 import type { StrapiCommand } from '../../types';
+import { emailValidator, getError, validateEmailAnswer } from './validation';
 
 interface CmdOptions {
   email?: string;
@@ -16,36 +17,25 @@ interface CmdOptions {
   passwordStdin?: boolean;
 }
 
-const emailValidator = yup.string().email('Invalid email address').lowercase();
-
-const passwordValidator = yup
+const passwordValidator = z
   .string()
   .min(8, 'Password must be at least 8 characters long')
-  .test('lowercase', 'Password must contain at least one lowercase character', (value) => {
-    if (!value) return true;
-    return /[a-z]/.test(value);
-  })
-  .test('uppercase', 'Password must contain at least one uppercase character', (value) => {
-    if (!value) return true;
-    return /[A-Z]/.test(value);
-  })
-  .test('number', 'Password must contain at least one number', (value) => {
-    if (!value) return true;
-    return /\d/.test(value);
-  })
+  .regex(/[a-z]/, 'Password must contain at least one lowercase character')
+  .regex(/[A-Z]/, 'Password must contain at least one uppercase character')
+  .regex(/\d/, 'Password must contain at least one number')
   // The login form removes line breaks, so an admin created with one could not log in, for
   // example with `Secret12\r` read from a CRLF file on stdin. Other characters, such as a tab,
   // are accepted, as they were before `--password-stdin`.
-  .test('line-breaks', 'Password must not contain line breaks', (value) => {
-    if (value === undefined) return true;
-    return /[\r\n]/.test(value) === false;
-  });
+  .refine((value) => /[\r\n]/.test(value) === false, 'Password must not contain line breaks');
 
-const adminCreateSchema = yup.object().shape({
-  email: emailValidator,
-  password: passwordValidator,
-  firstname: yup.string().trim().required('First name is required'),
-  lastname: yup.string(),
+const adminCreateSchema = z.object({
+  // The first error is shown: keep the password first
+  password: passwordValidator.optional(),
+  email: emailValidator.optional(),
+  firstname: z
+    .string('First name is required')
+    .refine((value) => value.trim() !== '', 'First name is required'),
+  lastname: z.string().optional(),
 });
 
 interface Answers {
@@ -66,19 +56,13 @@ const promptQuestions: QuestionCollection<Answers> = [
     type: 'input',
     name: 'email',
     message: 'Admin email?',
-    async validate(value: string) {
-      const validEmail = await emailValidator.validate(value);
-      return validEmail === value || validEmail;
-    },
+    validate: validateEmailAnswer,
   },
   {
     type: 'password',
     name: 'password',
     message: 'Admin password?',
-    async validate(value: string) {
-      const validPassword = await passwordValidator.validate(value);
-      return validPassword === value || validPassword;
-    },
+    validate: (value: string) => getError(passwordValidator, value) ?? true,
   },
   { type: 'input', name: 'firstname', message: 'First name?' },
   { type: 'input', name: 'lastname', message: 'Last name?' },
@@ -170,13 +154,10 @@ const action = async (cmdOptions: CmdOptions = {}) => {
     ({ email, password, firstname, lastname } = inquiry);
   }
 
-  try {
-    await adminCreateSchema.validate({ email, password, firstname, lastname });
-  } catch (err) {
-    if (err instanceof yup.ValidationError) {
-      console.error(err.errors[0]);
-    }
+  const error = getError(adminCreateSchema, { email, password, firstname, lastname });
 
+  if (error !== undefined) {
+    console.error(error);
     process.exit(1);
   }
 

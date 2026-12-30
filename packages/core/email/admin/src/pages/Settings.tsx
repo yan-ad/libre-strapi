@@ -1,6 +1,13 @@
 import * as React from 'react';
 
-import { Page, useNotification, useFetchClient, Layouts } from '@strapi/admin/strapi-admin';
+import {
+  getValidationErrors,
+  Layouts,
+  Page,
+  useFetchClient,
+  useNotification,
+  validateValues,
+} from '@strapi/admin/strapi-admin';
 import {
   Box,
   Button,
@@ -17,11 +24,10 @@ import { Mail, Check, Cross } from '@strapi/icons';
 import { useIntl } from 'react-intl';
 import { useQuery, useMutation } from 'react-query';
 import { styled } from 'styled-components';
-import { ValidationError } from 'yup';
+import * as z from 'zod/v4';
 
 import { parseEmailAddress } from '../../../shared/email-address-parser';
 import { PERMISSIONS } from '../constants';
-import { getYupInnerErrors } from '../utils/getYupInnerErrors';
 import { schema } from '../utils/schema';
 
 import type { EmailSettings, ProviderCapabilities } from '../../../shared/types';
@@ -227,9 +233,8 @@ const SettingsPage = () => {
   const [testAddress, setTestAddress] = React.useState('');
   const [isTestAddressValid, setIsTestAddressValid] = React.useState(false);
 
-  // TODO: I'm not sure how to type this. I think it should be Record<string, TranslationMessage> but that type is defined in the helper-plugin
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [formErrors, setFormErrors] = React.useState<Record<string, any>>({});
+  // The ids of the error messages
+  const [formErrors, setFormErrors] = React.useState<Record<string, string>>({});
 
   const { data, isLoading } = useQuery(['email', 'settings'], async () => {
     const res = await get<EmailSettings>('/email/settings');
@@ -310,8 +315,7 @@ const SettingsPage = () => {
   );
 
   React.useEffect(() => {
-    schema
-      .validate({ email: testAddress }, { abortEarly: false })
+    validateValues(schema, { email: testAddress })
       .then(() => setIsTestAddressValid(true))
       .catch(() => setIsTestAddressValid(false));
   }, [testAddress]);
@@ -324,10 +328,10 @@ const SettingsPage = () => {
     event.preventDefault();
 
     try {
-      await schema.validate({ email: testAddress }, { abortEarly: false });
+      await validateValues(schema, { email: testAddress });
     } catch (error) {
-      if (error instanceof ValidationError) {
-        setFormErrors(getYupInnerErrors(error));
+      if (error instanceof z.ZodError) {
+        setFormErrors(getValidationErrors(error));
       }
     }
 
@@ -607,9 +611,9 @@ const SettingsPage = () => {
                     <Field.Root
                       name="test-address"
                       error={
-                        formErrors.email?.id &&
+                        formErrors.email &&
                         formatMessage({
-                          id: `email.${formErrors.email?.id}`,
+                          id: `email.${formErrors.email}`,
                           defaultMessage: 'This is not a valid email',
                         })
                       }

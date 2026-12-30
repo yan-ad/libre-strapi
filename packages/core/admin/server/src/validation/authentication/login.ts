@@ -1,16 +1,14 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
+import { deviceId } from '../common-validators';
 
 /**
  * Validates optional session-related fields for login requests.
- * Does not constrain credential fields (email/password) handled by passport.
+ * Does not constrain credential fields (email/password) handled by passport: other keys may be
+ * present.
  */
-const schema = yup
-  .object()
-  .shape({
-    deviceId: yup.string().uuid().optional(),
-    rememberMe: yup.boolean().optional(),
-  })
-  // Allow other properties (like email/password) to be present
-  .noUnknown(false);
+const schema = z.looseObject({
+  deviceId: deviceId.optional(),
+  rememberMe: z.boolean().optional(),
+});
 
-export default validateYupSchema(schema);
+export default validateSchema(schema.optional());

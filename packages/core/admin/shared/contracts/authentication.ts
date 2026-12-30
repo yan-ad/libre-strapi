@@ -81,7 +81,7 @@ export declare namespace Register {
       accessToken?: string;
       user: Omit<SanitizedAdminUser, 'permissions'>;
     };
-    errors?: errors.ApplicationError | errors.YupValidationError;
+    errors?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -102,7 +102,7 @@ export declare namespace RegisterAdmin {
       accessToken?: string;
       user: Omit<SanitizedAdminUser, 'permissions'>;
     };
-    errors?: errors.ApplicationError | errors.YupValidationError;
+    errors?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

@@ -20,7 +20,7 @@ import type {
   SanitizedAdminRole,
   AdminUserUpdatePayload,
 } from '../../../shared/contracts/shared';
-import { password as passwordValidator } from '../validation/common-validators';
+import { password as passwordSchema } from '../validation/common-validators';
 import { getService } from '../utils';
 import constants from './constants';
 import type { AdminRoleWithUsersCount } from './role';
@@ -237,9 +237,7 @@ const resetPasswordByEmail = async (email: string, password: string) => {
     throw new Error(`User not found for email: ${email}`);
   }
 
-  try {
-    await passwordValidator.validate(password);
-  } catch {
+  if (!passwordSchema.safeParse(password).success) {
     throw new ValidationError(
       'Invalid password. Expected a minimum of 8 characters with at least one number and one uppercase letter'
     );

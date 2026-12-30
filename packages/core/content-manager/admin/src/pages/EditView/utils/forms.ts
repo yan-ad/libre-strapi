@@ -1,7 +1,6 @@
-import { getYupValidationErrors, type FormErrors } from '@strapi/admin/strapi-admin';
-import { ValidationError } from 'yup';
+import { getValidationErrors, type FormErrors } from '@strapi/admin/strapi-admin';
 
-import { createYupSchema } from '../../../utils/validation';
+import { createValidationSchema } from '../../../utils/validation';
 
 import { handleInvisibleAttributes } from './data';
 
@@ -69,20 +68,12 @@ const getPublishValidationErrors = (
     components,
   });
 
-  try {
-    createYupSchema(schema?.attributes, components, {
-      status: 'published',
-      removedAttributes,
-    }).validateSync(data, { abortEarly: false });
+  const { error } = createValidationSchema(schema?.attributes, components, {
+    status: 'published',
+    removedAttributes,
+  }).safeParse(data);
 
-    return {};
-  } catch (error) {
-    if (error instanceof ValidationError) {
-      return getYupValidationErrors(error);
-    }
-
-    throw error;
-  }
+  return error ? getValidationErrors(error) : {};
 };
 
 export { createDefaultForm, getPublishValidationErrors };

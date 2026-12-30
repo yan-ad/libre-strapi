@@ -1,419 +1,158 @@
-import { translatedErrors } from '@strapi/admin/strapi-admin';
-import flow from 'lodash/flow';
-import * as yup from 'yup';
+import { intlError, isEmail, translatedErrors } from '@strapi/admin/strapi-admin';
+import * as z from 'zod/v4';
 
 import { DOCUMENT_META_FIELDS } from '../constants/attributes';
 
 import type { ComponentsDictionary, Schema } from '../hooks/useDocument';
-import type { Schema as SchemaUtils } from '@strapi/types';
-import type { ObjectShape } from 'yup/lib/object';
 
-type AnySchema =
-  | yup.StringSchema
-  | yup.NumberSchema
-  | yup.BooleanSchema
-  | yup.DateSchema
-  | yup.ArraySchema<yup.AnySchema>
-  | yup.ObjectSchema<ObjectShape>;
-
-/* -------------------------------------------------------------------------------------------------
- * createYupSchema
- * -----------------------------------------------------------------------------------------------*/
+type Attributes = Schema['attributes'];
+type Attribute = Attributes[string];
 
 interface ValidationOptions {
   status: 'draft' | 'published' | null;
   removedAttributes?: string[];
+  /**
+   * Checks the values as they are. By default they are cast first: `"1"` passes as a number, and a
+   * missing component becomes `null`.
+   */
+  strict?: boolean;
 }
 
-const arrayValidator = (attribute: Schema['attributes'][string], options: ValidationOptions) => ({
-  message: translatedErrors.required,
-  test(value: unknown) {
-    if (options.status === 'draft') {
-      return true;
+/* -------------------------------------------------------------------------------------------------
+ * Messages
+ * -----------------------------------------------------------------------------------------------*/
+
+interface MessageInput {
+  path?: readonly PropertyKey[];
+  input?: unknown;
+}
+
+type Message = string | ((issue: MessageInput) => string);
+
+const withPath =
+  (message: string) =>
+  ({ path = [] }: MessageInput) => {
+    const label = path.reduce<string>((name, key) => {
+      if (typeof key === 'number') {
+        return `${name}[${key}]`;
+      }
+
+      return name === '' ? String(key) : `${name}.${String(key)}`;
+    }, '');
+
+    return `${label || 'this'} ${message}`;
+  };
+
+const printValue = (value: unknown) =>
+  typeof value === 'string' || (typeof value === 'object' && value !== null)
+    ? JSON.stringify(value)
+    : String(value);
+
+const isMissing = (value: unknown): value is null | undefined =>
+  value === null || value === undefined;
+
+const REQUIRED = intlError(translatedErrors.required);
+
+/** The message of a value that is missing, or that has a wrong type. */
+const typeError =
+  (type: string, missing?: string) =>
+  (issue: MessageInput): string => {
+    if (missing && isMissing(issue.input)) {
+      return missing;
     }
 
-    if (!attribute.required) {
-      return true;
+    if (issue.input === undefined) {
+      return withPath('is a required field')(issue);
     }
 
-    if (!value) {
-      return false;
-    }
+    return withPath(
+      `must be a \`${type}\` type, but the final value was: \`${printValue(issue.input)}\`.`
+    )(issue);
+  };
 
-    if (Array.isArray(value) && value.length === 0) {
-      return false;
-    }
+/* -------------------------------------------------------------------------------------------------
+ * Casts
+ * -----------------------------------------------------------------------------------------------*/
 
-    return true;
-  },
-});
-const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/**
- * TODO: should we create a Map to store these based on the hash of the schema?
- */
-const createYupSchema = (
-  attributes: Schema['attributes'] = {},
-  components: ComponentsDictionary = {},
-  options: ValidationOptions = { status: null }
-): yup.ObjectSchema<ObjectShape> => {
-  const createModelSchema = (
-    attributes: Schema['attributes'],
-    removedAttributes: string[] = []
-  ): yup.ObjectSchema<ObjectShape> =>
-    yup
-      .object()
-      .shape(
-        Object.entries(attributes).reduce<ObjectShape>((acc, [name, attribute]) => {
-          const getNestedPathsForAttribute = (removed: string[], attrName: string): string[] => {
-            const prefix = `${attrName}.`;
-            // Match both numeric indices [0] and __temp_key__ values [some_key]
-            const bracketRegex = new RegExp(`^${escapeRegex(attrName)}\\[[^\\]]+\\]\\.`);
+const parseJSON = (value: unknown): unknown => {
+  if (typeof value !== 'string') {
+    return value;
+  }
 
-            return removed
-              .filter((p) => p.startsWith(prefix) || bracketRegex.test(p))
-              .map((p) =>
-                p.startsWith(prefix) ? p.slice(prefix.length) : p.replace(bracketRegex, '')
-              );
-          };
-
-          if (DOCUMENT_META_FIELDS.includes(name)) {
-            return acc;
-          }
-
-          if (removedAttributes?.includes(name)) {
-            // If the attribute is not visible, we don't want to validate it
-            return acc;
-          }
-
-          const nestedRemoved = getNestedPathsForAttribute(removedAttributes, name);
-
-          /**
-           * These validations won't apply to every attribute
-           * and that's okay, in that case we just return the
-           * schema as it was passed.
-           */
-          const validations = [
-            addNullableValidation,
-            addRequiredValidation,
-            addMinLengthValidation,
-            addMaxLengthValidation,
-            addMinValidation,
-            addMaxValidation,
-            addRegexValidation,
-          ].map((fn) => fn(attribute, options));
-
-          const transformSchema = flow(...validations);
-
-          switch (attribute.type) {
-            case 'component': {
-              const { attributes } = components[attribute.component];
-
-              if (attribute.repeatable) {
-                return {
-                  ...acc,
-                  [name]: transformSchema(
-                    yup.array().of(createModelSchema(attributes, nestedRemoved).nullable(false))
-                  ).test(arrayValidator(attribute, options)),
-                };
-              } else {
-                return {
-                  ...acc,
-                  [name]: transformSchema(createModelSchema(attributes, nestedRemoved).nullable()),
-                };
-              }
-            }
-            case 'dynamiczone':
-              return {
-                ...acc,
-                [name]: transformSchema(
-                  yup.array().of(
-                    yup.lazy(
-                      (
-                        data: SchemaUtils.Attribute.Value<SchemaUtils.Attribute.DynamicZone>[number]
-                      ) => {
-                        const attributes = components?.[data?.__component]?.attributes;
-
-                        const validation = yup
-                          .object()
-                          .shape({
-                            __component: yup.string().required().oneOf(Object.keys(components)),
-                          })
-                          .nullable(false);
-                        if (!attributes) {
-                          return validation;
-                        }
-
-                        return validation.concat(createModelSchema(attributes, nestedRemoved));
-                      }
-                    ) as unknown as yup.ObjectSchema<ObjectShape>
-                  )
-                ).test(arrayValidator(attribute, options)),
-              };
-            case 'media':
-              return {
-                ...acc,
-                // mixed().required() rejects null and undefined. An untouched multiple
-                // field is loaded as [], which would still publish.
-                [name]: transformSchema(
-                  attribute.multiple
-                    ? yup.mixed().test({
-                        name: 'media-required',
-                        message: translatedErrors.required,
-                        test(value: unknown) {
-                          if (options.status === 'draft' || !attribute.required) {
-                            return true;
-                          }
-
-                          return !Array.isArray(value) || value.length > 0;
-                        },
-                      })
-                    : yup.mixed()
-                ),
-              };
-            case 'relation':
-              return {
-                ...acc,
-                [name]: transformSchema(
-                  yup.lazy((value) => {
-                    if (!value) {
-                      return yup.mixed().nullable(true);
-                    } else if (Array.isArray(value)) {
-                      // If a relation value is an array, we expect
-                      // an array of objects with {id} properties, representing the related entities.
-                      return yup.array().of(
-                        yup.object().shape({
-                          id: yup.number().required(),
-                        })
-                      );
-                    } else if (typeof value === 'object') {
-                      // A realtion value can also be an object. Some API
-                      // repsonses return the number of entities in the relation
-                      // as { count: x }
-                      return yup.object();
-                    } else {
-                      return yup
-                        .mixed()
-                        .test(
-                          'type-error',
-                          'Relation values must be either null, an array of objects with {id} or an object.',
-                          () => false
-                        );
-                    }
-                  })
-                ),
-              };
-            default:
-              return {
-                ...acc,
-                [name]: transformSchema(createAttributeSchema(attribute)),
-              };
-          }
-        }, {})
-      )
-      /**
-       * TODO: investigate why an undefined object fails a check of `nullable`.
-       */
-      .default(null);
-
-  return createModelSchema(attributes, options.removedAttributes);
-};
-
-const createAttributeSchema = (
-  attribute: Exclude<
-    SchemaUtils.Attribute.AnyAttribute,
-    { type: 'dynamiczone' } | { type: 'component' } | { type: 'relation' }
-  >
-) => {
-  switch (attribute.type) {
-    case 'biginteger':
-      return yup.string().matches(/^-?\d*$/);
-    case 'boolean':
-      return yup.boolean().nullable();
-    case 'blocks':
-      return yup.mixed().test('isBlocks', translatedErrors.json, (value) => {
-        if (!value || Array.isArray(value)) {
-          return true;
-        } else {
-          return false;
-        }
-      });
-    case 'decimal':
-    case 'float':
-    case 'integer':
-      return yup.number();
-    case 'email':
-      return yup.string().email(translatedErrors.email);
-    case 'enumeration':
-      return yup.string().oneOf([...attribute.enum, null]);
-    case 'json':
-      return yup.mixed().test('isJSON', translatedErrors.json, (value) => {
-        /**
-         * We don't want to validate the JSON field if it's empty.
-         */
-        if (!value || (typeof value === 'string' && value.length === 0)) {
-          return true;
-        }
-
-        // If the value was created via content API and wasn't changed, then it's still an object
-        if (typeof value === 'object') {
-          try {
-            JSON.stringify(value);
-            return true;
-          } catch {
-            return false;
-          }
-        }
-
-        try {
-          JSON.parse(value);
-
-          return true;
-        } catch {
-          return false;
-        }
-      });
-    case 'password':
-      return yup.string().nullable();
-    case 'richtext':
-    case 'string':
-    case 'text':
-      return yup.string();
-    case 'uid':
-      return yup
-        .string()
-        .matches(attribute.regex ? new RegExp(attribute.regex) : /^[A-Za-z0-9-_.~]*$/);
-    default:
-      /**
-       * This allows any value.
-       */
-      return yup.mixed();
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
   }
 };
 
-// Helper function to return schema.nullable() if it exists, otherwise return schema
-const nullableSchema = <TSchema extends AnySchema>(schema: TSchema) => {
-  return schema?.nullable
-    ? schema.nullable()
-    : // In some cases '.nullable' will not be available on the schema.
-      // e.g. when the schema has been built using yup.lazy (e.g. for relations).
-      // In these cases we should just return the schema as it is.
-      schema;
+const isObject = (value: unknown) => Object.prototype.toString.call(value) === '[object Object]';
+
+const castString = (value: unknown) => {
+  if (isMissing(value) || typeof value === 'string' || Array.isArray(value) || isObject(value)) {
+    return value;
+  }
+
+  return String(value);
+};
+
+const castNumber = (value: unknown) => {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  const digits = value.replace(/\s/g, '');
+
+  return digits === '' ? NaN : Number(digits);
+};
+
+const castBoolean = (value: unknown) => {
+  if (/^(true|1)$/i.test(String(value))) {
+    return true;
+  }
+
+  return /^(false|0)$/i.test(String(value)) ? false : value;
+};
+
+const castObject = (value: unknown) => {
+  const parsed = parseJSON(value);
+
+  return isObject(parsed) ? parsed : null;
+};
+
+const castArray = (value: unknown) => {
+  if (value === undefined) {
+    return value;
+  }
+
+  const parsed = parseJSON(value);
+
+  return Array.isArray(parsed) ? parsed : null;
 };
 
 /* -------------------------------------------------------------------------------------------------
- * Validators
+ * Rules
  * -----------------------------------------------------------------------------------------------*/
-/**
- * Our validator functions can be preped with the
- * attribute and then have the schema piped through them.
- */
-type ValidationFn = (
-  attribute: Schema['attributes'][string],
-  options: ValidationOptions
-) => <TSchema extends AnySchema>(schema: TSchema) => TSchema;
 
-const addNullableValidation: ValidationFn = () => (schema) => {
-  return nullableSchema(schema);
-};
+interface Rule<TValue> {
+  test: (value: TValue) => boolean;
+  message: Message;
+}
 
-const addRequiredValidation: ValidationFn = (attribute, options) => (schema) => {
-  if (options.status === 'draft' || !attribute.required || attribute.type === 'password') {
+/** Only the first broken rule is reported, as a field shows one error. */
+const withRules = <TValue>(schema: z.ZodType<TValue>, rules: Rule<TValue>[]) => {
+  if (rules.length === 0) {
     return schema;
   }
 
-  if (attribute.required && 'required' in schema) {
-    return schema.required(translatedErrors.required);
-  }
+  return schema.refine((value) => rules.every(({ test }) => test(value)), {
+    error: (issue) => {
+      const message = rules.find(({ test }) => !test(issue.input as TValue))?.message;
 
-  return schema;
+      return typeof message === 'function' ? message(issue) : message;
+    },
+  });
 };
-
-const addMinLengthValidation: ValidationFn =
-  (attribute, options) =>
-  <TSchema extends AnySchema>(schema: TSchema): TSchema => {
-    // Skip minLength validation for draft
-    if (options.status === 'draft') {
-      return schema;
-    }
-
-    if (
-      'minLength' in attribute &&
-      attribute.minLength &&
-      Number.isInteger(attribute.minLength) &&
-      'min' in schema
-    ) {
-      return schema.min(attribute.minLength, {
-        ...translatedErrors.minLength,
-        values: {
-          min: attribute.minLength,
-        },
-      }) as TSchema;
-    }
-
-    return schema;
-  };
-
-const addMaxLengthValidation: ValidationFn =
-  (attribute) =>
-  <TSchema extends AnySchema>(schema: TSchema): TSchema => {
-    if (
-      'maxLength' in attribute &&
-      attribute.maxLength &&
-      Number.isInteger(attribute.maxLength) &&
-      'max' in schema
-    ) {
-      return schema.max(attribute.maxLength, {
-        ...translatedErrors.maxLength,
-        values: {
-          max: attribute.maxLength,
-        },
-      }) as TSchema;
-    }
-
-    return schema;
-  };
-
-const addMinValidation: ValidationFn =
-  (attribute, options) =>
-  <TSchema extends AnySchema>(schema: TSchema): TSchema => {
-    if (options.status === 'draft') {
-      return schema;
-    }
-
-    if ('min' in attribute && 'min' in schema) {
-      const min = toInteger(attribute.min);
-
-      if (min !== undefined) {
-        return schema.min(min, {
-          ...translatedErrors.min,
-          values: {
-            min,
-          },
-        }) as TSchema;
-      }
-    }
-
-    return schema;
-  };
-
-const addMaxValidation: ValidationFn =
-  (attribute) =>
-  <TSchema extends AnySchema>(schema: TSchema): TSchema => {
-    if ('max' in attribute) {
-      const max = toInteger(attribute.max);
-
-      if ('max' in schema && max !== undefined) {
-        return schema.max(max, {
-          ...translatedErrors.max,
-          values: {
-            max,
-          },
-        }) as TSchema;
-      }
-    }
-
-    return schema;
-  };
 
 const toInteger = (val?: string | number): number | undefined => {
   if (typeof val === 'number' || val === undefined) {
@@ -424,21 +163,360 @@ const toInteger = (val?: string | number): number | undefined => {
   }
 };
 
-const addRegexValidation: ValidationFn =
-  (attribute) =>
-  <TSchema extends AnySchema>(schema: TSchema): TSchema => {
-    if ('regex' in attribute && attribute.regex && 'matches' in schema) {
-      return schema.matches(new RegExp(attribute.regex), {
-        message: {
-          id: translatedErrors.regex.id,
-          defaultMessage: 'The value does not match the defined pattern.',
-        },
+const isRequired = (attribute: Attribute, { status }: ValidationOptions) =>
+  status !== 'draft' && !!attribute.required && attribute.type !== 'password';
 
-        excludeEmptyString: !attribute.required,
-      }) as TSchema;
+/**
+ * The limits of a string, an array or a number. A draft can be too short or too low, but never too
+ * long or too high.
+ */
+const getLimitRules = <TValue extends string | number | unknown[]>(
+  attribute: Attribute,
+  { status }: ValidationOptions
+): Rule<TValue>[] => {
+  const measure = (value: TValue) => (typeof value === 'number' ? value : value.length);
+  const rules: Rule<TValue>[] = [];
+
+  const getLimit = (key: 'min' | 'max') => {
+    const value = key in attribute ? toInteger((attribute as any)[key]) : undefined;
+
+    if (value !== undefined) {
+      return { value, message: translatedErrors[key] };
+    }
+
+    const length = (attribute as any)[`${key}Length`];
+
+    return length && Number.isInteger(length)
+      ? { value: length as number, message: translatedErrors[`${key}Length`] }
+      : undefined;
+  };
+
+  const min = status === 'draft' ? undefined : getLimit('min');
+  const max = getLimit('max');
+
+  if (min) {
+    rules.push({
+      test: (value) => measure(value) >= min.value,
+      message: intlError({ ...min.message, values: { min: min.value } }),
+    });
+  }
+
+  if (max) {
+    rules.push({
+      test: (value) => measure(value) <= max.value,
+      message: intlError({ ...max.message, values: { max: max.value } }),
+    });
+  }
+
+  return rules;
+};
+
+const matches = (regex: RegExp): Rule<string> => ({
+  test: (value) => value.search(regex) !== -1,
+  message: withPath(`must match the following: "${regex}"`),
+});
+
+/** The rules that the type of a text attribute brings. */
+const getTextRules = (attribute: Attribute): Rule<string>[] => {
+  switch (attribute.type) {
+    case 'biginteger':
+      return [matches(/^-?\d*$/)];
+    case 'email':
+      return [{ test: isEmail, message: intlError(translatedErrors.email) }];
+    case 'enumeration': {
+      const values: string[] = attribute.enum;
+
+      return [
+        {
+          test: (value) => values.includes(value),
+          message: withPath(`must be one of the following values: ${values.join(', ')}`),
+        },
+      ];
+    }
+    case 'uid':
+      return [matches(attribute.regex ? new RegExp(attribute.regex) : /^[A-Za-z0-9-_.~]*$/)];
+    default:
+      return [];
+  }
+};
+
+const isJSON = (value: unknown) => {
+  // An empty field is not checked. A value that came from the API is still an object.
+  if (!value) {
+    return true;
+  }
+
+  try {
+    if (typeof value === 'object') {
+      JSON.stringify(value);
+    } else {
+      JSON.parse(value as string);
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/* -------------------------------------------------------------------------------------------------
+ * createValidationSchema
+ * -----------------------------------------------------------------------------------------------*/
+
+/** Any value. With `z.any()`, an object that lacks the key is rejected before the rules run. */
+const ANY = z.transform((value: unknown) => value);
+
+/** Picks the schema from the value, and reports the issues of that schema only. */
+const dynamic = (getSchema: (value: any) => z.ZodType): z.ZodType =>
+  ANY.check((payload) => {
+    const result = getSchema(payload.value)._zod.run(
+      { value: payload.value, issues: [] },
+      { async: false }
+    ) as z.core.ParsePayload;
+
+    payload.value = result.value;
+    payload.issues.push(...result.issues);
+  });
+
+const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The removed attributes that are inside of `name`, with a path that starts from there. */
+const getNestedRemoved = (removed: string[], name: string): string[] => {
+  if (removed.length === 0) {
+    return removed;
+  }
+
+  const prefix = `${name}.`;
+  // Match both numeric indices [0] and __temp_key__ values [some_key]
+  const bracketRegex = new RegExp(`^${escapeRegex(name)}\\[[^\\]]+\\]\\.`);
+
+  return removed
+    .filter((path) => path.startsWith(prefix) || bracketRegex.test(path))
+    .map((path) =>
+      path.startsWith(prefix) ? path.slice(prefix.length) : path.replace(bracketRegex, '')
+    );
+};
+
+/**
+ * Builds the schema that checks the values of an entry. Error messages that are translations go
+ * through `intlError`: read them with `getValidationErrors`.
+ */
+const createValidationSchema = (
+  attributes: Attributes = {},
+  components: ComponentsDictionary = {},
+  options: ValidationOptions = { status: null }
+): z.ZodType<Record<string, any>> => {
+  const withCast = (cast: (value: unknown) => unknown, schema: z.ZodType): z.ZodType =>
+    options.strict ? schema : z.preprocess(cast, schema);
+
+  // Large models use the same component in many places, so each one is built once, on first use
+  const componentSchemas = new Map<string, z.ZodType>();
+
+  const getComponentSchema = (uid: string, removed: string[]): z.ZodType => {
+    const key = JSON.stringify([uid, removed]);
+    let schema = componentSchemas.get(key);
+
+    if (!schema) {
+      schema = createModelSchema(components[uid].attributes, removed);
+      componentSchemas.set(key, schema);
     }
 
     return schema;
   };
 
-export { createYupSchema };
+  const createArraySchema = (attribute: Attribute, item: z.ZodType) => {
+    const required = isRequired(attribute, options);
+    const array = withRules<unknown[]>(
+      z.array(item, { error: typeError('array', required ? REQUIRED : undefined) }),
+      [
+        ...getLimitRules<unknown[]>(attribute, options),
+        ...(required ? [{ test: (value: unknown[]) => value.length > 0, message: REQUIRED }] : []),
+      ]
+    );
+
+    return withCast(castArray, required ? array : array.nullish());
+  };
+
+  const createTextSchema = (attribute: Attribute) => {
+    const required = isRequired(attribute, options);
+    const rules = getTextRules(attribute);
+
+    if (required) {
+      rules.push({ test: (value) => value !== '', message: REQUIRED });
+    }
+
+    rules.push(...getLimitRules<string>(attribute, options));
+
+    if ('regex' in attribute && attribute.regex) {
+      const regex = new RegExp(attribute.regex);
+
+      rules.push({
+        test: (value) => (value === '' && !attribute.required) || value.search(regex) !== -1,
+        message: intlError({
+          id: translatedErrors.regex.id,
+          defaultMessage: 'The value does not match the defined pattern.',
+        }),
+      });
+    }
+
+    const text = withRules(
+      z.string({ error: typeError('string', required ? REQUIRED : undefined) }),
+      rules
+    );
+
+    return withCast(castString, required ? text : text.nullish());
+  };
+
+  /** A value of any type, `null` included. */
+  const createAnySchema = (attribute: Attribute, rules: Rule<unknown>[] = []) =>
+    withRules<unknown>(ANY, [
+      ...rules,
+      ...(isRequired(attribute, options)
+        ? [{ test: (value: unknown) => !isMissing(value), message: REQUIRED }]
+        : []),
+    ]);
+
+  const relationItems = z.array(
+    withCast(
+      castObject,
+      z.looseObject(
+        { id: withCast(castNumber, z.number({ error: typeError('number') })) },
+        { error: typeError('object') }
+      )
+    )
+  );
+
+  const relationSchema = dynamic((value) => {
+    if (Array.isArray(value)) {
+      return relationItems;
+    }
+
+    // Some API responses hold the number of related entries, as { count: x }
+    return !value || typeof value === 'object' ? z.any() : invalidRelation;
+  });
+
+  const createAttributeSchema = (attribute: Attribute, removed: string[]): z.ZodType => {
+    const required = isRequired(attribute, options);
+
+    switch (attribute.type) {
+      case 'component': {
+        const component = z.lazy(() => getComponentSchema(attribute.component, removed));
+
+        if (attribute.repeatable) {
+          return createArraySchema(attribute, withCast(castObject, component));
+        }
+
+        return withCast(
+          castObject,
+          required
+            ? withRules<unknown>(ANY, [
+                { test: (value) => !isMissing(value), message: REQUIRED },
+              ]).pipe(component)
+            : // Without a value, the cast gives null
+              options.strict
+              ? component.nullish()
+              : component.nullable()
+        );
+      }
+      case 'dynamiczone':
+        return createArraySchema(
+          attribute,
+          dynamic((value) => {
+            const uid = value?.__component;
+
+            return typeof uid === 'string' && uid in components
+              ? withCast(castObject, getComponentSchema(uid, removed))
+              : unknownComponent;
+          })
+        );
+      case 'media':
+        return createAnySchema(
+          attribute,
+          // An untouched multiple field is loaded as [], which would still publish
+          attribute.multiple && required
+            ? [
+                {
+                  test: (value) => !Array.isArray(value) || value.length > 0,
+                  message: REQUIRED,
+                },
+              ]
+            : []
+        );
+      case 'relation':
+        return relationSchema;
+      case 'boolean': {
+        const boolean = z.boolean({ error: typeError('boolean', required ? REQUIRED : undefined) });
+
+        return withCast(castBoolean, required ? boolean : boolean.nullish());
+      }
+      case 'decimal':
+      case 'float':
+      case 'integer': {
+        const number = withRules(
+          z.number({ error: typeError('number', required ? REQUIRED : undefined) }),
+          getLimitRules<number>(attribute, options)
+        );
+
+        return withCast(castNumber, required ? number : number.nullish());
+      }
+      case 'blocks':
+        return createAnySchema(attribute, [
+          {
+            test: (value) => !value || Array.isArray(value),
+            message: intlError(translatedErrors.json),
+          },
+        ]);
+      case 'json':
+        return createAnySchema(attribute, [
+          { test: isJSON, message: intlError(translatedErrors.json) },
+        ]);
+      case 'biginteger':
+      case 'email':
+      case 'enumeration':
+      case 'password':
+      case 'richtext':
+      case 'string':
+      case 'text':
+      case 'uid':
+        return createTextSchema(attribute);
+      default:
+        return createAnySchema(attribute);
+    }
+  };
+
+  const unknownComponent = z.looseObject(
+    {
+      __component: z.string({ error: typeError('string') }).refine(() => false, {
+        error: withPath(
+          `must be one of the following values: ${Object.keys(components).join(', ')}`
+        ),
+      }),
+    },
+    { error: typeError('object') }
+  );
+
+  const createModelSchema = (
+    attributes: Attributes,
+    removed: string[] = []
+  ): z.ZodType<Record<string, any>> => {
+    const shape: Record<string, z.ZodType> = {};
+
+    for (const [name, attribute] of Object.entries(attributes)) {
+      // An attribute that is not visible is not validated
+      if (!DOCUMENT_META_FIELDS.includes(name) && !removed.includes(name)) {
+        shape[name] = createAttributeSchema(attribute, getNestedRemoved(removed, name));
+      }
+    }
+
+    return z.looseObject(shape, { error: typeError('object') });
+  };
+
+  return createModelSchema(attributes, options.removedAttributes);
+};
+
+const invalidRelation = z.any().refine(() => false, {
+  error: 'Relation values must be either null, an array of objects with {id} or an object.',
+});
+
+export { createValidationSchema };
+export type { ValidationOptions };

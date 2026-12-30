@@ -1,10 +1,9 @@
 import createContext from 'unit-test-utils/create-context';
+import { z } from '@strapi/utils';
 import contentTypes from '../content-types';
 
 jest.mock('../validation', () => ({
-  createModelConfigurationSchema: jest.fn(() => ({
-    validate: jest.fn(async (body: unknown) => body),
-  })),
+  createModelConfigurationSchema: jest.fn(() => z.any()),
   validateKind: jest.fn(),
 }));
 

@@ -1,38 +1,30 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 
-const validateGetNonLocalizedAttributesSchema = yup
-  .object()
-  .shape({
-    model: yup.string().required(),
-    id: yup.mixed().when('model', {
-      is: (model: any) => strapi.contentType(model)?.kind === 'singleType',
-      then: yup.strapiID().nullable(),
-      otherwise: yup.strapiID().required(),
-    }),
-    locale: yup.string().required(),
+const validateGetNonLocalizedAttributesSchema = schemas.dynamic((body) =>
+  z.strictObject({
+    model: schemas.requiredString(),
+    id:
+      strapi.contentType(body?.model)?.kind === 'singleType'
+        ? schemas.strapiID().nullish()
+        : schemas.strapiID(),
+    locale: schemas.requiredString(),
   })
-  .noUnknown()
-  .required();
+);
 
-const validateGetNonLocalizedAttributesInput = validateYupSchema(
+const validateGetNonLocalizedAttributesInput = validateSchema(
   validateGetNonLocalizedAttributesSchema
 );
 
-const validateFillFromLocaleInputSchema = yup
-  .object()
-  .shape({
-    documentId: yup.string().when('collectionType', {
-      is: 'single-types',
-      then: (schema) => schema.nullable(),
-      otherwise: (schema) => schema.required(),
-    }),
-    sourceLocale: yup.string().required(),
-    targetLocale: yup.string().required(),
-    collectionType: yup.string().oneOf(['collection-types', 'single-types']).required(),
+const validateFillFromLocaleInputSchema = schemas.dynamic((body) =>
+  z.strictObject({
+    documentId:
+      body?.collectionType === 'single-types' ? z.string().nullish() : schemas.requiredString(),
+    sourceLocale: schemas.requiredString(),
+    targetLocale: schemas.requiredString(),
+    collectionType: z.enum(['collection-types', 'single-types']),
   })
-  .noUnknown()
-  .required();
+);
 
-const validateFillFromLocaleInput = validateYupSchema(validateFillFromLocaleInputSchema);
+const validateFillFromLocaleInput = validateSchema(validateFillFromLocaleInputSchema);
 
 export { validateGetNonLocalizedAttributesInput, validateFillFromLocaleInput };

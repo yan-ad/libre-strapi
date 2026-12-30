@@ -6,7 +6,7 @@ const z = require('zod/v4');
 // A single role relation entry, referenced by numeric `id` (legacy) or by
 // `documentId` (the v5 default), but must carry at least one of them. The
 // detailed rules (min one role on create, cannot remove the last role on
-// update) stay in the Yup controller validator.
+// update) stay in the controller validator.
 const roleRelationEntry = z
   .object({
     id: z.union([z.number(), z.string()]).optional(),

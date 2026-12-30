@@ -1,14 +1,33 @@
-/* eslint-disable no-template-curly-in-string */
-import { yup, strings } from '@strapi/utils';
+import { schemas, strings, z } from '@strapi/utils';
 import _ from 'lodash';
-import { TestConfig } from 'yup';
+
+const { withPath } = schemas;
+
+const positiveInteger = () =>
+  z
+    .number()
+    .refine(Number.isInteger, { error: withPath('must be an integer') })
+    .refine((value) => value > 0, { error: withPath('must be a positive number') });
 
 export const validators = {
-  required: yup.boolean(),
-  unique: yup.boolean(),
-  minLength: yup.number().integer().positive(),
-  maxLength: yup.number().integer().positive(),
+  required: z.boolean().optional(),
+  unique: z.boolean().optional(),
+  minLength: positiveInteger().optional(),
+  maxLength: positiveInteger(),
 };
+
+/**
+ * A string from a list that is only known at runtime. The list may be empty. A value of a wrong type
+ * gets both messages, so API clients always see the allowed values.
+ */
+export const oneOf = (
+  values: ReadonlyArray<unknown>,
+  schema: z.ZodType<string | null> = z.string()
+) =>
+  schema.refine((value) => values.includes(value), {
+    error: withPath(`must be one of the following values: ${_.uniq(values).join(', ')}`),
+    when: ({ value }) => value !== undefined,
+  });
 
 export const NAME_REGEX = /^[A-Za-z][_0-9A-Za-z]*$/;
 export const COLLECTION_NAME_REGEX = /^[A-Za-z][-_0-9A-Za-z]*$/;
@@ -19,89 +38,65 @@ export const KEBAB_BASE_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Fully-qualified content-type uid: `api::a.a` / `plugin::p.p` / `strapi::x` / `admin::x`.
 export const CONTENT_TYPE_UID_REGEX = /^((strapi|admin)::[\w-]+|(api|plugin)::[\w-]+\.[\w-]+)$/;
 
-export type CommonTestConfig = TestConfig<unknown | undefined, Record<string, unknown>>;
+const matches = (regex: RegExp, message: string) =>
+  z.refine<string>((value) => value === '' || regex.test(value), { error: withPath(message) });
 
-export const isValidName: CommonTestConfig = {
-  name: 'isValidName',
-  message: `\${path} must match the following regex: ${NAME_REGEX}`,
-  test: (val: unknown) => val === '' || NAME_REGEX.test(val as string),
-};
+export const isValidName = matches(NAME_REGEX, `must match the following regex: ${NAME_REGEX}`);
 
-export const isValidIcon: CommonTestConfig = {
-  name: 'isValidIcon',
-  message: `\${path} is not a valid icon name. Make sure your icon name starts with an alphanumeric character and only includes alphanumeric characters or dashes.`,
-  test: (val) => val === '' || ICON_REGEX.test(val as string),
-};
+export const isValidIcon = matches(
+  ICON_REGEX,
+  'is not a valid icon name. Make sure your icon name starts with an alphanumeric character and only includes alphanumeric characters or dashes.'
+);
 
-export const isValidUID: CommonTestConfig = {
-  name: 'isValidUID',
-  message: `\${path} must match the following regex: ${UID_REGEX}`,
-  test: (val) => val === '' || UID_REGEX.test(val as string),
-};
+export const isValidCategoryName = matches(
+  CATEGORY_NAME_REGEX,
+  'must start with a letter and only contain letters, numbers, dashes and underscores'
+);
 
-export const isValidCategoryName: CommonTestConfig = {
-  name: 'isValidCategoryName',
-  message: `\${path} must start with a letter and only contain letters, numbers, dashes and underscores`,
-  test: (val) => val === '' || CATEGORY_NAME_REGEX.test(val as string),
-};
+export const isValidCollectionName = matches(
+  COLLECTION_NAME_REGEX,
+  `must match the following regex: ${COLLECTION_NAME_REGEX}`
+);
 
-export const isValidCollectionName: CommonTestConfig = {
-  name: 'isValidCollectionName',
-  message: `\${path} must match the following regex: ${COLLECTION_NAME_REGEX}`,
-  test: (val) => val === '' || COLLECTION_NAME_REGEX.test(val as string),
-};
+/** Runs even when the attribute itself has errors, so that all of them are reported at once. */
+export const isValidKey = (key: string) =>
+  z.refine<unknown>(() => NAME_REGEX.test(key), {
+    error: `Attribute name '${key}' must match the following regex: ${NAME_REGEX}`,
+    when: () => true,
+  });
 
-export const isValidKey = (key: string): CommonTestConfig => ({
-  name: 'isValidKey',
-  message: `Attribute name '${key}' must match the following regex: ${NAME_REGEX}`,
-  test: () => NAME_REGEX.test(key),
-});
+export const isValidEnum = z.refine<string>(
+  (value) => value === '' || !strings.startsWithANumber(value),
+  { error: withPath('should not start with number') }
+);
 
-export const isValidEnum: CommonTestConfig = {
-  name: 'isValidEnum',
-  message: '${path} should not start with number',
-  test: (val) => val === '' || !strings.startsWithANumber(val as string),
-};
+export const areEnumValuesUnique = z.refine<unknown[]>(
+  (values) => new Set(values).size === values.length,
+  {
+    error: withPath('cannot contain duplicate values'),
+    // Runs even when an item is invalid
+    when: ({ value }) => Array.isArray(value),
+  }
+);
 
-export const areEnumValuesUnique: CommonTestConfig = {
-  name: 'areEnumValuesUnique',
-  message: '${path} cannot contain duplicate values',
-  test(values) {
-    // A missing value is reported by `required`
-    if (Array.isArray(values) === false) {
-      return true;
-    }
+export const isValidRegExpPattern = z.refine<string>(
+  (value) => value === '' || !!new RegExp(value),
+  { error: withPath('must be a valid RexExp pattern string') }
+);
 
-    const filtered = [...new Set(values as string[])];
-
-    return filtered.length === (values as string[]).length;
-  },
-};
-
-export const isValidRegExpPattern: CommonTestConfig = {
-  name: 'isValidRegExpPattern',
-  message: '${path} must be a valid RexExp pattern string',
-  test: (val) => val === '' || !!new RegExp(val as string),
-};
-
-export const isValidDefaultJSON: CommonTestConfig = {
-  name: 'isValidDefaultJSON',
-  message: '${path} is not a valid JSON',
-  test(val) {
-    if (val === undefined) {
-      return true;
-    }
-
-    if (_.isNumber(val) || _.isNull(val) || _.isObject(val) || Array.isArray(val)) {
+export const isValidDefaultJSON = z.refine<unknown>(
+  (value) => {
+    if (value === undefined || _.isNumber(value) || _.isNull(value) || _.isObject(value)) {
       return true;
     }
 
     try {
-      JSON.parse(val as string);
+      JSON.parse(value as string);
 
       return true;
     } catch {
       return false;
     }
   },
-};
+  { error: withPath('is not a valid JSON') }
+);

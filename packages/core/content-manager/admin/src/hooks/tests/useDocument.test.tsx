@@ -5,13 +5,13 @@ import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router-dom';
 
 import { mockData } from '../../../tests/mockData';
-import { createYupSchema } from '../../utils/validation';
+import { createValidationSchema } from '../../utils/validation';
 import { useDocument, useDoc } from '../useDocument';
 
 jest.mock('../../utils/validation', () => {
   const actual = jest.requireActual('../../utils/validation');
 
-  return { ...actual, createYupSchema: jest.fn(actual.createYupSchema) };
+  return { ...actual, createValidationSchema: jest.fn(actual.createValidationSchema) };
 });
 
 describe('useDocument', () => {
@@ -132,20 +132,20 @@ describe('useDocument', () => {
       documentId: '12345',
     };
 
-    jest.mocked(createYupSchema).mockClear();
+    jest.mocked(createValidationSchema).mockClear();
 
     const { result } = renderHook(() => [useDocument(args), useDocument(args)] as const);
 
     await waitFor(() => expect(result.current[0].isLoading).toBe(false));
 
     // Mounting the hooks doesn't build anything
-    expect(createYupSchema).not.toHaveBeenCalled();
+    expect(createValidationSchema).not.toHaveBeenCalled();
 
     const [first, second] = result.current;
     const document = { documentId: '12345', id: 1, postal_code: 12 };
 
     expect(first.validate(document)).toEqual(second.validate(document));
-    expect(createYupSchema).toHaveBeenCalledTimes(1);
+    expect(createValidationSchema).toHaveBeenCalledTimes(1);
   });
 
   it('should throw the validate function if called before the schema has been loaded', async () => {

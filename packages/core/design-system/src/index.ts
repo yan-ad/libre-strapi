@@ -19,6 +19,7 @@ export * as Modal from './components/Modal';
 export * as Popover from './components/Popover';
 export { ProgressBar } from './components/ProgressBar';
 export * as Radio from './components/Radio';
+export { MultiSelect, SingleSelect } from './components/Select';
 export { CrumbSimpleMenu, MenuItem, SimpleMenu } from './components/SimpleMenu';
 export { Switch } from './components/Switch';
 export { RawTbody, RawThead, RawTr, Tbody, Thead, Tr } from './components/Table';

@@ -7,7 +7,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
 }
 
 .c6 {
-  background: #eaeaef;
+  background: #ebebec;
 }
 
 .c8 {
@@ -18,23 +18,17 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
 }
 
 .c11 {
-  border-radius: 4px;
-  cursor: pointer;
   flex: 1;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
   width: 100%;
 }
 
-.c15 {
-  border-radius: 4px;
-  cursor: pointer;
+.c14 {
   padding-inline-start: 7px;
   padding-inline-end: 7px;
   padding-block-start: 4px;
 }
 
-.c28 {
+.c26 {
   max-width: 100%;
   padding-block-end: 20px;
   padding-inline-start: 12px;
@@ -42,47 +36,39 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   padding-block-start: 20px;
 }
 
-.c31 {
+.c29 {
   padding-inline-start: 12px;
   padding-inline-end: 12px;
 }
 
-.c32 {
+.c30 {
   position: relative;
 }
 
-.c33 {
+.c31 {
   min-width: 0;
 }
 
-.c35 {
-  background: #eaeaef;
-  min-width: 20px;
-  padding-inline-start: 8px;
-  padding-inline-end: 8px;
+.c33 {
+  background: #ebebec;
+  color: #65656e;
 }
 
-.c40 {
-  border-radius: 4px;
-  cursor: pointer;
-  display: inline-flex;
-}
-
-.c43 {
+.c36 {
   margin-inline-start: 0;
   margin-inline-end: 0;
 }
 
-.c52 {
+.c45 {
   text-align: center;
   width: 24px;
 }
 
-.c54 {
+.c47 {
   padding-inline-start: 8px;
 }
 
-.c60 {
+.c53 {
   border-radius: 4px;
   padding-block-end: 4px;
   padding-inline-end: 12px;
@@ -90,16 +76,16 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   width: 100%;
 }
 
-.c61 {
+.c54 {
   width: 100%;
 }
 
-.c63 {
+.c56 {
   flex: 1;
   min-width: 0px;
 }
 
-.c64 {
+.c57 {
   overflow: hidden;
 }
 
@@ -132,14 +118,14 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   display: inline-flex;
 }
 
-.c19 {
+.c17 {
   gap: 4px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c20 {
+.c18 {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
@@ -147,62 +133,55 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   display: flex;
 }
 
-.c29 {
+.c27 {
   gap: 24px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c30 {
+.c28 {
   gap: 8px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c36 {
+.c34 {
   align-items: center;
   justify-content: center;
   flex-direction: row;
   display: inline-flex;
 }
 
-.c39 {
+.c35 {
   gap: 4px;
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c41 {
-  align-items: center;
-  justify-content: center;
-  flex-direction: row;
-  display: flex;
-}
-
-.c44 {
+.c37 {
   gap: 8px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c45 {
+.c38 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c56 {
+.c49 {
   gap: 2px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c62 {
+.c55 {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
@@ -217,51 +196,42 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   color: currentcolor;
 }
 
-.c14 {
+.c13 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c34 {
+.c32 {
   font-weight: 600;
   text-transform: uppercase;
   font-size: 1.1rem;
   line-height: 1.45;
-  color: #666687;
+  color: #65656e;
 }
 
-.c38 {
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 1.1rem;
-  line-height: 1rem;
-  color: #666687;
-  line-height: 1rem;
-}
-
-.c50 {
+.c43 {
   font-size: 1.6rem;
   line-height: 1.5;
   color: currentcolor;
 }
 
-.c55 {
+.c48 {
   font-size: 1.6rem;
   line-height: 1.5;
-  color: #32324d;
+  color: #18181b;
   font-weight: 500;
 }
 
-.c65 {
+.c58 {
   font-size: 1.6rem;
   line-height: 32px;
   color: currentcolor;
   line-height: 32px;
 }
 
-.c17 {
+.c15 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -272,91 +242,10 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   width: 1px;
 }
 
-.c37 {
-  border-radius: 4px;
-  padding-block: 0.7rem;
-}
-
-.c13 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #4945ff;
-  background: #4945ff;
-  color: #ffffff;
-}
-
-.c13:hover {
-  border: 1px solid #7b79ff;
-  background: #7b79ff;
-}
-
-.c13:active {
-  border: 1px solid #4945ff;
-  background: #4945ff;
-}
-
-.c13[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c16 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-}
-
-.c16:hover {
-  background-color: #f6f6f9;
-}
-
-.c16:active {
-  background-color: #eaeaef;
-}
-
-.c16[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c42 {
-  text-decoration: none;
-  padding-block: 0.7rem;
-  padding-inline: 0.7rem;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #32324d;
-}
-
-.c42 svg {
-  fill: #8e8ea9;
-}
-
-.c42:hover {
-  background-color: #f6f6f9;
-}
-
-.c42:active {
-  background-color: #eaeaef;
-}
-
-.c42[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c25 {
+.c23 {
   border: none;
-  border-radius: 4px;
-  color: #32324d;
+  border-radius: 12px;
+  color: #18181b;
   font-weight: 400;
   font-size: 1.6rem;
   line-height: 2.4rem;
@@ -368,23 +257,23 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   padding-block: 8px;
 }
 
-.c25::placeholder {
-  color: #666687;
+.c23::placeholder {
+  color: #65656e;
   opacity: 1;
 }
 
-.c25[aria-disabled='true'] {
+.c23[aria-disabled='true'] {
   color: inherit;
 }
 
-.c25:focus {
+.c23:focus {
   outline: none;
   box-shadow: none;
 }
 
-.c21 {
-  border: 1px solid #dcdce4;
-  border-radius: 4px;
+.c19 {
+  border: 1px solid #dedee0;
+  border-radius: 12px;
   background: #ffffff;
   padding-inline-start: 16px;
   position: relative;
@@ -394,19 +283,19 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   transition-duration: 0.2s;
 }
 
-.c21:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
+.c19:focus-within {
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
-.c26 {
+.c24 {
   width: 100%;
   height: 100%;
   overflow: hidden;
   display: flex;
 }
 
-.c27 {
+.c25 {
   min-width: 100%;
 }
 
@@ -416,69 +305,69 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   flex-shrink: 0;
 }
 
-.c24 {
+.c22 {
   font-size: 1rem;
 }
 
-.c24 path {
-  fill: #8e8ea9;
+.c22 path {
+  fill: #83838c;
 }
 
-.c18 {
-  border-radius: 4px;
-  border: 1px solid #eaeaef;
+.c16 {
+  border-radius: 12px;
+  border: 1px solid #ebebec;
 }
 
-.c18:focus-within .c23 {
-  fill: #4945ff;
+.c16:focus-within .c21 {
+  fill: #0070db;
 }
 
-.c22 {
-  border: 1px solid #eaeaef;
+.c20 {
+  border: 1px solid #ebebec;
   padding: 0 0 0 8px;
-  color: #32324d;
+  color: #18181b;
   outline: none;
   box-shadow: none;
   transition-property: border-color,box-shadow,fill;
   transition-duration: 0.2s;
 }
 
-.c22:hover button {
+.c20:hover button {
   cursor: pointer;
 }
 
-.c22:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
+.c20:focus-within {
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
-.c22 >input::-ms-clear {
+.c20 >input::-ms-clear {
   display: none;
   width: 0;
   height: 0;
 }
 
-.c22 >input::-ms-reveal {
+.c20 >input::-ms-reveal {
   display: none;
   width: 0;
   height: 0;
 }
 
-.c22 >input::-webkit-search-decoration,
-.c22 >input::-webkit-search-cancel-button,
-.c22 >input::-webkit-search-results-button,
-.c22 >input::-webkit-search-results-decoration {
+.c20 >input::-webkit-search-decoration,
+.c20 >input::-webkit-search-cancel-button,
+.c20 >input::-webkit-search-results-button,
+.c20 >input::-webkit-search-results-decoration {
   display: none;
 }
 
 .c0 {
   width: 23.2rem;
-  background: #f6f6f9;
+  background: #f5f5f5;
   position: sticky;
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  border-right: 1px solid #dcdce4;
+  border-right: 1px solid #dedee0;
   z-index: 1;
 }
 
@@ -494,34 +383,34 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   position: relative;
 }
 
-.c59 {
+.c52 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   text-decoration: none;
   height: 32px;
-  color: #32324d;
+  color: #18181b;
 }
 
-.c59>div {
+.c52>div {
   padding-left: calc(0 * 24px + 12px);
 }
 
-.c59.active>div {
-  background-color: #f0f0ff;
-  color: #271fe0;
+.c52.active>div {
+  background-color: #e6f3fe;
+  color: #0059b0;
   font-weight: 500;
 }
 
-.c59:hover.active>div {
-  background-color: #f0f0ff;
+.c52:hover.active>div {
+  background-color: #e6f3fe;
 }
 
-.c59:hover>div {
-  background-color: #f6f6f9;
+.c52:hover>div {
+  background-color: #f5f5f5;
 }
 
-.c59:focus-visible {
+.c52:focus-visible {
   outline-offset: -2px;
 }
 
@@ -530,7 +419,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   height: 6.4rem;
 }
 
-.c53 {
+.c46 {
   cursor: pointer;
   width: 100%;
   border: none;
@@ -538,24 +427,24 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   background: transparent;
   display: flex;
   align-items: center;
-  border-radius: 4px;
+  border-radius: 12px;
   padding-left: 12px;
   padding-right: 12px;
   padding-top: 8px;
   padding-bottom: 8px;
 }
 
-.c53:hover {
-  background-color: #f6f6f9;
+.c46:hover {
+  background-color: #f5f5f5;
 }
 
-.c57 .c58>div {
+.c50 .c51>div {
   padding-left: 36px;
 }
 
-.c46 {
+.c39 {
   position: relative;
-  border-radius: 4px;
+  border-radius: 12px;
   padding-right: 12px;
   padding-block: 8px;
   padding-left: 12px;
@@ -565,12 +454,12 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   outline-offset: -1px;
 }
 
-.c46:hover,
-.c46:has([data-state='open']) {
-  background-color: #f6f6f9;
+.c39:hover,
+.c39:has([data-state='open']) {
+  background-color: #f5f5f5;
 }
 
-.c47 {
+.c40 {
   display: flex;
   align-items: center;
   flex: 1;
@@ -578,32 +467,32 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   gap: 8px;
   height: 100%;
   text-decoration: none;
-  color: #32324d;
+  color: #18181b;
 }
 
-.c47.active {
-  color: #271fe0;
+.c40.active {
+  color: #0059b0;
   font-weight: 500;
 }
 
-.c47::before {
+.c40::before {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.c47:focus-visible {
+.c40:focus-visible {
   outline-offset: -2px;
 }
 
-.c48 {
+.c41 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 16px;
 }
 
-.c49::before {
+.c42::before {
   content: '';
   width: 4px;
   height: 4px;
@@ -611,7 +500,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
   background-color: currentColor;
 }
 
-.c51 {
+.c44 {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -620,13 +509,13 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
 }
 
 @media (min-width: 768px) {
-  .c28 {
+  .c26 {
     max-width: 23.2rem;
   }
 }
 
 @media (min-width: 1080px) {
-  .c28 {
+  .c26 {
     padding-block-end: 16px;
     padding-inline-start: 0;
     padding-inline-end: 0;
@@ -635,34 +524,34 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
 }
 
 @media (min-width: 1080px) {
-  .c31 {
+  .c29 {
     padding-inline-start: 20px;
     padding-inline-end: 20px;
   }
 }
 
 @media (min-width: 1080px) {
-  .c43 {
+  .c36 {
     margin-inline-start: 8px;
     margin-inline-end: 8px;
   }
 }
 
 @media (min-width: 1080px) {
-  .c60 {
+  .c53 {
     padding-block-end: 0;
     padding-block-start: 0;
   }
 }
 
 @media (min-width: 1080px) {
-  .c44 {
+  .c37 {
     gap: 2px;
   }
 }
 
 @media (min-width: 1080px) {
-  .c62 {
+  .c55 {
     gap: 4px;
   }
 }
@@ -674,81 +563,44 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
 }
 
 @media (min-width: 768px) {
-  .c50 {
+  .c43 {
     font-size: 1.4rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c50 {
+  .c43 {
     line-height: 1.43;
   }
 }
 
 @media (min-width: 768px) {
-  .c55 {
+  .c48 {
     font-size: 1.4rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c55 {
+  .c48 {
     line-height: 1.43;
   }
 }
 
 @media (min-width: 768px) {
-  .c65 {
+  .c58 {
     font-size: 1.4rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c13 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c13 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c16 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c16 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c42 {
-    padding-block: 0.2rem;
-    padding-inline: 0.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c42 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c25 {
+  .c23 {
     font-size: 1.4rem;
     line-height: 2.2rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c25 {
+  .c23 {
     padding-block: 4px;
   }
 }
@@ -759,7 +611,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
     position: sticky;
     top: 0;
     overflow: hidden;
-    border-right: 1px solid #eaeaef;
+    border-right: 1px solid #ebebec;
     overscroll-behavior: contain;
   }
 }
@@ -805,11 +657,12 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
       >
         <button
           aria-disabled="false"
-          class="c11 c12 c13"
+          class="c11 c12 button button--primary button--sm button--full-width"
+          data-slot="button"
           type="submit"
         >
           <span
-            class="c14"
+            class="c13"
           >
             Save
           </span>
@@ -818,17 +671,18 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
           aria-disabled="false"
           aria-expanded="false"
           aria-haspopup="menu"
-          class="c15 c12 c16"
+          class="c14 c12 button button--tertiary button--sm"
+          data-slot="button"
           data-state="closed"
-          id="radix-:r0:"
+          id="radix-_r_0_"
           type="button"
         >
           <span
-            class="c14"
+            class="c13"
           >
             <svg
               aria-hidden="true"
-              fill="#8e8ea9"
+              fill="#83838c"
               focusable="false"
               height="16"
               viewBox="0 0 32 32"
@@ -840,7 +694,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
               />
             </svg>
             <span
-              class="c17"
+              class="c15"
             >
               More actions
             </span>
@@ -848,20 +702,20 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
         </button>
       </div>
       <div
-        class="c18"
+        class="c16"
       >
         <div
-          class="c19"
+          class="c17"
         >
           <span
-            class="c17"
+            class="c15"
           />
           <div
-            class="c20 c21 c22"
+            class="c18 c19 c20"
           >
             <svg
               aria-hidden="true"
-              class="c23 c24"
+              class="c21 c22"
               fill="currentColor"
               height="16"
               viewBox="0 0 32 32"
@@ -875,8 +729,8 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
             <input
               aria-disabled="false"
               aria-label="Search"
-              class="c25"
-              id=":r2:"
+              class="c23"
+              id="_r_2_"
               name="search_contentType"
               placeholder="Search"
               type="search"
@@ -887,7 +741,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
       </div>
     </div>
     <div
-      class="c26"
+      class="c24"
       dir="ltr"
       style="position: relative; --radix-scroll-area-corner-width: 0px; --radix-scroll-area-corner-height: 0px;"
     >
@@ -895,7 +749,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
         [data-radix-scroll-area-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-scroll-area-viewport]::-webkit-scrollbar{display:none}
       </style>
       <div
-        class="c27"
+        class="c25"
         data-radix-scroll-area-viewport=""
         style="overflow-x: scroll; overflow-y: scroll;"
       >
@@ -903,49 +757,50 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
           style="min-width: 100%; display: table;"
         >
           <div
-            class="c28"
+            class="c26"
           >
             <ul
-              class="c29"
+              class="c27"
             >
               <li>
                 <div
-                  class="c30"
+                  class="c28"
                 >
                   <div
-                    class="c31"
+                    class="c29"
                   >
                     <div
-                      class="c32 c20"
+                      class="c30 c18"
                     >
                       <div
-                        class="c33 c10"
+                        class="c31 c10"
                       >
                         <span
-                          class="c34"
+                          class="c32"
                         >
                           Collection Types
                         </span>
                         <div
-                          class="c35 c36 c37"
+                          class="c33 c34 chip chip--md"
                         >
                           <span
-                            class="c38"
+                            class="chip__label"
                           >
                             2
                           </span>
                         </div>
                       </div>
                       <div
-                        class="c39"
+                        class="c35"
                       >
                         <button
                           aria-disabled="false"
                           aria-expanded="false"
                           aria-haspopup="menu"
-                          class="c40 c41 c42"
+                          class="c34 button button--ghost button--xs button--icon-only"
+                          data-slot="button"
                           data-state="closed"
-                          id="radix-:r4:"
+                          id="radix-_r_4_"
                           type="button"
                         >
                           <svg
@@ -962,7 +817,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                             />
                           </svg>
                           <span
-                            class="c17"
+                            class="c15"
                           >
                             New Collection-Type
                           </span>
@@ -971,62 +826,62 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                     </div>
                   </div>
                   <ol
-                    class="c43 c44"
-                    id=":r3:"
+                    class="c36 c37"
+                    id="_r_3_"
                   >
                     <li>
                       <div
                         class=""
                       >
                         <div
-                          class="c45 c46"
+                          class="c38 c39"
                         >
                           <a
-                            class="c47"
+                            class="c40"
                             draggable="false"
                             href="/plugins/content-type-builder/content-types/api::address.address"
                           >
                             <span
                               aria-hidden="true"
-                              class="c48 c49"
+                              class="c41 c42"
                             />
                             <span
-                              class="c50 c51"
+                              class="c43 c44"
                             >
                               address
                             </span>
                           </a>
                           <div
-                            class="c39"
+                            class="c35"
                           >
                             <span
-                              class="c52"
+                              class="c45"
                             />
                           </div>
                         </div>
                         <div
-                          class="c45 c46"
+                          class="c38 c39"
                         >
                           <a
-                            class="c47"
+                            class="c40"
                             draggable="false"
                             href="/plugins/content-type-builder/content-types/api::category.category"
                           >
                             <span
                               aria-hidden="true"
-                              class="c48 c49"
+                              class="c41 c42"
                             />
                             <span
-                              class="c50 c51"
+                              class="c43 c44"
                             >
                               category
                             </span>
                           </a>
                           <div
-                            class="c39"
+                            class="c35"
                           >
                             <span
-                              class="c52"
+                              class="c45"
                             />
                           </div>
                         </div>
@@ -1052,42 +907,43 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
               </li>
               <li>
                 <div
-                  class="c30"
+                  class="c28"
                 >
                   <div
-                    class="c31"
+                    class="c29"
                   >
                     <div
-                      class="c32 c20"
+                      class="c30 c18"
                     >
                       <div
-                        class="c33 c10"
+                        class="c31 c10"
                       >
                         <span
-                          class="c34"
+                          class="c32"
                         >
                           Single Types
                         </span>
                         <div
-                          class="c35 c36 c37"
+                          class="c33 c34 chip chip--md"
                         >
                           <span
-                            class="c38"
+                            class="chip__label"
                           >
                             1
                           </span>
                         </div>
                       </div>
                       <div
-                        class="c39"
+                        class="c35"
                       >
                         <button
                           aria-disabled="false"
                           aria-expanded="false"
                           aria-haspopup="menu"
-                          class="c40 c41 c42"
+                          class="c34 button button--ghost button--xs button--icon-only"
+                          data-slot="button"
                           data-state="closed"
-                          id="radix-:r8:"
+                          id="radix-_r_8_"
                           type="button"
                         >
                           <svg
@@ -1104,7 +960,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                             />
                           </svg>
                           <span
-                            class="c17"
+                            class="c15"
                           >
                             New Single-Type
                           </span>
@@ -1113,36 +969,36 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                     </div>
                   </div>
                   <ol
-                    class="c43 c44"
-                    id=":r7:"
+                    class="c36 c37"
+                    id="_r_7_"
                   >
                     <li>
                       <div
                         class=""
                       >
                         <div
-                          class="c45 c46"
+                          class="c38 c39"
                         >
                           <a
-                            class="c47"
+                            class="c40"
                             draggable="false"
                             href="/plugins/content-type-builder/content-types/api::homepage.homepage"
                           >
                             <span
                               aria-hidden="true"
-                              class="c48 c49"
+                              class="c41 c42"
                             />
                             <span
-                              class="c50 c51"
+                              class="c43 c44"
                             >
                               Homepage
                             </span>
                           </a>
                           <div
-                            class="c39"
+                            class="c35"
                           >
                             <span
-                              class="c52"
+                              class="c45"
                             />
                           </div>
                         </div>
@@ -1168,29 +1024,30 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
               </li>
               <li>
                 <div
-                  class="c30"
+                  class="c28"
                 >
                   <div
-                    class="c31"
+                    class="c29"
                   >
                     <div
-                      class="c32 c20"
+                      class="c30 c18"
                     >
                       <div
-                        class="c33 c10"
+                        class="c31 c10"
                       >
                         <span
-                          class="c34"
+                          class="c32"
                         >
                           Components
                         </span>
                       </div>
                       <div
-                        class="c39"
+                        class="c35"
                       >
                         <button
                           aria-disabled="false"
-                          class="c40 c41 c42"
+                          class="c34 button button--ghost button--xs button--icon-only"
+                          data-slot="button"
                           data-state="closed"
                           type="button"
                         >
@@ -1208,7 +1065,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                             />
                           </svg>
                           <span
-                            class="c17"
+                            class="c15"
                           >
                             Create a new component
                           </span>
@@ -1217,8 +1074,8 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                     </div>
                   </div>
                   <ol
-                    class="c43 c44"
-                    id=":rb:"
+                    class="c36 c37"
+                    id="_r_b_"
                   >
                     <li>
                       <div
@@ -1228,13 +1085,13 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                           class="c3"
                         >
                           <button
-                            aria-controls=":rd:"
+                            aria-controls="_r_d_"
                             aria-expanded="true"
-                            class="c53"
+                            class="c46"
                           >
                             <svg
                               aria-hidden="true"
-                              fill="#8e8ea9"
+                              fill="#83838c"
                               height="16"
                               style="transform: rotate(0deg); transition: transform 0.5s;"
                               viewBox="0 0 32 32"
@@ -1246,10 +1103,10 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                               />
                             </svg>
                             <div
-                              class="c54"
+                              class="c47"
                             >
                               <span
-                                class="c55"
+                                class="c48"
                               >
                                 basic
                               </span>
@@ -1257,28 +1114,28 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                           </button>
                         </div>
                         <ul
-                          class="c56"
-                          id=":rd:"
+                          class="c49"
+                          id="_r_d_"
                           style="max-height: 0px; overflow: hidden; transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);"
                         >
                           <li
-                            class="c57"
+                            class="c50"
                           >
                             <a
-                              class="c58 c59"
+                              class="c51 c52"
                               href="/plugins/content-type-builder/component-categories/basic/basic.simple"
                             >
                               <div
-                                class="c60"
+                                class="c53"
                               >
                                 <div
-                                  class="c61 c62"
+                                  class="c54 c55"
                                 >
                                   <div
-                                    class="c63 c10"
+                                    class="c56 c10"
                                   >
                                     <div
-                                      class="c64 c65"
+                                      class="c57 c58"
                                       style="text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;"
                                     >
                                       simple
@@ -1288,7 +1145,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                                     class="c10"
                                   >
                                     <span
-                                      class="c52"
+                                      class="c45"
                                     />
                                   </div>
                                 </div>
@@ -1306,13 +1163,13 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                           class="c3"
                         >
                           <button
-                            aria-controls=":re:"
+                            aria-controls="_r_e_"
                             aria-expanded="true"
-                            class="c53"
+                            class="c46"
                           >
                             <svg
                               aria-hidden="true"
-                              fill="#8e8ea9"
+                              fill="#83838c"
                               height="16"
                               style="transform: rotate(0deg); transition: transform 0.5s;"
                               viewBox="0 0 32 32"
@@ -1324,10 +1181,10 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                               />
                             </svg>
                             <div
-                              class="c54"
+                              class="c47"
                             >
                               <span
-                                class="c55"
+                                class="c48"
                               >
                                 default
                               </span>
@@ -1335,28 +1192,28 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                           </button>
                         </div>
                         <ul
-                          class="c56"
-                          id=":re:"
+                          class="c49"
+                          id="_r_e_"
                           style="max-height: 0px; overflow: hidden; transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);"
                         >
                           <li
-                            class="c57"
+                            class="c50"
                           >
                             <a
-                              class="c58 c59"
+                              class="c51 c52"
                               href="/plugins/content-type-builder/component-categories/default/default.closingperiod"
                             >
                               <div
-                                class="c60"
+                                class="c53"
                               >
                                 <div
-                                  class="c61 c62"
+                                  class="c54 c55"
                                 >
                                   <div
-                                    class="c63 c10"
+                                    class="c56 c10"
                                   >
                                     <div
-                                      class="c64 c65"
+                                      class="c57 c58"
                                       style="text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;"
                                     >
                                       closingperiod
@@ -1366,7 +1223,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                                     class="c10"
                                   >
                                     <span
-                                      class="c52"
+                                      class="c45"
                                     />
                                   </div>
                                 </div>
@@ -1374,23 +1231,23 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                             </a>
                           </li>
                           <li
-                            class="c57"
+                            class="c50"
                           >
                             <a
-                              class="c58 c59"
+                              class="c51 c52"
                               href="/plugins/content-type-builder/component-categories/default/default.dish"
                             >
                               <div
-                                class="c60"
+                                class="c53"
                               >
                                 <div
-                                  class="c61 c62"
+                                  class="c54 c55"
                                 >
                                   <div
-                                    class="c63 c10"
+                                    class="c56 c10"
                                   >
                                     <div
-                                      class="c64 c65"
+                                      class="c57 c58"
                                       style="text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;"
                                     >
                                       dish
@@ -1400,7 +1257,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
                                     class="c10"
                                   >
                                     <span
-                                      class="c52"
+                                      class="c45"
                                     />
                                   </div>
                                 </div>
@@ -1420,7 +1277,7 @@ exports[`<ContentTypeBuilderNav /> renders and matches the snapshot 1`] = `
     </div>
   </nav>
   <span
-    class="c17"
+    class="c15"
   >
     <p
       aria-live="polite"

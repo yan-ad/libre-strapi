@@ -3,7 +3,7 @@
  *
  * Admin email uniqueness depends on values being stored canonically lowercase: `admin_users.email`
  * is a plain unique index with no guaranteed case-insensitive collation across SQLite/Postgres/MySQL,
- * and the strict Yup email validator rejects mixed-case input rather than normalizing it. Controllers
+ * and the email validator rejects mixed-case input rather than normalizing it. Controllers
  * must therefore lowercase the email before validation, the uniqueness check, and persistence
  * (mirroring `user.create`). The `email` key is only rewritten when present, so partial updates that
  * omit it are left untouched.

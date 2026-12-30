@@ -67,6 +67,6 @@ export declare namespace UpdateComponentConfiguration {
 
   export interface Response {
     data: ComponentConfiguration;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }

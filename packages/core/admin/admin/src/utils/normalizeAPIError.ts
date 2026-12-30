@@ -16,7 +16,7 @@ interface NormalizeErrorReturn {
   values: Record<'path', string> | Record<string, never>;
 }
 
-interface YupFormattedError {
+interface FormattedError {
   path: string[];
   message: string;
   name: string;
@@ -24,7 +24,7 @@ interface YupFormattedError {
 }
 
 function normalizeError(
-  error: ApiError | YupFormattedError,
+  error: ApiError | FormattedError,
   { name, intlMessagePrefixCallback }: NormalizeErrorOptions
 ): NormalizeErrorReturn {
   const { message } = error;
@@ -43,9 +43,9 @@ function normalizeError(
   return normalizedError;
 }
 
-const validateErrorIsYupValidationError = (
+const isValidationErrorWithDetails = (
   err: ApiError
-): err is errors.YupValidationError & { details: { errors: YupFormattedError[] } } =>
+): err is errors.ValidationError & { details: { errors: FormattedError[] } } =>
   typeof err.details === 'object' && err.details !== null && 'errors' in err.details;
 
 /**
@@ -64,7 +64,7 @@ export function normalizeAPIError(
 
   if (error) {
     // some errors carry multiple errors (such as ValidationError)
-    if (validateErrorIsYupValidationError(error)) {
+    if (isValidationErrorWithDetails(error)) {
       return {
         name: error.name,
         message: error?.message || null,

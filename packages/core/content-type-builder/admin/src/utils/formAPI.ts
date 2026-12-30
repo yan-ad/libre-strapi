@@ -1,12 +1,10 @@
 import cloneDeep from 'lodash/cloneDeep';
 import get from 'lodash/get';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
-type YupObjectShape = Parameters<ReturnType<typeof yup.object>['shape']>[0];
-type YupObjectSchema = ReturnType<typeof yup.object>;
 type FormSection = unknown;
 type FormExtensionHandler = (props?: unknown) => FormSection[];
-type FormValidator = (args: unknown[]) => YupObjectShape;
+type FormValidator = (args: unknown[]) => Record<string, z.ZodType>;
 type ContentTypeSchemaMutation = (
   data: Record<string, unknown>,
   initialData: Record<string, unknown>
@@ -69,6 +67,9 @@ const isFormItem = (item: unknown): item is { name: string } =>
   item !== null &&
   typeof (item as { name?: unknown }).name === 'string';
 
+/** Checks an empty object when the form has no options yet, so that required options are reported. */
+const extensionSchema = (shape: Record<string, z.ZodType>) => z.looseObject(shape).prefault({});
+
 export type FormAPI = {
   components: {
     inputs: Record<string, unknown>;
@@ -88,15 +89,11 @@ export type FormAPI = {
   getAdvancedForm: (target: string[], props?: unknown) => FormSection[];
   getBaseForm: (target: string[], props?: unknown) => FormSection[];
   makeCustomFieldValidator: (
-    attributeShape: YupObjectSchema,
+    attributeShape: z.ZodObject,
     validator: FormValidator | undefined,
     ...validatorArgs: unknown[]
-  ) => YupObjectSchema;
-  makeValidator: (
-    target: string[],
-    initShape: YupObjectSchema,
-    ...args: unknown[]
-  ) => YupObjectSchema;
+  ) => z.ZodObject;
+  makeValidator: (target: string[], initShape: z.ZodObject, ...args: unknown[]) => z.ZodObject;
   mutateContentTypeSchema: (
     data: Record<string, unknown>,
     initialData: Record<string, unknown>
@@ -256,19 +253,19 @@ export const formsAPI: FormAPI = {
     }
 
     // Otherwise extend the shape with the provided validator
-    return attributeShape.shape({ options: yup.object().shape(validator(validatorArgs)) });
+    return attributeShape.safeExtend({ options: extensionSchema(validator(validatorArgs)) });
   },
 
   makeValidator(target, initShape, ...args) {
     const validators = get(this.types, [...target, 'validators'], []) as FormValidator[];
 
-    const pluginOptionsShape = validators.reduce<YupObjectShape>((acc, current) => {
+    const pluginOptionsShape = validators.reduce<Record<string, z.ZodType>>((acc, current) => {
       const pluginOptionShape = current(args);
 
       return { ...acc, ...pluginOptionShape };
     }, {});
 
-    return initShape.shape({ pluginOptions: yup.object().shape(pluginOptionsShape) });
+    return initShape.safeExtend({ pluginOptions: extensionSchema(pluginOptionsShape) });
   },
   mutateContentTypeSchema(data: Record<string, unknown>, initialData: Record<string, unknown>) {
     let enhancedData = cloneDeep(data);

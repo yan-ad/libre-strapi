@@ -569,7 +569,7 @@ describe('API Token Controller', () => {
         expect(send).toHaveBeenCalled();
       });
 
-      test('Rejects content API update when injecting adminUserOwner (Yup validation)', async () => {
+      test('Rejects content API update when injecting adminUserOwner (schema validation)', async () => {
         const invalidBody = {
           ...legacyBody,
           adminUserOwner: 2,
@@ -601,7 +601,7 @@ describe('API Token Controller', () => {
         expect(update).not.toHaveBeenCalled();
       });
 
-      test('Rejects content API update when injecting adminPermissions (Yup validation)', async () => {
+      test('Rejects content API update when injecting adminPermissions (schema validation)', async () => {
         const invalidBody = {
           ...legacyBody,
           adminPermissions: [],
@@ -633,7 +633,7 @@ describe('API Token Controller', () => {
         expect(update).not.toHaveBeenCalled();
       });
 
-      test('Rejects update when kind is injected (Yup validation — kind is unknown key)', async () => {
+      test('Rejects update when kind is injected (schema validation — kind is unknown key)', async () => {
         const mutatedKindBody = {
           ...legacyBody,
           kind: 'admin',

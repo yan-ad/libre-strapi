@@ -212,7 +212,7 @@ const UnpublishAction: BulkActionComponent = ({ documents, model }) => {
 UnpublishAction.type = 'unpublish';
 
 const Emphasis = (chunks: React.ReactNode) => (
-  <Typography fontWeight="semiBold" textColor="danger500">
+  <Typography key="em" fontWeight="semiBold" textColor="danger500">
     {chunks}
   </Typography>
 );

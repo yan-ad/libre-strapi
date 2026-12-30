@@ -1,15 +1,11 @@
-import { ValidationError } from 'yup';
+import { toFormikValidate } from '@strapi/admin/strapi-admin';
 
-import { urlSchema } from '../urlYupSchema';
+import { urlSchema } from '../urlSchema';
 
 const validateUrls = async (urls: string) => {
-  try {
-    await urlSchema.validate({ urls });
+  const errors: { urls?: unknown } = await toFormikValidate(urlSchema)({ urls });
 
-    return undefined;
-  } catch (err) {
-    return (err as ValidationError).message as unknown;
-  }
+  return errors.urls;
 };
 
 describe('urlSchema', () => {
@@ -17,6 +13,10 @@ describe('urlSchema', () => {
     const urls = ['https://strapi.io/a.png', 'https://strapi.io/b.png'].join('\n');
 
     await expect(validateUrls(urls)).resolves.toBeUndefined();
+  });
+
+  it('refuses an empty value', async () => {
+    await expect(validateUrls('')).resolves.toMatchObject({ values: { number: 1 } });
   });
 
   it('returns a message descriptor carrying the max value when there are too many urls', async () => {

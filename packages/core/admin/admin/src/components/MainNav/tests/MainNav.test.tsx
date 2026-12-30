@@ -1,5 +1,6 @@
 import * as React from 'react';
 
+import { lightTheme } from '@strapi/design-system';
 import { act, render, screen } from '@tests/utils';
 
 import { MainNav as MainNavApi } from '../../../core/apis/MainNav';
@@ -172,7 +173,9 @@ describe('MainNav', () => {
       { providerOptions: { mainNav } }
     );
 
-    expect(getComputedStyle(screen.getByTestId('link-icon')).fill).toBe('#666687');
+    expect(getComputedStyle(screen.getByTestId('link-icon')).fill).toBe(
+      lightTheme.colors.neutral600
+    );
     // The badge keeps the colour it sets itself, here none
     expect(getComputedStyle(screen.getByTestId('badge-icon')).fill).toBe('');
   });

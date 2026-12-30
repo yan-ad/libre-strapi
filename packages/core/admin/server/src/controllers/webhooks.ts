@@ -2,7 +2,7 @@ import isLocalhostIp from 'is-localhost-ip';
 import type { Context } from 'koa';
 import _ from 'lodash';
 
-import { yup, validateYupSchema, emitAudit, errors } from '@strapi/utils';
+import { emitAudit, errors, schemas, validateSchema, z } from '@strapi/utils';
 
 import type { Modules } from '@strapi/types';
 
@@ -22,58 +22,40 @@ import {
 const urlRegex =
   /^(?:([a-z0-9+.-]+):\/\/)(?:\S+(?::\S*)?@)?(?:(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9_]-*)*[a-z\u00a1-\uffff0-9_]+)(?:\.(?:[a-z\u00a1-\uffff0-9_]-*)*[a-z\u00a1-\uffff0-9_]+)*\.?)(?::\d{2,5})?(?:[/?#]\S*)?$/;
 
-const webhookValidator = yup
-  .object({
-    name: yup.string().max(constants.WEBHOOK_NAME_MAX_LENGTH).required(),
-    url: yup
-      .string()
-      .matches(urlRegex, 'url must be a valid URL')
-      .required()
-      .test(
-        'is-public-url',
-        "Url is not supported because it isn't reachable over the public internet",
-        async (url) => {
-          if (process.env.NODE_ENV !== 'production') {
-            return true;
-          }
+const isPublicUrl = async (url: string) => {
+  if (process.env.NODE_ENV !== 'production') {
+    return true;
+  }
 
-          try {
-            const parsedUrl = new URL(url!);
-            const isLocalUrl = await isLocalhostIp(parsedUrl.hostname);
-            return !isLocalUrl;
-          } catch {
-            return false;
-          }
-        }
-      ),
-    headers: yup.lazy((data) => {
-      if (typeof data !== 'object') {
-        return yup.object().required();
-      }
+  try {
+    const parsedUrl = new URL(url);
+    const isLocalUrl = await isLocalhostIp(parsedUrl.hostname);
+    return !isLocalUrl;
+  } catch {
+    return false;
+  }
+};
 
-      return yup
-        .object(
-          // @ts-expect-error lodash types
-          _.mapValues(data, () => {
-            yup.string().min(1).required();
-          })
-        )
-        .required();
+const webhookValidator = z.strictObject({
+  name: schemas.requiredString().max(constants.WEBHOOK_NAME_MAX_LENGTH),
+  url: z
+    .string()
+    .regex(urlRegex, { error: 'url must be a valid URL' })
+    .min(1, { error: schemas.withPath('is a required field') })
+    .refine(isPublicUrl, {
+      error: "Url is not supported because it isn't reachable over the public internet",
+      // Also runs for a missing or invalid url, to report every error at once
+      when: ({ value }) => value === undefined || typeof value === 'string',
     }),
-    events: yup.array().of(yup.string()).required(),
-    contentTypeEvents: yup.lazy((data) =>
-      yup.object(
-        _.isPlainObject(data)
-          ? _.mapValues(data, () => yup.array().of(yup.string().required()).required())
-          : {}
-      )
-    ),
-  })
-  .noUnknown();
-
-const updateWebhookValidator = webhookValidator.shape({
-  isEnabled: yup.boolean(),
+  headers: schemas.anyObject(),
+  events: z.array(z.string().optional()),
+  contentTypeEvents: z.record(z.string(), z.array(schemas.requiredString())).optional(),
 });
+
+const updateWebhookValidator = webhookValidator.extend({ isEnabled: z.boolean().optional() });
+
+const validateWebhook = validateSchema(webhookValidator.optional());
+const validateWebhookUpdate = validateSchema(updateWebhookValidator.optional());
 
 type ContentTypeEvents = Modules.WebhookStore.Webhook['contentTypeEvents'];
 
@@ -114,7 +96,7 @@ export default {
   async createWebhook(ctx: Context) {
     const { body } = ctx.request as CreateWebhook.Request;
 
-    await validateYupSchema(webhookValidator)(body);
+    await validateWebhook(body);
     validateContentTypes(body.contentTypeEvents);
 
     const webhook = await strapi.get('webhookStore').createWebhook(body);
@@ -130,7 +112,7 @@ export default {
     const { id } = ctx.params as UpdateWebhook.Params;
     const { body } = ctx.request as UpdateWebhook.Request;
 
-    await validateYupSchema(updateWebhookValidator)(body);
+    await validateWebhookUpdate(body);
 
     const webhook = await strapi.get('webhookStore').findWebhook(id);
 

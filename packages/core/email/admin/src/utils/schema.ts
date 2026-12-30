@@ -1,6 +1,9 @@
-import { translatedErrors } from '@strapi/admin/strapi-admin';
-import * as yup from 'yup';
+import { isEmail, translatedErrors } from '@strapi/admin/strapi-admin';
+import * as z from 'zod/v4';
 
-export const schema = yup.object().shape({
-  email: yup.string().email(translatedErrors.email.id).required(translatedErrors.required.id),
+export const schema = z.looseObject({
+  email: z
+    .string({ error: translatedErrors.required.id })
+    .min(1, { error: translatedErrors.required.id })
+    .refine(isEmail, { error: translatedErrors.email.id }),
 });

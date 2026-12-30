@@ -4,13 +4,13 @@ import { getService } from '../utils';
 import { ACTIONS, FILE_MODEL_UID } from '../constants';
 
 import type { Config } from '../types';
-import validateSettings, { settingsSchema, type Settings } from './validation/admin/settings';
+import validateSettings, { settingsSchema } from './validation/admin/settings';
 
 // The stored settings' known keys. `GET /upload/settings` echoes read-only
 // config (e.g. `concurrentUploadRequests`) alongside them, and the legacy
 // Settings page PUTs the whole payload back — narrowing to these keys keeps
 // those echoes out of the store. Derived from the schema so it can't drift.
-const SETTINGS_KEYS = Object.keys(settingsSchema.fields);
+const SETTINGS_KEYS = Object.keys(settingsSchema.shape);
 
 export default {
   async updateSettings(ctx: Context) {
@@ -23,12 +23,9 @@ export default {
       return ctx.forbidden();
     }
 
-    // Validation runs in strict mode, which skips schema defaults. Casting the
-    // validated body applies them, so a body without `aiMetadata` stores `true`
-    // (the value `aiMetadata.isEnabled()` assumes) and a body without
-    // `autoOrientation` stores `false` (the bootstrap default) instead of no key.
-    // The cast only adds defaults to an already valid body, so it is a `Settings`.
-    const validated = settingsSchema.cast(await validateSettings(body)) as Settings;
+    // A body without `aiMetadata` stores `true` (the value `aiMetadata.isEnabled()` assumes) and a
+    // body without `autoOrientation` stores `false` (the bootstrap default).
+    const validated = await validateSettings(body);
     const source = validated as Record<string, unknown>;
     const data = Object.fromEntries(
       SETTINGS_KEYS.filter((key) => key in source).map((key) => [key, source[key]])

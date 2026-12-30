@@ -102,7 +102,7 @@ export declare namespace TokenCreate {
 
   export interface Response {
     data: TransferToken;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

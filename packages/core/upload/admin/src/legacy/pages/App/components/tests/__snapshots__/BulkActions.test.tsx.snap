@@ -5,13 +5,6 @@ exports[`BulkActions renders 1`] = `
   padding-block-end: 20px;
 }
 
-.c3 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
-}
-
 .c1 {
   gap: 8px;
   align-items: center;
@@ -19,7 +12,7 @@ exports[`BulkActions renders 1`] = `
   display: flex;
 }
 
-.c4 {
+.c3 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -27,7 +20,7 @@ exports[`BulkActions renders 1`] = `
   display: inline-flex;
 }
 
-.c6 {
+.c4 {
   align-items: center;
   flex-direction: row;
   display: flex;
@@ -36,17 +29,17 @@ exports[`BulkActions renders 1`] = `
 .c2 {
   font-size: 1.8rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
-.c7 {
+.c5 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c9 {
+.c6 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -55,56 +48,6 @@ exports[`BulkActions renders 1`] = `
   padding: 0;
   position: absolute;
   width: 1px;
-}
-
-.c5 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #f5c0b8;
-  background: #fcecea;
-  color: #b72b1a;
-}
-
-.c5:hover {
-  background-color: #ffffff;
-}
-
-.c5:active {
-  background-color: #ffffff;
-  border: 1px solid #d02b20;
-  color: #d02b20;
-}
-
-.c5[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c8 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #d9d8ff;
-  background: #f0f0ff;
-  color: #271fe0;
-}
-
-.c8:hover {
-  background-color: #ffffff;
-}
-
-.c8:active {
-  background-color: #ffffff;
-  border: 1px solid #4945ff;
-  color: #4945ff;
-}
-
-.c8[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
 }
 
 @media (min-width: 768px) {
@@ -119,30 +62,6 @@ exports[`BulkActions renders 1`] = `
   }
 }
 
-@media (min-width: 768px) {
-  .c5 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c5 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c8 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c8 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
 <div>
   <div
     class="c0 c1"
@@ -153,17 +72,18 @@ exports[`BulkActions renders 1`] = `
       0 folders - 0 assets selected
     </span>
     <button
-      aria-controls="radix-:r0:"
+      aria-controls="radix-_r_0_"
       aria-disabled="false"
       aria-expanded="false"
       aria-haspopup="dialog"
-      class="c3 c4 c5"
+      class="c3 button button--danger-soft button--sm"
+      data-slot="button"
       data-state="closed"
       type="button"
     >
       <span
         aria-hidden="true"
-        class="c6"
+        class="c4"
       >
         <svg
           fill="currentColor"
@@ -178,23 +98,24 @@ exports[`BulkActions renders 1`] = `
         </svg>
       </span>
       <span
-        class="c7"
+        class="c5"
       >
         Delete
       </span>
     </button>
     <button
-      aria-controls="radix-:r3:"
+      aria-controls="radix-_r_3_"
       aria-disabled="false"
       aria-expanded="false"
       aria-haspopup="dialog"
-      class="c3 c4 c8"
+      class="c3 button button--secondary button--sm"
+      data-slot="button"
       data-state="closed"
       type="button"
     >
       <span
         aria-hidden="true"
-        class="c6"
+        class="c4"
       >
         <svg
           fill="currentColor"
@@ -209,14 +130,14 @@ exports[`BulkActions renders 1`] = `
         </svg>
       </span>
       <span
-        class="c7"
+        class="c5"
       >
         Move
       </span>
     </button>
   </div>
   <span
-    class="c9"
+    class="c6"
   >
     <p
       aria-live="polite"

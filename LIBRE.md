@@ -29,6 +29,21 @@ The schema sync keeps the tables of the removed features (`UNSHIPPED_FEATURE_TAB
 - Vite is the only admin bundler. An app with `src/admin/webpack.config.*` gets a warning, and
   `--bundler webpack` is an error.
 
+## Validation
+
+Zod replaces yup everywhere. API errors keep their shape and messages, except that a value which
+used to give the same error twice now gives it once.
+
+- `@strapi/utils` no longer exports `yup`, `validateYupSchema`, `validateYupSchemaSync`,
+  `formatYupErrors` or `errors.YupValidationError`. Use `z`, `schemas`, `validateSchema`,
+  `validateSchemaSync` and `errors.ValidationError`.
+- In `@strapi/admin/strapi-admin`, `<Form validationSchema>` takes a Zod schema, and
+  `getValidationErrors` replaces `getYupValidationErrors`. Wrap a translation message in
+  `intlError()` to use it as a Zod message.
+- The `options.validator` of a custom field returns Zod schemas.
+
+A plugin with its own `yup` dependency keeps working, unless it passes a yup schema to one of these.
+
 ## Baseline, 2026-12-29
 
 Apple M4, Bun 1.5.0, Node 24.21.0, Postgres 16 in Docker, 300 published articles of about 5 KB,

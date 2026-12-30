@@ -2,55 +2,48 @@
 
 exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
 .c3 {
-  background: #f6f6f9;
-  padding-block-start: 16px;
-  padding-inline-end: 20px;
   padding-block-end: 16px;
-  padding-inline-start: 20px;
+  padding-inline-start: 24px;
+  padding-inline-end: 20px;
+  padding-block-start: 20px;
 }
 
-.c7 {
-  border-radius: 4px;
-  cursor: pointer;
-  display: inline-flex;
-}
-
-.c16 {
-  background: #eaeaef;
-  border-color: #dcdce4;
-  border-radius: 4px;
+.c14 {
+  background: #ebebec;
+  border-color: #dedee0;
+  border-radius: 12px;
   border-style: solid;
   border-width: 1px;
 }
 
-.c18 {
+.c16 {
   padding-inline-start: 12px;
   padding-inline-end: 12px;
 }
 
-.c24 {
+.c22 {
   padding-inline-start: 8px;
   padding-inline-end: 8px;
 }
 
-.c26 {
-  background: #f6f6f9;
-  border-radius: 4px;
+.c24 {
+  background: #f5f5f5;
+  border-radius: 12px;
   padding-block-end: 16px;
   padding-inline-start: 24px;
   padding-inline-end: 24px;
   padding-block-start: 16px;
 }
 
-.c37 {
+.c35 {
   padding-inline-end: 12px;
 }
 
-.c41 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
+.c38 {
+  padding-block-start: 16px;
+  padding-inline-end: 24px;
+  padding-block-end: 16px;
+  padding-inline-start: 24px;
 }
 
 .c4 {
@@ -60,54 +53,54 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   display: flex;
 }
 
-.c8 {
+.c7 {
   align-items: center;
   justify-content: center;
   flex-direction: row;
-  display: flex;
+  display: inline-flex;
 }
 
-.c14 {
+.c12 {
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c19 {
+.c17 {
   align-items: center;
   justify-content: flex-end;
   flex-direction: row;
   display: flex;
 }
 
-.c21 {
+.c19 {
   gap: 4px;
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c25 {
+.c23 {
   gap: 12px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c27 {
+.c25 {
   gap: 4px;
   align-items: stretch;
   flex-direction: column;
   display: flex;
 }
 
-.c30 {
+.c28 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c33 {
+.c31 {
   gap: 8px;
   align-items: center;
   justify-content: space-between;
@@ -115,7 +108,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   display: flex;
 }
 
-.c42 {
+.c40 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -123,7 +116,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   display: inline-flex;
 }
 
-.c45 {
+.c42 {
   gap: 8px;
   align-items: center;
   flex-direction: row;
@@ -137,42 +130,42 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   font-weight: 600;
 }
 
-.c28 {
+.c26 {
   font-weight: 600;
   text-transform: uppercase;
   font-size: 1.1rem;
   line-height: 1.45;
-  color: #666687;
+  color: #65656e;
+}
+
+.c27 {
+  font-size: 1.2rem;
+  line-height: 1.33;
+  color: #3f3f46;
 }
 
 .c29 {
-  font-size: 1.2rem;
-  line-height: 1.33;
-  color: #4a4a6a;
-}
-
-.c31 {
   font-size: 1.2rem;
   line-height: 1.33;
   display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #32324d;
+  color: #18181b;
   font-weight: 600;
 }
 
-.c36 {
+.c34 {
   font-size: 1.2rem;
   line-height: 1.33;
-  color: #666687;
+  color: #65656e;
 }
 
-.c44 {
+.c41 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .c0 {
@@ -186,113 +179,14 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   width: 1px;
 }
 
-.c43 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-}
-
-.c43:hover {
-  background-color: #f6f6f9;
-}
-
-.c43:active {
-  background-color: #eaeaef;
-}
-
-.c43[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c46 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #d9d8ff;
-  background: #f0f0ff;
-  color: #271fe0;
-}
-
-.c46:hover {
-  background-color: #ffffff;
-}
-
-.c46:active {
-  background-color: #ffffff;
-  border: 1px solid #4945ff;
-  color: #4945ff;
-}
-
-.c46[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c47 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #4945ff;
-  background: #4945ff;
-  color: #ffffff;
-}
-
-.c47:hover {
-  border: 1px solid #7b79ff;
-  background: #7b79ff;
-}
-
-.c47:active {
-  border: 1px solid #4945ff;
-  background: #4945ff;
-}
-
-.c47[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c9 {
-  text-decoration: none;
-  padding-block: 1.1rem;
-  padding-inline: 1.1rem;
-  border: 1px solid #dcdce4;
-  background: #ffffff;
-  color: #32324d;
-  color: #8e8ea9;
-}
-
-.c9:hover {
-  background-color: #f6f6f9;
-  color: #666687;
-}
-
-.c9:active {
-  background-color: #eaeaef;
-}
-
-.c9[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c32 {
+.c30 {
   display: block;
 }
 
-.c35 {
+.c33 {
   border: none;
-  border-radius: 4px;
-  color: #32324d;
+  border-radius: 12px;
+  color: #18181b;
   font-weight: 400;
   font-size: 1.6rem;
   line-height: 2.4rem;
@@ -304,23 +198,23 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   padding-block: 12px;
 }
 
-.c35::placeholder {
-  color: #666687;
+.c33::placeholder {
+  color: #65656e;
   opacity: 1;
 }
 
-.c35[aria-disabled='true'] {
+.c33[aria-disabled='true'] {
   color: inherit;
 }
 
-.c35:focus {
+.c33:focus {
   outline: none;
   box-shadow: none;
 }
 
-.c34 {
-  border: 1px solid #dcdce4;
-  border-radius: 4px;
+.c32 {
+  border: 1px solid #dedee0;
+  border-radius: 12px;
   background: #ffffff;
   padding-inline-start: 0;
   position: relative;
@@ -330,39 +224,50 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   transition-duration: 0.2s;
 }
 
-.c34:focus-within {
-  border: 1px solid #4945ff;
-  box-shadow: #4945ff 0px 0px 0px 2px;
+.c32:focus-within {
+  border: 1px solid #0070db;
+  box-shadow: #0070db 0px 0px 0px 2px;
 }
 
-.c10 {
+.c8 {
   width: 100%;
   height: 100%;
   overflow: hidden;
   display: flex;
 }
 
-.c12 {
+.c10 {
   min-width: 100%;
 }
 
-.c13 {
+.c11 {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 16px;
 }
 
-.c15 {
+.c13 {
   grid-column: span 12;
   max-width: 100%;
 }
 
+.c9 {
+  padding-inline: 32px;
+}
+
+.c9>div {
+  padding-block: 40px;
+  margin: 0 -2px 0 -2px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+
+.c9>div>div {
+  display: block!important;
+}
+
 .c1 {
-  background: #32324d33;
-  position: fixed;
-  inset: 0;
   z-index: 300;
-  will-change: opacity;
 }
 
 .c2 {
@@ -370,17 +275,6 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   max-height: 90vh;
   height: auto;
   width: calc(100% - 40px);
-  overflow: hidden;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 4px;
-  background-color: #ffffff;
-  box-shadow: 0px 2px 15px rgba(33, 33, 52, 0.1);
   z-index: 310;
 }
 
@@ -391,79 +285,64 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
 }
 
 .c5 {
-  border-bottom: solid 1px #eaeaef;
+  border-bottom: solid 1px #ebebec;
 }
 
-.c11 {
-  padding-inline: 32px;
-}
-
-.c11>div {
-  padding-block: 40px;
-  margin: 0 -2px 0 -2px;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-
-.c11>div>div {
-  display: block!important;
-}
-
-.c40 {
-  border-top: solid 1px #eaeaef;
+.c39 {
+  border-top: solid 1px #ebebec;
   flex: 1;
 }
 
-.c38 {
+.c36 {
   background: transparent;
   border: none;
   position: relative;
   z-index: 1;
 }
 
-.c38 svg {
+.c36 svg {
   height: 1.1rem;
   width: 1.1rem;
 }
 
-.c38 svg path {
-  fill: #666687;
+.c36 svg path {
+  fill: #65656e;
 }
 
-.c39 {
+.c37 {
   display: flex;
   background: none;
   border: none;
 }
 
-.c39 svg {
+.c37 svg {
   width: 0.9rem;
 }
 
-.c17 {
+.c15 {
   position: relative;
 }
 
-.c22 {
+.c20 {
   position: relative;
   display: flex;
   justify-content: center;
-  background: repeating-conic-gradient(       #f6f6f9 0% 25%,       transparent 0% 50%     ) 50%/20px 20px;
+  background: repeating-conic-gradient(       #f5f5f5 0% 25%,       transparent 0% 50%     ) 50%/20px 20px;
 }
 
-.c22 svg {
+.c20 svg {
   height: 26px;
 }
 
-.c22 img,
-.c22 mux-player {
+.c20 img,
+.c20 mux-player {
   margin: 0;
   padding: 0;
   max-height: 26.4rem;
   max-width: 100%;
 }
 
-.c22 mux-player {
+.c20 mux-player {
   --play-button: inline-flex;
   --mute-button: inline-flex;
   --pip-button: inline-flex;
@@ -475,11 +354,11 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
   --duration-display: inline-flex;
 }
 
-.c20 {
+.c18 {
   height: 5.2rem;
 }
 
-.c23 {
+.c21 {
   display: inline-block;
   position: relative;
 }
@@ -497,108 +376,39 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
 }
 
 @media (min-width: 768px) {
-  .c43 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c43 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c46 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c46 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c47 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c47 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c9 {
-    padding-block: 0.7rem;
-    padding-inline: 0.7rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c9 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c35 {
+  .c33 {
     font-size: 1.4rem;
     line-height: 2.2rem;
   }
 }
 
 @media (min-width: 768px) {
-  .c35 {
+  .c33 {
     padding-block: 8px;
   }
 }
 
 @media (min-width: 520px) {
-  .c15 {
+  .c13 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 768px) {
-  .c15 {
+  .c13 {
     grid-column: span 12;
   }
 }
 
 @media (min-width: 1080px) {
-  .c15 {
+  .c13 {
     grid-column: span 6;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c1 {
-    animation: ececrQ 200ms cubic-bezier(.4,0,.2,1);
   }
 }
 
 @media (min-width: 768px) {
   .c2 {
     width: calc(100% - 48px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c2[data-state='open'] {
-    animation-duration: 200ms;
-    animation-timing-function: cubic-bezier(.4,0,.2,1);
-    animation-name: iWCnzW;
-  }
-
-  .c2[data-state='closed'] {
-    animation-duration: 120ms;
-    animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    animation-name: jgufbq;
   }
 }
 
@@ -645,16 +455,16 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
     </span>
   </div>
   <div
-    class="c1"
+    class="c1 modal-backdrop"
     data-state="open"
     style="pointer-events: auto;"
   >
     <div
-      aria-describedby="radix-:r2:"
-      aria-labelledby="radix-:r1:"
-      class="c2"
+      aria-describedby="radix-_r_2_"
+      aria-labelledby="radix-_r_1_"
+      class="c2 modal-panel"
       data-state="open"
-      id="radix-:r0:"
+      id="radix-_r_0_"
       role="dialog"
       style="pointer-events: auto;"
       tabindex="-1"
@@ -664,13 +474,14 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
       >
         <h2
           class="c6"
-          id="radix-:r1:"
+          id="radix-_r_1_"
         >
           Details
         </h2>
         <button
           aria-disabled="false"
-          class="c7 c8 c9"
+          class="c7 button button--ghost button--sm button--icon-only"
+          data-slot="button"
           type="button"
         >
           <svg
@@ -694,7 +505,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
         </button>
       </header>
       <div
-        class="c10 c11"
+        class="c8 c9"
         dir="ltr"
         style="position: relative; --radix-scroll-area-corner-width: 0px; --radix-scroll-area-corner-height: 0px;"
       >
@@ -702,7 +513,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
           [data-radix-scroll-area-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-scroll-area-viewport]::-webkit-scrollbar{display:none}
         </style>
         <div
-          class="c12"
+          class="c10"
           data-radix-scroll-area-viewport=""
           style="overflow-x: scroll; overflow-y: scroll;"
         >
@@ -710,23 +521,24 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
             style="min-width: 100%; display: table;"
           >
             <div
-              class="c13"
+              class="c11"
             >
               <div
-                class="c14 c15"
+                class="c12 c13"
               >
                 <div
-                  class="c16 c17"
+                  class="c14 c15"
                 >
                   <div
-                    class="c18 c19 c20"
+                    class="c16 c17 c18"
                   >
                     <div
-                      class="c21"
+                      class="c19"
                     >
                       <button
                         aria-disabled="false"
-                        class="c7 c8 c9"
+                        class="c7 button button--tertiary button--sm button--icon-only"
+                        data-slot="button"
                         data-state="closed"
                         type="button"
                       >
@@ -751,7 +563,8 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </button>
                       <button
                         aria-disabled="false"
-                        class="c7 c8 c9"
+                        class="c7 button button--tertiary button--sm button--icon-only"
+                        data-slot="button"
                         data-state="closed"
                         type="button"
                       >
@@ -776,7 +589,8 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </button>
                       <button
                         aria-disabled="false"
-                        class="c7 c8 c9"
+                        class="c7 button button--tertiary button--sm button--icon-only"
+                        data-slot="button"
                         data-state="closed"
                         type="button"
                       >
@@ -801,7 +615,8 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </button>
                       <button
                         aria-disabled="false"
-                        class="c7 c8 c9"
+                        class="c7 button button--tertiary button--sm button--icon-only"
+                        data-slot="button"
                         data-state="closed"
                         type="button"
                       >
@@ -826,7 +641,8 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </button>
                       <button
                         aria-disabled="false"
-                        class="c7 c8 c9"
+                        class="c7 button button--tertiary button--sm button--icon-only"
+                        data-slot="button"
                         data-state="closed"
                         type="button"
                       >
@@ -852,10 +668,10 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                     </div>
                   </div>
                   <div
-                    class="c22"
+                    class="c20"
                   >
                     <div
-                      class="c23"
+                      class="c21"
                     >
                       <img
                         alt="Screenshot 2.png"
@@ -865,111 +681,111 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                     </div>
                   </div>
                   <div
-                    class="c24 c19 c20"
+                    class="c22 c17 c18"
                   />
                 </div>
               </div>
               <div
-                class="c14 c15"
+                class="c12 c13"
               >
                 <form
                   action="#"
                   novalidate=""
                 >
                   <div
-                    class="c25"
+                    class="c23"
                   >
                     <div
-                      class="c26"
+                      class="c24"
                     >
                       <div
-                        class="c13"
+                        class="c11"
                       >
                         <div
-                          class="c14 c15"
+                          class="c12 c13"
                         >
                           <div
-                            class="c27"
+                            class="c25"
                           >
                             <span
-                              class="c28"
+                              class="c26"
                             >
                               Size
                             </span>
                             <span
-                              class="c29"
+                              class="c27"
                             >
                               102KB
                             </span>
                           </div>
                         </div>
                         <div
-                          class="c14 c15"
+                          class="c12 c13"
                         >
                           <div
-                            class="c27"
+                            class="c25"
                           >
                             <span
-                              class="c28"
+                              class="c26"
                             >
                               Dimensions
                             </span>
                             <span
-                              class="c29"
+                              class="c27"
                             >
                               1476✕780
                             </span>
                           </div>
                         </div>
                         <div
-                          class="c14 c15"
+                          class="c12 c13"
                         >
                           <div
-                            class="c27"
+                            class="c25"
                           >
                             <span
-                              class="c28"
+                              class="c26"
                             >
                               Date
                             </span>
                             <span
-                              class="c29"
+                              class="c27"
                             >
                               10/4/2021
                             </span>
                           </div>
                         </div>
                         <div
-                          class="c14 c15"
+                          class="c12 c13"
                         >
                           <div
-                            class="c27"
+                            class="c25"
                           >
                             <span
-                              class="c28"
+                              class="c26"
                             >
                               Extension
                             </span>
                             <span
-                              class="c29"
+                              class="c27"
                             >
                               png
                             </span>
                           </div>
                         </div>
                         <div
-                          class="c14 c15"
+                          class="c12 c13"
                         >
                           <div
-                            class="c27"
+                            class="c25"
                           >
                             <span
-                              class="c28"
+                              class="c26"
                             >
                               Asset ID
                             </span>
                             <span
-                              class="c29"
+                              class="c27"
                             >
                               8
                             </span>
@@ -978,26 +794,26 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </div>
                     </div>
                     <div
-                      class="c27"
+                      class="c25"
                     >
                       <div
-                        class="c30"
+                        class="c28"
                       >
                         <label
-                          class="c31 c32"
-                          for=":ri:"
-                          id=":ri:-label"
+                          class="c29 c30"
+                          for="_r_i_"
+                          id="_r_i_-label"
                         >
                           File name
                         </label>
                       </div>
                       <div
-                        class="c33 c34"
+                        class="c31 c32"
                       >
                         <input
                           aria-disabled="false"
-                          class="c35"
-                          id=":ri:"
+                          class="c33"
+                          id="_r_i_"
                           name="name"
                           type="text"
                           value="Screenshot 2.png"
@@ -1005,75 +821,75 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                       </div>
                     </div>
                     <div
-                      class="c27"
+                      class="c25"
                     >
                       <div
-                        class="c30"
+                        class="c28"
                       >
                         <label
-                          class="c31 c32"
-                          for=":rj:"
-                          id=":rj:-label"
+                          class="c29 c30"
+                          for="_r_j_"
+                          id="_r_j_-label"
                         >
                           Alternative text
                         </label>
                       </div>
                       <div
-                        class="c33 c34"
+                        class="c31 c32"
                       >
                         <input
-                          aria-describedby=":rj:-hint"
+                          aria-describedby="_r_j_-hint"
                           aria-disabled="false"
-                          class="c35"
-                          id=":rj:"
+                          class="c33"
+                          id="_r_j_"
                           name="alternativeText"
                           type="text"
                         />
                       </div>
                       <p
-                        class="c36"
-                        id=":rj:-hint"
+                        class="c34"
+                        id="_r_j_-hint"
                       >
                         This text will be displayed if the asset can’t be shown.
                       </p>
                     </div>
                     <div
-                      class="c27"
+                      class="c25"
                     >
                       <div
-                        class="c30"
+                        class="c28"
                       >
                         <label
-                          class="c31 c32"
-                          for=":rk:"
-                          id=":rk:-label"
+                          class="c29 c30"
+                          for="_r_k_"
+                          id="_r_k_-label"
                         >
                           Caption
                         </label>
                       </div>
                       <div
-                        class="c33 c34"
+                        class="c31 c32"
                       >
                         <input
                           aria-disabled="false"
-                          class="c35"
-                          id=":rk:"
+                          class="c33"
+                          id="_r_k_"
                           name="caption"
                           type="text"
                         />
                       </div>
                     </div>
                     <div
-                      class="c27"
+                      class="c25"
                     >
                       <div
-                        class="c27"
+                        class="c25"
                       >
                         <div
-                          class="c30"
+                          class="c28"
                         >
                           <label
-                            class="c31 c32"
+                            class="c29 c30"
                             for="asset-folder"
                             id="asset-folder-label"
                           >
@@ -1081,7 +897,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                           </label>
                         </div>
                         <div
-                          class=" css-1iyvlxg-container"
+                          class="css-1iyvlxg-container"
                         >
                           <span
                             class="css-1f43avz-a11yText-A11yText"
@@ -1095,13 +911,13 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                             role="log"
                           />
                           <div
-                            class=" css-oe0cnm-control"
+                            class="css-1d8vcpj-control"
                           >
                             <div
-                              class=" css-onz4xi-ValueContainer"
+                              class="css-1cn2vbd"
                             >
                               <div
-                                class=" css-1ryi7up-singleValue"
+                                class="css-f1d0z3-singleValue"
                               >
                                 Media Library
                               </div>
@@ -1112,7 +928,7 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                                 aria-haspopup="true"
                                 aria-invalid="false"
                                 aria-readonly="true"
-                                class="css-mohuvp-dummyInput-DummyInput"
+                                class="css-1s80ejz-dummyInput-DummyInput"
                                 id="asset-folder"
                                 inputmode="none"
                                 role="combobox"
@@ -1121,11 +937,11 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                               />
                             </div>
                             <div
-                              class=" css-1hm8yhz-IndicatorsContainer"
+                              class="css-oihegu"
                             >
                               <div
                                 aria-hidden="true"
-                                class="c37 c38 c39"
+                                class="c35 c36 c37"
                               >
                                 <svg
                                   fill="currentColor"
@@ -1144,7 +960,6 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
                           <input
                             name="parent"
                             type="hidden"
-                            value=""
                           />
                         </div>
                       </div>
@@ -1167,29 +982,31 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
         </div>
       </div>
       <footer
-        class="c3 c4 c40"
+        class="c38 c4 c39"
       >
         <button
           aria-disabled="false"
-          class="c41 c42 c43"
+          class="c40 button button--tertiary button--sm"
+          data-slot="button"
           type="button"
         >
           <span
-            class="c44"
+            class="c41"
           >
             Cancel
           </span>
         </button>
         <div
-          class="c45"
+          class="c42"
         >
           <button
             aria-disabled="false"
-            class="c41 c42 c46"
+            class="c40 button button--secondary button--sm"
+            data-slot="button"
             type="button"
           >
             <span
-              class="c44"
+              class="c41"
             >
               Replace media
             </span>
@@ -1208,11 +1025,12 @@ exports[`<EditAssetDialog /> renders and matches the snapshot 1`] = `
           </span>
           <button
             aria-disabled="false"
-            class="c41 c42 c47"
+            class="c40 button button--primary button--sm"
+            data-slot="button"
             type="button"
           >
             <span
-              class="c44"
+              class="c41"
             >
               Finish
             </span>

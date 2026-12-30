@@ -7,10 +7,7 @@ const isError = (err: unknown): err is Error => err instanceof Error;
 
 type ValidationErrorDetail = { name: string; message: string; value?: unknown };
 
-/**
- * A validation error that lists its issues in `details.errors`: every `YupValidationError`, and
- * a `ValidationError` thrown by a zod validator that formats its issues the same way.
- */
+/** A validation error that lists its issues in `details.errors`, as `validateSchema` throws. */
 const hasValidationDetails = (
   err: unknown
 ): err is errors.ValidationError<string, { errors: ValidationErrorDetail[] }> => {

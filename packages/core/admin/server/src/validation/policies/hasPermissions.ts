@@ -1,27 +1,23 @@
 import _ from 'lodash';
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 
-const hasPermissionsSchema = yup.object({
-  actions: yup.array().of(
-    // @ts-expect-error yup types
-    yup.lazy((val) => {
-      if (Array.isArray(val)) {
-        return yup.array().of(yup.string()).min(1).max(2);
-      }
+const actionSchema = schemas.dynamic((value) => {
+  if (Array.isArray(value)) {
+    return z.array(z.string().optional()).min(1).max(2);
+  }
 
-      if (_.isString(val)) {
-        return yup.string().required();
-      }
+  if (_.isString(value)) {
+    return schemas.requiredString();
+  }
 
-      return yup.object().shape({
-        action: yup.string().required(),
-        subject: yup.string(),
-      });
-    })
-  ),
+  return z
+    .looseObject({ action: schemas.requiredString(), subject: z.string().optional() })
+    .optional();
 });
 
-export const validateHasPermissionsInput = validateYupSchema(hasPermissionsSchema);
+const hasPermissionsSchema = z.looseObject({ actions: z.array(actionSchema).optional() });
+
+export const validateHasPermissionsInput = validateSchema(hasPermissionsSchema.optional());
 
 export default {
   validateHasPermissionsInput,

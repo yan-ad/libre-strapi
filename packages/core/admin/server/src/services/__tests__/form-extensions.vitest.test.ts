@@ -519,7 +519,7 @@ describe('Form extensions service', () => {
   test('refuses a validate step that returns a value instead of throwing', async () => {
     const formExtensions = createService();
     formExtensions.unstable_addInputParams('role', {
-      // @ts-expect-error - a plugin that returns false to refuse, as with yup's test()
+      // @ts-expect-error - a plugin that returns false to refuse
       spaces: { validate: () => false },
     });
 
@@ -536,7 +536,7 @@ describe('Form extensions service', () => {
 
     expect(() =>
       formExtensions.unstable_addInputParams('role', {
-        // @ts-expect-error - a yup schema
+        // @ts-expect-error - a schema
         spaces: { schema: { validate: () => true } },
       })
     ).toThrow('the schema of "spaces" must be a Zod schema');

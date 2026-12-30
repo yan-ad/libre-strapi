@@ -64,7 +64,7 @@ export declare namespace UpdateProjectSettings {
   export interface Response {
     menuLogo: Partial<Logo>;
     authLogo: Partial<Logo>;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -182,7 +182,7 @@ export declare namespace ProvidersOptions {
 
   export interface Response {
     data: SSOProviderOptions;
-    error?: errors.ApplicationError | errors.ValidationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

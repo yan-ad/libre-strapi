@@ -55,7 +55,7 @@ interface SerializedError {
  */
 type BaseQueryError = ApiError | UnknownApiError | SerializedError;
 
-interface YupFormattedError {
+interface FormattedError {
   /**
    * An array representing the path to the field where the validation error occurred.
    */
@@ -139,7 +139,7 @@ export function useAPIErrorHandler(
       (error: Extract<BaseQueryError, { name: 'ValidationError' }>): Record<string, string> => {
         if (typeof error.details === 'object' && error.details !== null) {
           if ('errors' in error.details && Array.isArray(error.details.errors)) {
-            const validationErrors = error.details.errors as YupFormattedError[];
+            const validationErrors = error.details.errors as FormattedError[];
 
             return validationErrors.reduce((acc, err) => {
               const { path, message } = err;

@@ -202,7 +202,7 @@ const validCodeBlock = [
 describe('Blocks validator', () => {
   describe('Paragraph', () => {
     it('Should accept a valid paragraph schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -213,7 +213,7 @@ describe('Blocks validator', () => {
       expect(await validator(validParagraph)).toEqual(validParagraph);
     });
     it('Should throw an error given an invalid paragraph schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -222,15 +222,15 @@ describe('Blocks validator', () => {
         )
       );
       // Bad children
-      await expect(validator([{ type: 'paragraph' }])).rejects.toThrow(errors.YupValidationError);
+      await expect(validator([{ type: 'paragraph' }])).rejects.toThrow(errors.ValidationError);
       // Bad modifier
       await expect(validator([{ type: 'paragraph', text: 'hi', break: true }])).rejects.toThrow(
-        errors.YupValidationError
+        errors.ValidationError
       );
       // Bad url
       await expect(
         validator([{ type: 'link', url: 'kaboom', children: [{ type: 'text', text: 'fail' }] }])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
 
     it.each([
@@ -240,7 +240,7 @@ describe('Blocks validator', () => {
       ' \tJaVaScRiPt:alert(1)',
       '%6aavascript:alert(1)',
     ])('rejects the unsafe URL scheme %s in link nodes', async (url) => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -262,13 +262,13 @@ describe('Blocks validator', () => {
             ],
           },
         ])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
 
     it.each(['ftp://example.com', 'tel:+15555550123', '//example.com', '#anchor', '#section-2'])(
       'accepts %s',
       async (url) => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.blocks(
             {
               attr: { type: 'blocks' },
@@ -290,7 +290,7 @@ describe('Blocks validator', () => {
   });
   describe('Heading', () => {
     it('Should accept a valid paragraph schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -301,7 +301,7 @@ describe('Blocks validator', () => {
       expect(await validator(validHeadings)).toEqual(validHeadings);
     });
     it('Should throw an error given an invalid heading schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -312,16 +312,16 @@ describe('Blocks validator', () => {
       // Bad level
       await expect(
         validator([{ type: 'heading', level: 8, children: [{ type: 'text', text: 'Heading 8' }] }])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
       // Bad children
       await expect(
         validator([{ type: 'heading', level: 1, children: [{ type: 'image', text: 'Heading 8' }] }])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
   });
   describe('Quote', () => {
     it('Should accept a valid quote schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -332,7 +332,7 @@ describe('Blocks validator', () => {
       expect(await validator(validQuote)).toEqual(validQuote);
     });
     it('Should throw an error given an invalid quote schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -343,12 +343,12 @@ describe('Blocks validator', () => {
       // Bad children
       await expect(
         validator([{ type: 'quote', children: [{ type: 'heading', text: 'Heading 8' }] }])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
   });
   describe('List', () => {
     it('Should accept a valid list schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -359,7 +359,7 @@ describe('Blocks validator', () => {
       expect(await validator(validLists)).toEqual(validLists);
     });
     it('Should throw an error given an invalid list schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -386,7 +386,7 @@ describe('Blocks validator', () => {
             ],
           },
         ])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
       // Bad children
       await expect(
         validator([
@@ -407,12 +407,12 @@ describe('Blocks validator', () => {
             ],
           },
         ])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
   });
   describe('Image', () => {
     it('Should accept a valid image schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -423,7 +423,7 @@ describe('Blocks validator', () => {
       expect(await validator(validImage)).toEqual(validImage);
     });
     it('Should accept an image with null formats (small image without responsive formats)', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -434,7 +434,7 @@ describe('Blocks validator', () => {
       expect(await validator(validImageWithNullFormats)).toEqual(validImageWithNullFormats);
     });
     it('Should throw an error given an invalid image schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -454,12 +454,12 @@ describe('Blocks validator', () => {
             },
           },
         ])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
   });
   describe('Code', () => {
     it('Should accept a valid code schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'code' },
@@ -470,7 +470,7 @@ describe('Blocks validator', () => {
       expect(await validator(validCodeBlock)).toEqual(validCodeBlock);
     });
     it('Should throw an error given an invalid code schema', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'code' },
@@ -487,12 +487,12 @@ describe('Blocks validator', () => {
             children: [{ type: 'link', text: 'const test = "whatever"' }],
           },
         ])
-      ).rejects.toThrow(errors.YupValidationError);
+      ).rejects.toThrow(errors.ValidationError);
     });
   });
   describe('Mixed', () => {
     it('Should accept a valid schema of mixed blocks', async () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -510,7 +510,7 @@ describe('Blocks validator', () => {
       expect(await validator(mixed)).toEqual(mixed);
     });
     it('Should throw an error given mixed valid and invalid blocks', () => {
-      const validator = strapiUtils.validateYupSchema(
+      const validator = strapiUtils.validateSchema(
         Validators.blocks(
           {
             attr: { type: 'blocks' },
@@ -549,14 +549,14 @@ describe('Blocks validator', () => {
         },
       ];
       // Bad blocks
-      expect(validator(mixed)).rejects.toThrow(errors.YupValidationError);
+      expect(validator(mixed)).rejects.toThrow(errors.ValidationError);
       // Bad version
-      expect(validator(mixed)).rejects.toThrow(errors.YupValidationError);
+      expect(validator(mixed)).rejects.toThrow(errors.ValidationError);
     });
   });
 
   describe('Null nodes', () => {
-    const validator = strapiUtils.validateYupSchema(
+    const validator = strapiUtils.validateSchema(
       Validators.blocks({ attr: { type: 'blocks' } }, { isDraft: false })
     );
 
@@ -565,7 +565,7 @@ describe('Blocks validator', () => {
       ['an inline node', [{ type: 'paragraph', children: [null] }]],
       ['a list child', [{ type: 'list', format: 'ordered', children: [null] }]],
     ])('Should reject %s that is null with a validation error', async (_, value) => {
-      await expect(validator(value)).rejects.toThrow(errors.YupValidationError);
+      await expect(validator(value)).rejects.toThrow(errors.ValidationError);
     });
   });
 });

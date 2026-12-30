@@ -1,12 +1,12 @@
-// yup 0.32.9's email regex backtracks exponentially on some short inputs, so one request can block
-// the event loop. This is the same pattern with two changes:
+// Upstream Strapi uses the email regex of yup 0.32.9, which backtracks exponentially on some short
+// inputs, so one request can block the event loop. This is the same pattern with two changes:
 // - `.` is no longer allowed inside a domain label, only between labels. Labels are still split on
 //   `.`, so the only addresses this now rejects have an empty label, a label that starts or ends
 //   with `-`, `_` or `~`, or a top-level label that starts with a digit.
 // - the quoted local part matches its characters with one class instead of overlapping
 //   alternatives, which the `i` flag made ambiguous for letters. It accepts exactly the same input.
 //
-// The admin keeps a copy of this pattern for the browser (`admin/src/utils/yupEmail.ts` in
+// The admin keeps a copy of this pattern for the browser (`admin/src/utils/emailRegex.ts` in
 // `@strapi/admin`); a test there checks the two stay identical.
 export const EMAIL_REGEX =
   // eslint-disable-next-line no-useless-escape, no-control-regex

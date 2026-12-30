@@ -1,136 +1,100 @@
 'use strict';
 
-const { yup, validateYupSchema } = require('@strapi/utils');
+const { z, schemas, validateSchema } = require('@strapi/utils');
 
-const callbackSchema = yup.object({
-  identifier: yup.string().required(),
-  password: yup.string().required(),
+const requiredEmail = () =>
+  schemas
+    .requiredString()
+    .refine(schemas.isEmail, { error: schemas.withPath('must be a valid email') });
+
+const createPasswordSchema = (config) =>
+  schemas
+    .requiredString()
+    .refine((value) => new TextEncoder().encode(value).length <= 72, {
+      error: 'Password must be less than 73 bytes',
+    })
+    .superRefine(
+      async (value, ctx) => {
+        if (typeof config?.validatePassword !== 'function') {
+          return;
+        }
+
+        const addIssue = (message) => ctx.addIssue({ code: 'custom', message, input: value });
+
+        try {
+          const isValid = await config.validatePassword(value);
+          if (!isValid) {
+            addIssue('Password validation failed.');
+          }
+        } catch (error) {
+          addIssue(error.message || 'An error occurred.');
+        }
+      },
+      // The custom rule also runs, and reports its error, when the password is missing
+      { when: ({ value }) => value === undefined || typeof value === 'string' }
+    );
+
+/** The confirmation must equal the password of the same body. */
+const createPasswordConfirmationSchema = (body) =>
+  z
+    .string()
+    .refine((value) => value === body?.password, {
+      error: 'Passwords do not match',
+      abort: true,
+      when: ({ value }) => value !== undefined,
+    })
+    .min(1, { error: schemas.withPath('is a required field') });
+
+const callbackSchema = z.looseObject({
+  identifier: schemas.requiredString(),
+  password: schemas.requiredString(),
 });
 
 const createRegisterSchema = (config) =>
-  yup.object({
-    email: yup.string().email().required(),
-    username: yup.string().required(),
-    password: yup
-      .string()
-      .required()
-      .test(function validateRegisterPasswordMaxLength(value) {
-        if (!value) return true;
-        const isValid = new TextEncoder().encode(value).length <= 72;
-        if (!isValid) {
-          return this.createError({ message: 'Password must be less than 73 bytes' });
-        }
-        return true;
-      })
-      .test(async function validateRegisterPassword(value) {
-        if (typeof config?.validatePassword === 'function') {
-          try {
-            const isValid = await config.validatePassword(value);
-            if (!isValid) {
-              return this.createError({ message: 'Password validation failed.' });
-            }
-          } catch (error) {
-            return this.createError({ message: error.message || 'An error occurred.' });
-          }
-        }
-        return true;
-      }),
+  z.looseObject({
+    email: requiredEmail(),
+    username: schemas.requiredString(),
+    password: createPasswordSchema(config),
   });
 
-const sendEmailConfirmationSchema = yup.object({
-  email: yup.string().email().required(),
+const sendEmailConfirmationSchema = z.looseObject({
+  email: requiredEmail(),
 });
 
-const validateEmailConfirmationSchema = yup.object({
-  confirmation: yup.string().required(),
+const validateEmailConfirmationSchema = z.looseObject({
+  confirmation: schemas.requiredString(),
 });
 
-const forgotPasswordSchema = yup
-  .object({
-    email: yup.string().email().required(),
-  })
-  .noUnknown();
+const forgotPasswordSchema = z.strictObject({
+  email: requiredEmail(),
+});
 
 const createResetPasswordSchema = (config) =>
-  yup
-    .object({
-      password: yup
-        .string()
-        .required()
-        .test(function validateResetPasswordMaxLength(value) {
-          if (!value) return true;
-          const isValid = new TextEncoder().encode(value).length <= 72;
-          if (!isValid) {
-            return this.createError({ message: 'Password must be less than 73 bytes' });
-          }
-          return true;
-        })
-        .test(async function validateResetPassword(value) {
-          if (typeof config?.validatePassword === 'function') {
-            try {
-              const isValid = await config.validatePassword(value);
-              if (!isValid) {
-                return this.createError({ message: 'Password validation failed.' });
-              }
-            } catch (error) {
-              return this.createError({ message: error.message || 'An error occurred.' });
-            }
-          }
-          return true;
-        }),
-      passwordConfirmation: yup
-        .string()
-        .required()
-        .oneOf([yup.ref('password')], 'Passwords do not match'),
-
-      code: yup.string().required(),
+  schemas.dynamic((body) =>
+    z.strictObject({
+      password: createPasswordSchema(config),
+      passwordConfirmation: createPasswordConfirmationSchema(body),
+      code: schemas.requiredString(),
     })
-    .noUnknown();
+  );
 
 const createChangePasswordSchema = (config) =>
-  yup
-    .object({
-      password: yup
-        .string()
-        .required()
-        .test(function validateChangePasswordMaxLength(value) {
-          if (!value) return true;
-          const isValid = new TextEncoder().encode(value).length <= 72;
-          if (!isValid) {
-            return this.createError({ message: 'Password must be less than 73 bytes' });
-          }
-          return true;
-        })
-        .test(async function validateChangePassword(value) {
-          if (typeof config?.validatePassword === 'function') {
-            try {
-              const isValid = await config.validatePassword(value);
-              if (!isValid) {
-                return this.createError({ message: 'Password validation failed.' });
-              }
-            } catch (error) {
-              return this.createError({ message: error.message || 'An error occurred.' });
-            }
-          }
-          return true;
-        }),
-      passwordConfirmation: yup
-        .string()
-        .required()
-        .oneOf([yup.ref('password')], 'Passwords do not match'),
-      currentPassword: yup.string().required(),
+  schemas.dynamic((body) =>
+    z.strictObject({
+      password: createPasswordSchema(config),
+      passwordConfirmation: createPasswordConfirmationSchema(body),
+      currentPassword: schemas.requiredString(),
     })
-    .noUnknown();
+  );
 
 module.exports = {
-  validateCallbackBody: validateYupSchema(callbackSchema),
-  validateRegisterBody: (payload, config) =>
-    validateYupSchema(createRegisterSchema(config))(payload),
-  validateSendEmailConfirmationBody: validateYupSchema(sendEmailConfirmationSchema),
-  validateEmailConfirmationBody: validateYupSchema(validateEmailConfirmationSchema),
-  validateForgotPasswordBody: validateYupSchema(forgotPasswordSchema),
+  validateCallbackBody: validateSchema(callbackSchema),
+  validateRegisterBody: (payload, config) => validateSchema(createRegisterSchema(config))(payload),
+  validateSendEmailConfirmationBody: validateSchema(sendEmailConfirmationSchema),
+  validateEmailConfirmationBody: validateSchema(validateEmailConfirmationSchema),
+  validateForgotPasswordBody: validateSchema(forgotPasswordSchema),
   validateResetPasswordBody: (payload, config) =>
-    validateYupSchema(createResetPasswordSchema(config))(payload),
+    validateSchema(createResetPasswordSchema(config))(payload),
   validateChangePasswordBody: (payload, config) =>
-    validateYupSchema(createChangePasswordSchema(config))(payload),
+    validateSchema(createChangePasswordSchema(config))(payload),
 };

@@ -1,91 +1,71 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { schemas, validateSchema, z } from '@strapi/utils';
 import { getService } from '../../../utils';
 import { FILE_MODEL_UID } from '../../../constants';
 import { isIntegerId } from '../../../utils/integer-id';
+import { castFileInfoShape, fileInfoShape, toFileInfo } from '../file-info';
+import { cast, toArray } from '../cast';
 
-const focalPointSchema = yup
-  .object({
-    x: yup.number().min(0).max(100).required(),
-    y: yup.number().min(0).max(100).required(),
+const folderSchema = schemas
+  .strapiID()
+  .refine((folderId) => getService('folder').exists({ id: folderId }), {
+    error: 'the folder does not exist',
   })
-  .nullable()
-  .default(null);
+  .nullish();
 
-const fileInfoSchema = yup.object({
-  name: yup.string().nullable(),
-  alternativeText: yup.string().nullable(),
-  caption: yup.string().nullable(),
-  focalPoint: focalPointSchema,
-  folder: yup
-    .strapiID()
-    .nullable()
-    .test('folder-exists', 'the folder does not exist', async (folderId) => {
-      if (folderId == null) {
-        return true;
+const castFileInfoSchema = cast(toFileInfo, 'object', (error) =>
+  z.looseObject({ ...castFileInfoShape, folder: folderSchema }, { error })
+);
+
+const uploadSchema = z.looseObject({
+  fileInfo: castFileInfoSchema,
+});
+
+const multiUploadSchema = z.looseObject({
+  fileInfo: cast(toArray, 'array', (error) => z.array(castFileInfoSchema, { error }).optional()),
+});
+
+const validateUploadBody = (data: unknown = {}, isMulti = false) =>
+  isMulti ? validateSchema(multiUploadSchema)(data) : validateSchema(uploadSchema)(data);
+
+const copyOfSchema = schemas
+  .strapiID()
+  .refine(
+    async (fileId) => {
+      // Postgres refuses a query on an id that is not an integer
+      if (!isIntegerId(fileId)) {
+        return false;
       }
 
-      const exists = await getService('folder').exists({ id: folderId });
+      const count = await strapi.db.query(FILE_MODEL_UID).count({ where: { id: fileId } });
 
-      return exists;
-    }),
+      return count > 0;
+    },
+    // A code the admin translates, as for `FileTooBig`
+    { error: 'FileToCopyNotFound' }
+  )
+  .nullish();
+
+const uploadFileSchema = z.looseObject({
+  fileInfo: cast(toFileInfo, 'object', (error) =>
+    z.looseObject({ ...castFileInfoShape, folder: folderSchema, copyOf: copyOfSchema }, { error })
+  ),
 });
 
-const uploadSchema = yup.object({
-  fileInfo: fileInfoSchema,
-});
-
-const multiUploadSchema = yup.object({
-  fileInfo: yup.array().of(fileInfoSchema),
-});
-
-const validateUploadBody = (data = {}, isMulti = false) => {
-  const schema = isMulti ? multiUploadSchema : uploadSchema;
-
-  return validateYupSchema(schema, { strict: false })(data);
-};
-
-const uploadFileSchema = yup.object({
-  fileInfo: fileInfoSchema.shape({
-    copyOf: yup
-      .strapiID()
-      .nullable()
-      // A code the admin translates, as for `FileTooBig`
-      .test('file-exists', 'FileToCopyNotFound', async (fileId) => {
-        if (fileId == null) {
-          return true;
-        }
-
-        // Postgres refuses a query on an id that is not an integer
-        if (!isIntegerId(fileId)) {
-          return false;
-        }
-
-        const count = await strapi.db.query(FILE_MODEL_UID).count({ where: { id: fileId } });
-
-        return count > 0;
-      }),
-  }),
-});
-
-const validateUploadFileBody = (data = {}) =>
-  validateYupSchema(uploadFileSchema, { strict: false })(data);
+const validateUploadFileBody = (data: unknown = {}) => validateSchema(uploadFileSchema)(data);
 
 export { validateUploadBody, validateUploadFileBody };
 
-export type UploadBody =
-  yup.InferType<typeof uploadSchema> | yup.InferType<typeof multiUploadSchema>;
+export type UploadBody = z.infer<typeof uploadSchema> | z.infer<typeof multiUploadSchema>;
 
-const bulkUpdatesSchema = yup.object({
-  updates: yup
-    .array()
-    .of(
-      yup.object({
-        id: yup.number().required(),
-        fileInfo: fileInfoSchema.required(),
+const bulkUpdatesSchema = z.looseObject({
+  updates: z
+    .array(
+      z.looseObject({
+        id: z.number(),
+        fileInfo: z.looseObject({ ...fileInfoShape, folder: folderSchema }),
       })
     )
-    .min(1)
-    .required(),
+    .min(1),
 });
 
-export const validateBulkUpdateBody = validateYupSchema(bulkUpdatesSchema);
+export const validateBulkUpdateBody = validateSchema(bulkUpdatesSchema);

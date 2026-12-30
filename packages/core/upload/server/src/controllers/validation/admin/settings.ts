@@ -1,12 +1,12 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 
-export const settingsSchema = yup.object({
-  sizeOptimization: yup.boolean().required(),
-  responsiveDimensions: yup.boolean().required(),
-  autoOrientation: yup.boolean().default(false),
-  aiMetadata: yup.boolean().default(true),
+export const settingsSchema = z.looseObject({
+  sizeOptimization: z.boolean(),
+  responsiveDimensions: z.boolean(),
+  autoOrientation: z.boolean().default(false),
+  aiMetadata: z.boolean().default(true),
 });
 
-export default validateYupSchema(settingsSchema);
+export default validateSchema(settingsSchema);
 
-export type Settings = yup.InferType<typeof settingsSchema>;
+export type Settings = z.infer<typeof settingsSchema>;

@@ -1,5 +1,5 @@
 import _, { type PropertyPath, flatten } from 'lodash';
-import { yup } from '@strapi/utils';
+import { errors, getErrorMessages } from '@strapi/utils';
 import type { Core, UID, Struct } from '@strapi/types';
 
 import { removeNamespace } from '../../registries/namespace';
@@ -71,8 +71,10 @@ export const createModule = (
   try {
     validateModule(rawModule);
   } catch (e) {
-    if (e instanceof yup.ValidationError) {
-      throw new Error(`strapi-server.js is invalid for '${namespace}'.\n${e.errors.join('\n')}`);
+    if (e instanceof errors.ValidationError) {
+      throw new Error(
+        `strapi-server.js is invalid for '${namespace}'.\n${getErrorMessages(e).join('\n')}`
+      );
     }
   }
 

@@ -2,7 +2,7 @@
 
 exports[`Header renders 1`] = `
 .c0 {
-  background: #f6f6f9;
+  background: #f5f5f5;
   padding-block-end: 16px;
   padding-inline-start: 16px;
   padding-inline-end: 16px;
@@ -14,14 +14,6 @@ exports[`Header renders 1`] = `
 }
 
 .c8 {
-  width: 100%;
-}
-
-.c10 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
   width: 100%;
 }
 
@@ -46,7 +38,7 @@ exports[`Header renders 1`] = `
   display: flex;
 }
 
-.c11 {
+.c10 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -54,7 +46,7 @@ exports[`Header renders 1`] = `
   display: inline-flex;
 }
 
-.c13 {
+.c11 {
   align-items: center;
   flex-direction: row;
   display: flex;
@@ -63,7 +55,7 @@ exports[`Header renders 1`] = `
 .c5 {
   font-size: 1.6rem;
   line-height: 1.5;
-  color: #4945ff;
+  color: #0070db;
 }
 
 .c6 {
@@ -73,14 +65,14 @@ exports[`Header renders 1`] = `
   color: currentcolor;
 }
 
-.c14 {
+.c12 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c16 {
+.c13 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -99,56 +91,6 @@ exports[`Header renders 1`] = `
   color: inherit;
 }
 
-.c12 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #d9d8ff;
-  background: #f0f0ff;
-  color: #271fe0;
-}
-
-.c12:hover {
-  background-color: #ffffff;
-}
-
-.c12:active {
-  background-color: #ffffff;
-  border: 1px solid #4945ff;
-  color: #4945ff;
-}
-
-.c12[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-.c15 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #4945ff;
-  background: #4945ff;
-  color: #ffffff;
-}
-
-.c15:hover {
-  border: 1px solid #7b79ff;
-  background: #7b79ff;
-}
-
-.c15:active {
-  border: 1px solid #4945ff;
-  background: #4945ff;
-}
-
-.c15[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
 .c4 {
   display: inline-flex;
   align-items: center;
@@ -163,19 +105,19 @@ exports[`Header renders 1`] = `
 }
 
 .c4 svg path {
-  fill: #4945ff;
+  fill: #0070db;
 }
 
 .c4:hover>span {
-  color: #4945ff;
+  color: #0070db;
 }
 
 .c4:hover svg path {
-  fill: #4945ff;
+  fill: #0070db;
 }
 
 .c4:active {
-  color: #271fe0;
+  color: #0059b0;
 }
 
 .c4:after {
@@ -203,7 +145,7 @@ exports[`Header renders 1`] = `
   bottom: -5px;
   left: -5px;
   right: -5px;
-  border: 2px solid #4945ff;
+  border: 2px solid #0070db;
 }
 
 @media (min-width: 768px) {
@@ -243,30 +185,6 @@ exports[`Header renders 1`] = `
 @media (min-width: 768px) {
   .c6 {
     line-height: 1.25;
-  }
-}
-
-@media (min-width: 768px) {
-  .c12 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c12 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
-@media (min-width: 768px) {
-  .c15 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c15 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 }
 
@@ -319,12 +237,13 @@ exports[`Header renders 1`] = `
             >
               <button
                 aria-disabled="false"
-                class="c10 c11 c12"
+                class="c8 c10 button button--secondary button--sm button--full-width"
+                data-slot="button"
                 type="button"
               >
                 <span
                   aria-hidden="true"
-                  class="c13"
+                  class="c11"
                 >
                   <svg
                     fill="currentColor"
@@ -339,19 +258,20 @@ exports[`Header renders 1`] = `
                   </svg>
                 </span>
                 <span
-                  class="c14"
+                  class="c12"
                 >
                   Add new folder
                 </span>
               </button>
               <button
                 aria-disabled="false"
-                class="c10 c11 c15"
+                class="c8 c10 button button--primary button--sm button--full-width"
+                data-slot="button"
                 type="button"
               >
                 <span
                   aria-hidden="true"
-                  class="c13"
+                  class="c11"
                 >
                   <svg
                     fill="currentColor"
@@ -366,7 +286,7 @@ exports[`Header renders 1`] = `
                   </svg>
                 </span>
                 <span
-                  class="c14"
+                  class="c12"
                 >
                   Add new assets
                 </span>
@@ -378,7 +298,7 @@ exports[`Header renders 1`] = `
     </div>
   </div>
   <span
-    class="c16"
+    class="c13"
   >
     <p
       aria-live="polite"

@@ -1,5 +1,4 @@
 import { createCommand } from 'commander';
-import { yup } from '@strapi/utils';
 import _ from 'lodash';
 import type { QuestionCollection } from 'inquirer';
 import { createStrapi, compileStrapi } from '@strapi/core';
@@ -7,16 +6,11 @@ import { createStrapi, compileStrapi } from '@strapi/core';
 import { runAction } from '../../utils/helpers';
 import { getInquirer } from '../../utils/get-inquirer';
 import type { StrapiCommand } from '../../types';
+import { emailValidator, getError, validateEmailAnswer } from './validation';
 
 interface CmdOptions {
   email?: string;
 }
-
-const emailValidator = yup.string().email('Invalid email address').lowercase();
-
-const adminDeleteSchema = yup.object().shape({
-  email: emailValidator,
-});
 
 interface Answers {
   email: string;
@@ -32,10 +26,7 @@ const promptQuestions: QuestionCollection<Answers> = [
     type: 'input',
     name: 'email',
     message: 'Admin email?',
-    async validate(value: string) {
-      const validEmail = await emailValidator.validate(value);
-      return validEmail === value || validEmail;
-    },
+    validate: validateEmailAnswer,
   },
   {
     type: 'confirm',
@@ -88,13 +79,10 @@ const action = async (cmdOptions: CmdOptions = {}) => {
     process.exit(1);
   }
 
-  try {
-    await adminDeleteSchema.validate({ email });
-  } catch (err) {
-    if (err instanceof yup.ValidationError) {
-      console.error(err.errors[0]);
-    }
+  const error = getError(emailValidator, email);
 
+  if (error !== undefined) {
+    console.error(error);
     process.exit(1);
   }
 

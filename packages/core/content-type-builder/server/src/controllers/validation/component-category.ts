@@ -1,10 +1,12 @@
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 import { isValidCategoryName } from './common';
 
-const componentCategorySchema = yup
-  .object({
-    name: yup.string().min(3).test(isValidCategoryName).required('name.required'),
-  })
-  .noUnknown();
+const componentCategorySchema = z.strictObject({
+  name: z
+    .string({ error: ({ input }) => (input === undefined ? 'name.required' : undefined) })
+    .min(3)
+    .check(isValidCategoryName)
+    .min(1, 'name.required'),
+});
 
-export default validateYupSchema(componentCategorySchema);
+export default validateSchema(componentCategorySchema);

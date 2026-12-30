@@ -2,13 +2,6 @@
 
 exports[`BulkDeleteButton renders 1`] = `
 .c0 {
-  border-radius: 4px;
-  cursor: pointer;
-  padding-inline-start: 16px;
-  padding-inline-end: 16px;
-}
-
-.c1 {
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -16,20 +9,20 @@ exports[`BulkDeleteButton renders 1`] = `
   display: inline-flex;
 }
 
-.c3 {
+.c1 {
   align-items: center;
   flex-direction: row;
   display: flex;
 }
 
-.c4 {
+.c2 {
   font-size: 1.2rem;
   line-height: 1.33;
   color: currentcolor;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.c5 {
+.c3 {
   border: 0;
   clip: rect(0 0 0 0);
   height: 1px;
@@ -40,56 +33,20 @@ exports[`BulkDeleteButton renders 1`] = `
   width: 1px;
 }
 
-.c2 {
-  height: 4rem;
-  text-decoration: none;
-  border: 1px solid #f5c0b8;
-  background: #fcecea;
-  color: #b72b1a;
-}
-
-.c2:hover {
-  background-color: #ffffff;
-}
-
-.c2:active {
-  background-color: #ffffff;
-  border: 1px solid #d02b20;
-  color: #d02b20;
-}
-
-.c2[aria-disabled='true'] {
-  border: 1px solid #dcdce4;
-  background: #eaeaef;
-  color: #666687;
-  cursor: default;
-}
-
-@media (min-width: 768px) {
-  .c2 {
-    height: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .c2 {
-    transition: background-color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),color 120ms cubic-bezier(0.25, 0.46, 0.45, 0.94),border-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-}
-
 <div>
   <button
-    aria-controls="radix-:r0:"
+    aria-controls="radix-_r_0_"
     aria-disabled="false"
     aria-expanded="false"
     aria-haspopup="dialog"
-    class="c0 c1 c2"
+    class="c0 button button--danger-soft button--sm"
+    data-slot="button"
     data-state="closed"
     type="button"
   >
     <span
       aria-hidden="true"
-      class="c3"
+      class="c1"
     >
       <svg
         fill="currentColor"
@@ -104,13 +61,13 @@ exports[`BulkDeleteButton renders 1`] = `
       </svg>
     </span>
     <span
-      class="c4"
+      class="c2"
     >
       Delete
     </span>
   </button>
   <span
-    class="c5"
+    class="c3"
   >
     <p
       aria-live="polite"

@@ -5,9 +5,9 @@ import { runInServer, scaffoldServerScript, stopAllServers } from '@strapi/tests
 
 import { setupApp, type TestApp } from '../../helpers';
 
-// The audit-log content type is registered in every edition so its table, and the data in it,
-// survive a license change. Runs in both the CE and EE jobs.
-describe('Audit log content type', () => {
+// Skipped: this fork removed the upstream audit logs, which are under the Enterprise license (see
+// LIBRE.md). Enable these tests again when the fork has audit logs of its own.
+describe.skip('Audit log content type', () => {
   let ctx: TestApp;
 
   const run = <T = unknown>(action: string, args?: Record<string, unknown>) =>

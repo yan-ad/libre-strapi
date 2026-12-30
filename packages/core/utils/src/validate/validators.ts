@@ -255,7 +255,7 @@ const isOperatorFilterableAttribute = (attribute: Attribute | undefined) =>
 
 export const validateFilters = asyncCurry(
   async (ctx: Context, filters: unknown, include: (typeof FILTER_TRAVERSALS)[number][]) => {
-    // TODO: schema checks should check that it is a valid schema with yup
+    // TODO: schema checks should check that it is a valid schema
     if (!ctx.schema) {
       throw new Error('Missing schema in defaultValidateFilters');
     }

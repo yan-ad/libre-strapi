@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { yup, validateYupSchema } from '@strapi/utils';
+import { validateSchema, z } from '@strapi/utils';
 
 import type { ComponentToCreate } from '../../services/components';
 import { modelTypes, DEFAULT_TYPES } from '../../services/constants';
@@ -10,51 +10,49 @@ import { removeEmptyDefaults } from './data-transform';
 export const VALID_RELATIONS = ['oneToOne', 'oneToMany'];
 export const VALID_TYPES = [...DEFAULT_TYPES, 'component', 'customField'];
 
+const requiredWith = (message: string) => ({
+  error: ({ input }: { input?: unknown }) => (input === undefined ? message : undefined),
+});
+
 export const componentSchema = createSchema(VALID_TYPES, VALID_RELATIONS, {
   modelType: modelTypes.COMPONENT,
-})
-  .shape({
-    displayName: yup.string().min(1).required('displayName.required'),
-    icon: yup.string().nullable().test(isValidIcon),
-    category: yup.string().nullable().test(isValidCategoryName).required('category.required'),
-  })
-  .required()
-  .noUnknown();
-
-export const nestedComponentSchema = yup.array().of(
-  componentSchema
-    .shape({
-      uid: yup.string(),
-      tmpUID: yup.string(),
+}).extend({
+  displayName: z.string(requiredWith('displayName.required')).min(1).min(1, 'displayName.required'),
+  icon: z.string().check(isValidIcon).nullish(),
+  category: z
+    .string({
+      error: ({ input }) => (_.isNil(input) === true ? 'category.required' : undefined),
     })
-    .test({
-      name: 'mustHaveUIDOrTmpUID',
-      message: 'Component must have a uid or a tmpUID',
-      test(attr: unknown) {
-        if (_.has(attr, 'uid') && _.has(attr, 'tmpUID')) return false;
-        if (!_.has(attr, 'uid') && !_.has(attr, 'tmpUID')) return false;
-        return true;
-      },
-    })
-    .required()
-    .noUnknown()
-);
+    .check(isValidCategoryName)
+    .min(1, 'category.required'),
+});
 
-export const componentInputSchema = yup
-  .object({
-    component: componentSchema,
-    components: nestedComponentSchema,
-  })
-  .noUnknown();
+export const nestedComponentSchema = z
+  .array(
+    componentSchema
+      .extend({
+        uid: z.string().optional(),
+        tmpUID: z.string().optional(),
+      })
+      .refine((component) => _.has(component, 'uid') !== _.has(component, 'tmpUID'), {
+        error: 'Component must have a uid or a tmpUID',
+        // Runs even when a field of the component is invalid
+        when: ({ value }) => _.isPlainObject(value),
+      })
+  )
+  .optional();
 
-export const validateComponentInput = validateYupSchema(componentInputSchema);
+const componentInputSchema = z.strictObject({
+  component: componentSchema,
+  components: nestedComponentSchema,
+});
 
-const updateComponentInputSchema = yup
-  .object({
-    component: componentSchema,
-    components: nestedComponentSchema,
-  })
-  .noUnknown();
+/** Resolves with the input itself: parsing copies it, with its keys in another order. */
+export const validateComponentInput = async <TInput>(data: TInput): Promise<TInput> => {
+  await validateSchema(componentInputSchema)(data);
+
+  return data;
+};
 
 export const validateUpdateComponentInput = (data: Partial<ComponentToCreate>) => {
   if (_.has(data, 'component') && data.component) {
@@ -69,5 +67,5 @@ export const validateUpdateComponentInput = (data: Partial<ComponentToCreate>) =
     });
   }
 
-  return validateYupSchema(updateComponentInputSchema)(data);
+  return validateComponentInput(data);
 };

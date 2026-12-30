@@ -46,7 +46,7 @@ describe('Float validator', () => {
       test('it does not validate unique constraints', async () => {
         fakeFindOne.mockResolvedValueOnce({ attrFloatUnique: 2 });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -68,7 +68,7 @@ describe('Float validator', () => {
       test('it does not validates the unique constraint if the attribute is not set as unique', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float' },
@@ -88,7 +88,7 @@ describe('Float validator', () => {
       test('it does not validates the unique constraint if the attribute value is `null`', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -108,7 +108,7 @@ describe('Float validator', () => {
       test('it validates the unique constraint if there is no other record in the database', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -127,7 +127,7 @@ describe('Float validator', () => {
         expect.assertions(1);
         fakeFindOne.mockResolvedValueOnce({ attrFloatUnique: 2 });
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -142,14 +142,14 @@ describe('Float validator', () => {
         try {
           await validator(2);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it checks the database for records with the same value for the checked attribute', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -176,7 +176,7 @@ describe('Float validator', () => {
       test('it checks the database for records with the same value but not the same id for the checked attribute if an entity is passed', async () => {
         fakeFindOne.mockResolvedValueOnce(null);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -204,7 +204,7 @@ describe('Float validator', () => {
       });
 
       test('it rejects infinite values before unique validation query', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', unique: true },
@@ -216,7 +216,7 @@ describe('Float validator', () => {
           )
         );
 
-        await expect(validator(Infinity)).rejects.toBeInstanceOf(errors.YupValidationError);
+        await expect(validator(Infinity)).rejects.toBeInstanceOf(errors.ValidationError);
         expect(fakeFindOne).not.toHaveBeenCalled();
       });
     });
@@ -227,7 +227,7 @@ describe('Float validator', () => {
       const options = { ...mockOptions, isDraft: true };
 
       test('it does not fail if the float is lower than the defined min', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: 3 },
@@ -249,7 +249,7 @@ describe('Float validator', () => {
       test('it fails the validation if the float is lower than the define min', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: 3 },
@@ -264,12 +264,12 @@ describe('Float validator', () => {
         try {
           await validator(1);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the min constraint if the float is higher than the define min', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: 3 },
@@ -287,7 +287,7 @@ describe('Float validator', () => {
       test('it fails the validation if the float is lower than a negative min', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: -1 },
@@ -302,12 +302,12 @@ describe('Float validator', () => {
         try {
           await validator(-15);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the min constraint if the float is higher than a negative min', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: -1 },
@@ -325,7 +325,7 @@ describe('Float validator', () => {
       test('it fails the validation if the float is lower than min of 0', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: 0 },
@@ -340,14 +340,14 @@ describe('Float validator', () => {
         try {
           await validator(-1);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it handles min provided as a string value', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', min: '-1' as any },
@@ -362,7 +362,7 @@ describe('Float validator', () => {
         try {
           await validator(-15);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
     });
@@ -376,7 +376,7 @@ describe('Float validator', () => {
       test('it fails the validation if the number is float than the define max', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', max: 3 },
@@ -391,12 +391,12 @@ describe('Float validator', () => {
         try {
           await validator(4);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the max constraint if the float is lower than the define max', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', max: 3 },
@@ -414,7 +414,7 @@ describe('Float validator', () => {
       test('it validates the max constraint if the float exceeds max of 0', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.float(
             {
               attr: { type: 'float', max: 0 },
@@ -429,7 +429,7 @@ describe('Float validator', () => {
         try {
           await validator(1);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
     }

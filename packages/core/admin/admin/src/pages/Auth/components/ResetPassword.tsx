@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Box, Button, Flex, Main, Typography, Link } from '@strapi/design-system';
 import { useIntl } from 'react-intl';
 import { NavLink, useNavigate, Navigate, useLocation } from 'react-router-dom';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { ResetPassword } from '../../../../../shared/contracts/authentication';
 import { Form } from '../../../components/Form';
@@ -19,81 +19,17 @@ import {
 import { useResetPasswordMutation } from '../../../services/auth';
 import { isBaseQueryError } from '../../../utils/baseQuery';
 import { establishAdminSession } from '../../../utils/establishAdminSession';
-import { getByteSize } from '../../../utils/strings';
-import { translatedErrors } from '../../../utils/translatedErrors';
+import { always, checkConfirmPassword, requiredPassword } from '../../../utils/passwordValidation';
 
-const RESET_PASSWORD_SCHEMA = yup.object().shape({
-  password: yup
-    .string()
-    .min(8, {
-      id: translatedErrors.minLength.id,
-      defaultMessage: 'Password must be at least 8 characters',
-      values: { min: 8 },
-    })
-    // bcrypt has a max length of 72 bytes (not characters!)
-    .test(
-      'required-byte-size',
-      {
-        id: 'components.Input.error.contain.maxBytes',
-        defaultMessage: 'Password must be less than 73 bytes',
-      },
-      function (value) {
-        if (!value || typeof value !== 'string') return true; // validated elsewhere
-
-        const byteSize = getByteSize(value);
-        return byteSize <= 72;
-      }
-    )
-    .test(
-      'lowercase',
-      {
-        id: 'components.Input.error.contain.lowercase',
-        defaultMessage: 'Password must contain at least 1 lowercase letter',
-      },
-      (value) => {
-        if (!value) return true;
-        return /[a-z]/.test(value);
-      }
-    )
-    .test(
-      'uppercase',
-      {
-        id: 'components.Input.error.contain.uppercase',
-        defaultMessage: 'Password must contain at least 1 uppercase letter',
-      },
-      (value) => {
-        if (!value) return true;
-        return /[A-Z]/.test(value);
-      }
-    )
-    .test(
-      'number',
-      {
-        id: 'components.Input.error.contain.number',
-        defaultMessage: 'Password must contain at least 1 number',
-      },
-      (value) => {
-        if (!value) return true;
-        return /\d/.test(value);
-      }
-    )
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Password is required',
-    })
-    .nullable(),
-  confirmPassword: yup
-    .string()
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Confirm password is required',
-    })
-    .oneOf([yup.ref('password'), null], {
-      id: 'components.Input.error.password.noMatch',
-      defaultMessage: 'Passwords must match',
-    })
-    .nullable(),
-});
+const RESET_PASSWORD_SCHEMA = z
+  .looseObject({
+    password: requiredPassword(),
+    confirmPassword: z.string().nullish(),
+  })
+  .superRefine(
+    checkConfirmPassword({ isRequired: () => true, message: 'Confirm password is required' }),
+    always
+  );
 
 const ResetPassword = () => {
   const { formatMessage } = useIntl();

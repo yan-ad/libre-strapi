@@ -26,7 +26,7 @@ describe('Email validator', () => {
   describe('email', () => {
     describe('draft', () => {
       test('validation does not fail if the string is not a valid email', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -42,7 +42,7 @@ describe('Email validator', () => {
       });
 
       test('validation does not fail if the string is empty', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -60,7 +60,7 @@ describe('Email validator', () => {
       test('validation fails if not a valid string', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -75,7 +75,7 @@ describe('Email validator', () => {
         try {
           await validator(1);
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
     });
@@ -84,7 +84,7 @@ describe('Email validator', () => {
       test('it fails the validation if the string is not a valid email', async () => {
         expect.assertions(1);
 
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -99,12 +99,12 @@ describe('Email validator', () => {
         try {
           await validator('invalid-email');
         } catch (err) {
-          expect(err).toBeInstanceOf(errors.YupValidationError);
+          expect(err).toBeInstanceOf(errors.ValidationError);
         }
       });
 
       test('it validates the email if it is valid', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -120,7 +120,7 @@ describe('Email validator', () => {
       });
 
       test('it validates non-empty email required field', async () => {
-        const validator = strapiUtils.validateYupSchema(
+        const validator = strapiUtils.validateSchema(
           Validators.email(
             {
               attr: { type: 'email' },
@@ -138,7 +138,7 @@ describe('Email validator', () => {
           await validator('');
         } catch (err) {
           if (err instanceof Error) {
-            expect(err).toBeInstanceOf(errors.YupValidationError);
+            expect(err).toBeInstanceOf(errors.ValidationError);
             expect(err.message).toBe('this cannot be empty');
           }
         }

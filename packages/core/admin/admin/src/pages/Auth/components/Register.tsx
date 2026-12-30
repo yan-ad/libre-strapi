@@ -1,12 +1,12 @@
 import * as React from 'react';
 
 import { Box, Button, Flex, Grid, Typography, Link } from '@strapi/design-system';
+import mapValues from 'lodash/mapValues';
 import omit from 'lodash/omit';
 import { useIntl, type IntlShape, type MessageDescriptor, type PrimitiveType } from 'react-intl';
 import { NavLink, Navigate, useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
-import { ValidationError } from 'yup';
+import * as z from 'zod/v4';
 
 import {
   Register as RegisterUser,
@@ -29,209 +29,76 @@ import {
 import { isBaseQueryError } from '../../../utils/baseQuery';
 import { getOrCreateDeviceId } from '../../../utils/deviceId';
 import { establishAdminSession } from '../../../utils/establishAdminSession';
-import { getByteSize } from '../../../utils/strings';
+import { always, checkConfirmPassword, requiredPassword } from '../../../utils/passwordValidation';
 import { translatedErrors } from '../../../utils/translatedErrors';
+import {
+  getValidationErrors,
+  intlError,
+  isEmail,
+  requiredString,
+  validateValues,
+} from '../../../utils/validation';
 
 // Admin user `email`, `firstname` and `lastname` are stored as varchar(255)
 const USER_TEXT_MAX_LENGTH = 255;
 
-const maxLengthMessage = {
+const maxLengthError = intlError({
   id: translatedErrors.maxLength.id,
   defaultMessage: 'The value is too long (max: {max}).',
   values: { max: USER_TEXT_MAX_LENGTH },
-};
-
-const REGISTER_USER_SCHEMA = yup.object().shape({
-  firstname: yup
-    .string()
-    .trim()
-    .max(USER_TEXT_MAX_LENGTH, maxLengthMessage)
-    .required(translatedErrors.required)
-    .nullable(),
-  lastname: yup.string().max(USER_TEXT_MAX_LENGTH, maxLengthMessage).nullable(),
-  password: yup
-    .string()
-    .min(8, {
-      id: translatedErrors.minLength.id,
-      defaultMessage: 'Password must be at least 8 characters',
-      values: { min: 8 },
-    })
-    .test(
-      'max-bytes',
-      {
-        id: 'components.Input.error.contain.maxBytes',
-        defaultMessage: 'Password must be less than 73 bytes',
-      },
-      function (value) {
-        if (!value || typeof value !== 'string') return true; // validated elsewhere
-
-        const byteSize = getByteSize(value);
-        return byteSize <= 72;
-      }
-    )
-    .test(
-      'lowercase',
-      {
-        message: {
-          id: 'components.Input.error.contain.lowercase',
-          defaultMessage: 'Password must contain at least 1 lowercase letter',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /[a-z]/.test(value);
-      }
-    )
-    .test(
-      'uppercase',
-      {
-        message: {
-          id: 'components.Input.error.contain.uppercase',
-          defaultMessage: 'Password must contain at least 1 uppercase letter',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /[A-Z]/.test(value);
-      }
-    )
-    .test(
-      'number',
-      {
-        message: {
-          id: 'components.Input.error.contain.number',
-          defaultMessage: 'Password must contain at least 1 number',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /\d/.test(value);
-      }
-    )
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Password is required',
-    })
-    .nullable(),
-  confirmPassword: yup
-    .string()
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Confirm password is required',
-    })
-    .oneOf([yup.ref('password'), null], {
-      id: 'components.Input.error.password.noMatch',
-      defaultMessage: 'Passwords must match',
-    })
-    .nullable(),
-  registrationToken: yup.string().required({
-    id: translatedErrors.required.id,
-    defaultMessage: 'Registration token is required',
-  }),
 });
 
-const REGISTER_ADMIN_SCHEMA = yup.object().shape({
-  firstname: yup
-    .string()
+const requiredError = (defaultMessage: string) =>
+  intlError({ id: translatedErrors.required.id, defaultMessage });
+
+const firstname = (requiredMessage: string) =>
+  z
+    .string({ error: requiredMessage })
     .trim()
-    .max(USER_TEXT_MAX_LENGTH, maxLengthMessage)
-    .required({
+    .max(USER_TEXT_MAX_LENGTH, { error: maxLengthError })
+    .min(1, { error: requiredMessage });
+
+const lastname = z.string().max(USER_TEXT_MAX_LENGTH, { error: maxLengthError }).nullish();
+
+const checkPasswords = checkConfirmPassword({
+  isRequired: () => true,
+  message: 'Confirm password is required',
+});
+
+const REGISTER_USER_SCHEMA = z
+  .looseObject({
+    firstname: firstname(intlError(translatedErrors.required)),
+    lastname,
+    password: requiredPassword(),
+    confirmPassword: z.string().nullish(),
+    registrationToken: requiredString({
       id: translatedErrors.required.id,
-      defaultMessage: 'Firstname is required',
-    })
-    .nullable(),
-  lastname: yup.string().max(USER_TEXT_MAX_LENGTH, maxLengthMessage).nullable(),
-  password: yup
-    .string()
-    .min(8, {
-      id: translatedErrors.minLength.id,
-      defaultMessage: 'Password must be at least 8 characters',
-      values: { min: 8 },
-    })
-    .test(
-      'max-bytes',
-      {
-        id: 'components.Input.error.contain.maxBytes',
-        defaultMessage: 'Password must be less than 73 bytes',
-      },
-      function (value) {
-        if (!value) return true;
-        return new TextEncoder().encode(value).length <= 72;
-      }
-    )
-    .test(
-      'lowercase',
-      {
-        message: {
-          id: 'components.Input.error.contain.lowercase',
-          defaultMessage: 'Password must contain at least 1 lowercase letter',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /[a-z]/.test(value);
-      }
-    )
-    .test(
-      'uppercase',
-      {
-        message: {
-          id: 'components.Input.error.contain.uppercase',
-          defaultMessage: 'Password must contain at least 1 uppercase letter',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /[A-Z]/.test(value);
-      }
-    )
-    .test(
-      'number',
-      {
-        message: {
-          id: 'components.Input.error.contain.number',
-          defaultMessage: 'Password must contain at least 1 number',
-        },
-      },
-      (value) => {
-        if (!value) return true;
-        return /\d/.test(value);
-      }
-    )
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Password is required',
-    })
-    .nullable(),
-  confirmPassword: yup
-    .string()
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Confirm password is required',
-    })
-    .nullable()
-    .oneOf([yup.ref('password'), null], {
-      id: 'components.Input.error.password.noMatch',
-      defaultMessage: 'Passwords must match',
+      defaultMessage: 'Registration token is required',
     }),
-  email: yup
-    .string()
-    .email({
-      id: translatedErrors.email.id,
-      defaultMessage: 'Not a valid email',
-    })
-    .strict()
-    .lowercase({
-      id: translatedErrors.lowercase.id,
-      defaultMessage: 'Email must be lowercase',
-    })
-    .max(USER_TEXT_MAX_LENGTH, maxLengthMessage)
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'Email is required',
-    })
-    .nullable(),
-});
+  })
+  .superRefine(checkPasswords, always);
+
+const REGISTER_ADMIN_SCHEMA = z
+  .looseObject({
+    firstname: firstname(requiredError('Firstname is required')),
+    lastname,
+    password: requiredPassword(),
+    confirmPassword: z.string().nullish(),
+    email: z
+      .string({ error: requiredError('Email is required') })
+      .refine(isEmail, {
+        error: intlError({ id: translatedErrors.email.id, defaultMessage: 'Not a valid email' }),
+      })
+      .refine((value) => value === value.toLowerCase(), {
+        error: intlError({
+          id: translatedErrors.lowercase.id,
+          defaultMessage: 'Email must be lowercase',
+        }),
+      })
+      .max(USER_TEXT_MAX_LENGTH, { error: maxLengthError })
+      .min(1, { error: requiredError('Email is required') }),
+  })
+  .superRefine(checkPasswords, always);
 
 interface RegisterProps {
   hasAdmin?: boolean;
@@ -264,7 +131,7 @@ const isMessageDescriptor = (value: unknown): value is TranslationMessage => {
 };
 
 /**
- * @description Turns a yup validation message into a displayable string. The message can be a
+ * @description Turns a validation message into a displayable string. The message can be a
  * plain string, a descriptor, or a descriptor wrapped in `{ message }` / `{ errors: [] }`.
  *
  * `values` is forwarded to `formatMessage`, otherwise react-intl cannot interpolate placeholders
@@ -476,7 +343,7 @@ const Register = ({ hasAdmin }: RegisterProps) => {
             const normalizedData = normalizeData(data);
 
             try {
-              await schema.validate(normalizedData, { abortEarly: false });
+              await validateValues(schema, normalizedData);
 
               if (submitCount > 0 && isAdminRegistration) {
                 trackUsage('didSubmitWithErrorsFirstAdmin', { count: submitCount.toString() });
@@ -503,14 +370,9 @@ const Register = ({ hasAdmin }: RegisterProps) => {
                 );
               }
             } catch (err) {
-              if (err instanceof ValidationError) {
-                const computed = err.inner.reduce<Record<string, string>>(
-                  (acc, { message, path }) => {
-                    if (!path) return acc;
-                    acc[path] = formatValidationMessage(message, formatMessage);
-                    return acc;
-                  },
-                  {}
+              if (err instanceof z.ZodError) {
+                const computed = mapValues(getValidationErrors(err), (message) =>
+                  formatValidationMessage(message, formatMessage)
                 );
 
                 helpers.setErrors(computed);

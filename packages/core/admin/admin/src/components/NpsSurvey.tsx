@@ -17,13 +17,14 @@ import { Cross } from '@strapi/icons';
 import { Formik, Form } from 'formik';
 import { useIntl } from 'react-intl';
 import { styled } from 'styled-components';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { useAppInfo } from '../features/AppInfo';
 import { useAuth } from '../features/Auth';
 import { useNotification } from '../features/Notifications';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { usePersistentState } from '../hooks/usePersistentState';
+import { toFormikValidate } from '../utils/validation';
 
 const FieldWrapper = styled(Field.Root)`
   height: 3.2rem;
@@ -61,6 +62,10 @@ const FieldWrapper = styled(Field.Root)`
     border-color: ${({ theme }) => theme.colors.primary700};
   }
 `;
+
+const validateSurvey = toFormikValidate(
+  z.looseObject({ npsSurveyFeedback: z.string().optional(), npsSurveyRating: z.number() })
+);
 
 const delays = {
   postResponse: 90 * 24 * 60 * 60 * 1000, // 90 days in ms
@@ -257,10 +262,7 @@ const NpsSurvey = () => {
       <Formik
         initialValues={{ npsSurveyFeedback: '', npsSurveyRating: null }}
         onSubmit={handleSubmitResponse}
-        validationSchema={yup.object({
-          npsSurveyFeedback: yup.string(),
-          npsSurveyRating: yup.number().required(),
-        })}
+        validate={validateSurvey}
       >
         {({ values, handleChange, setFieldValue, isSubmitting }) => (
           <Form name="npsSurveyForm">

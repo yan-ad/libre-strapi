@@ -28,7 +28,7 @@ export declare namespace Create {
 
   export interface Response {
     data: AdminApiToken;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 
@@ -100,7 +100,7 @@ export declare namespace Update {
 
   export interface Response {
     data: AdminApiToken;
-    error?: errors.ApplicationError | errors.YupValidationError;
+    error?: errors.ApplicationError | errors.ValidationError;
   }
 }
 

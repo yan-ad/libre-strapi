@@ -12,7 +12,7 @@ import {
   VisuallyHidden,
 } from '@strapi/design-system';
 import { useIntl } from 'react-intl';
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { Form, type FormHelpers } from '../../../../../components/Form';
 import { InputRenderer } from '../../../../../components/FormInputs/Renderer';
@@ -25,6 +25,8 @@ import { useCreateUserMutation } from '../../../../../services/users';
 import { FormLayoutInputProps } from '../../../../../types/forms';
 import { isBaseQueryError } from '../../../../../utils/baseQuery';
 import { translatedErrors } from '../../../../../utils/translatedErrors';
+import { intlError, isEmail, requiredString } from '../../../../../utils/validation';
+import { COMMON_USER_SCHEMA, ROLES_SCHEMA } from '../utils/validation';
 
 import { MagicLinkCE } from './MagicLinkCE';
 import { SelectRoles } from './SelectRoles';
@@ -304,38 +306,18 @@ const FORM_LAYOUT = [
   ],
 ] satisfies FormLayout;
 
-const FORM_SCHEMA = yup.object().shape({
-  firstname: yup
-    .string()
-    .trim()
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    })
-    .nullable(),
-  lastname: yup.string(),
-  email: yup
-    .string()
-    .email(translatedErrors.email)
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    })
-    .nullable(),
-  roles: yup
-    .array()
-    .min(1, {
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    })
-    .required({
-      id: translatedErrors.required.id,
-      defaultMessage: 'This field is required',
-    }),
+const FORM_SCHEMA = z.looseObject({
+  firstname: COMMON_USER_SCHEMA.firstname,
+  lastname: z.string().optional(),
+  email: requiredString({
+    id: translatedErrors.required.id,
+    defaultMessage: 'This field is required',
+  }).refine(isEmail, { error: intlError(translatedErrors.email) }),
+  roles: ROLES_SCHEMA,
 });
 
 // A plugin that replaces the roles field may send none: the server checks the roles it saves
-const REPLACED_ROLES_SCHEMA = FORM_SCHEMA.shape({ roles: yup.array() });
+const REPLACED_ROLES_SCHEMA = FORM_SCHEMA.extend({ roles: z.array(z.any()).optional() });
 
 const STEPPER = {
   create: {

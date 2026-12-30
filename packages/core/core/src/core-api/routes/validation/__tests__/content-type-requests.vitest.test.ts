@@ -625,8 +625,8 @@ describe('CoreContentTypeRouteValidator numeric bounds follow the entity validat
   });
 });
 
-describe('CoreContentTypeRouteValidator numeric strings follow the yup cast', () => {
-  // The entity validator casts with yup `number()`, which reads exponents and decimals
+describe('CoreContentTypeRouteValidator numeric strings follow the entity validator cast', () => {
+  // The entity validator reads exponents and decimals
   test.each([['1e3'], ['1.0'], ['1.'], ['1.5e1'], [' +5 '], ['00012'], ['1E3']])(
     'integer accepts %j',
     (value) => {
@@ -847,7 +847,7 @@ describe('CoreContentTypeRouteValidator biginteger strings', () => {
 });
 
 describe('CoreContentTypeRouteValidator numeric strings in other bases', () => {
-  // yup also casts these, the schemas accept decimal and exponent notation only
+  // The entity validator also casts these, the schemas accept decimal and exponent notation only
   test.each([['0x10'], ['0b11'], ['0o7'], ['1 2']])('integer and float reject %j', (value) => {
     expect(validator.partialBody.safeParse({ data: { views: value } }).success).toBe(false);
     expect(validator.partialBody.safeParse({ data: { rating: value } }).success).toBe(false);

@@ -40,7 +40,7 @@ export declare namespace UpdateMe {
     error?:
       | errors.ApplicationError
       | errors.ValidationError<'ValidationError', { currentPassword: ['Invalid credentials'] }>
-      | errors.YupValidationError;
+      | errors.ValidationError;
   }
 }
 

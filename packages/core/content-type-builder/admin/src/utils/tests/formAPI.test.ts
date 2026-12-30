@@ -1,4 +1,4 @@
-import * as yup from 'yup';
+import * as z from 'zod/v4';
 
 import { contentTypeForm } from '../../components/FormModal/contentType/contentTypeForm';
 import { forms } from '../../components/FormModal/forms/forms';
@@ -8,11 +8,11 @@ describe('formsAPI', () => {
   describe('makeValidator', () => {
     it('verifies the validity of a schema', () => {
       // Arrange
-      const initShape = yup.object();
+      const initShape = z.looseObject({});
       const types = {
         types: {
           contentType: {
-            validators: [() => ({ i18n: yup.string().required(), other: yup.number().required() })],
+            validators: [() => ({ i18n: z.string(), other: z.number() })],
           },
         },
       };
@@ -24,30 +24,18 @@ describe('formsAPI', () => {
       ]);
 
       // Assert
-      expect(() =>
-        schema.validateSync({
-          pluginOptions: {},
-        })
-      ).toThrow('pluginOptions.other is a required field');
+      const getPaths = (values: unknown) =>
+        schema.safeParse(values).error?.issues.map(({ path }) => path.join('.'));
 
-      expect(() =>
-        schema.validateSync({
-          pluginOptions: {
-            other: 'string, not number',
-          },
-        })
-      ).toThrow(
-        'pluginOptions.other must be a `number` type, but the final value was: `NaN` (cast from the value `"string, not number"`).'
-      );
-
-      expect(() =>
-        schema.validateSync({
-          pluginOptions: {
-            other: 1,
-            i18n: 'valid',
-          },
-        })
-      ).not.toThrow();
+      expect(getPaths({ pluginOptions: {} })).toEqual([
+        'pluginOptions.i18n',
+        'pluginOptions.other',
+      ]);
+      expect(getPaths({})).toEqual(['pluginOptions.i18n', 'pluginOptions.other']);
+      expect(getPaths({ pluginOptions: { i18n: 'valid', other: 'string, not number' } })).toEqual([
+        'pluginOptions.other',
+      ]);
+      expect(getPaths({ pluginOptions: { other: 1, i18n: 'valid' } })).toBeUndefined();
     });
   });
 
