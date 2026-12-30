@@ -46,26 +46,25 @@
     "strapi-server.js"
   ],
   "scripts": {
-    "build": "run -T npm-run-all clean --parallel build:code build:types",
-    "build:code": "run -T rollup -c",
-    "build:types": "run -T run-p build:types:server build:types:admin",
-    "build:types:server": "run -T tsc -p server/tsconfig.build.json --emitDeclarationOnly",
-    "build:types:admin": "run -T tsc -p admin/tsconfig.build.json --emitDeclarationOnly",
-    "clean": "run -T rimraf ./dist",
-    "lint": "run -T eslint . --max-warnings=0",
-    "test:front": "run -T jest --config ./jest.config.front.js",
-    "test:front:watch": "run -T jest --config ./jest.config.front.js --watchAll",
-    "test:ts:back": "run -T tsc -p server/tsconfig.json",
-    "test:ts:front": "run -T tsc -p admin/tsconfig.json",
+    "build": "bun run clean && bun run --parallel build:code build:types",
+    "build:code": "rollup -c",
+    "build:types": "bun run --parallel build:types:server build:types:admin",
+    "build:types:server": "tsc -p server/tsconfig.build.json --emitDeclarationOnly",
+    "build:types:admin": "tsc -p admin/tsconfig.build.json --emitDeclarationOnly",
+    "clean": "rm -rf dist",
+    "test:front": "jest --config ./jest.config.front.js",
+    "test:front:watch": "jest --config ./jest.config.front.js --watchAll",
+    "test:ts:back": "bun check -p server/tsconfig.json",
+    "test:ts:front": "bun check -p admin/tsconfig.json",
     "test:unit:vitest": "vitest run",
     "test:unit:vitest:watch": "vitest --watch",
-    "watch": "run -T rollup -c -w"
+    "watch": "rollup -c -w"
   },
   "dependencies": {
-    "@strapi/design-system": "2.7.0",
+    "@strapi/design-system": "2.7.1",
     "@strapi/icons": "2.7.0",
     "react-colorful": "5.9.0",
-    "react-intl": "6.6.2"
+    "react-intl": "7.1.14"
   },
   "devDependencies": {
     "@strapi/strapi": "5.68.0",
@@ -76,8 +75,8 @@
     "@types/jest": "29.5.2",
     "@types/node": "22.20.0",
     "jest": "29.6.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-router-dom": "6.30.6",
     "styled-components": "6.4.1",
     "typescript": "5.9.3",
@@ -86,8 +85,8 @@
   },
   "peerDependencies": {
     "@strapi/strapi": "^5.0.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-router-dom": "^6.30.3",
     "styled-components": "^6.0.0"
   },

@@ -29,9 +29,9 @@
     "mysql2": "3.25.0",
     "passport-google-oauth2": "0.2.0",
     "pg": "8.23.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "react-intl": "6.6.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "7.1.14",
     "react-router-dom": "6.30.6",
     "strapi-plugin-workspace-plugin": "workspace:*",
     "styled-components": "6.4.1"
